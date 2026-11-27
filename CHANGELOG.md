@@ -92,6 +92,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Refine job and crash action menus and buttons.
 - Add numbered sections to both job forms.
 - Simplify the profile summary and actions.
+- Show disabled job actions with a Stop first hint while instances are active.
 
 ### Fixed
 - Prefill profile fields, so saving no longer clears the alert email, and explain password requirements.

@@ -1482,6 +1482,25 @@ div:has(> .card.stat) {
   display: none;
 }
 
+.wp-menu .job-stop-first {
+  color: #64748b;
+  white-space: normal;
+}
+
+.wp-menu .menu-item:not(.d-none) + .job-stop-first {
+  display: none;
+}
+
+.wp-menu .job-action-hint {
+  flex: 0 0 auto;
+  margin-inline-start: auto;
+  font-size: .75rem;
+}
+
+.wp-menu .menu-divider:has(+ .menu-item.d-none + .job-stop-first) {
+  display: block;
+}
+
 @media (max-width: 767.98px) {
   .card-actions .menu-item,
   .nav-pills .nav-link.action {

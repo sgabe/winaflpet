@@ -118,6 +118,7 @@
                   </svg>
                   <span>Upload seeds<span class="sr-only">: {{$jobLabel}}</span></span>
                 </a>
+                {{template "jobStopFirstAction" (dict "label" "Upload seeds" "icon" "upload")}}
                 <a href="/job/{{.GUID}}/download" class="menu-item job-download download d-none" role="menuitem">
                   <svg class="bi bi-download" width="20" height="20" fill="currentColor" color="#e67e22" viewBox="0 0 20 20" aria-hidden="true">
                     <use xlink:href="/static/svg/bootstrap-icons.svg#download"/>
@@ -136,12 +137,14 @@
                   </svg>
                   <span>Export configuration<span class="sr-only">: {{$jobLabel}}</span></span>
                 </a>
+                {{template "jobStopFirstAction" (dict "label" "Export configuration" "icon" "box-arrow-right")}}
                 <a href="/job/{{.GUID}}/edit" class="menu-item action edit" role="menuitem">
                   <svg class="bi bi-pencil" width="20" height="20" fill="currentColor" color="brown" viewBox="0 0 20 20" aria-hidden="true">
                     <use xlink:href="/static/svg/bootstrap-icons.svg#pencil"/>
                   </svg>
                   <span>Edit<span class="sr-only">: {{$jobLabel}}</span></span>
                 </a>
+                {{template "jobStopFirstAction" (dict "label" "Edit" "icon" "pencil")}}
                 <hr class="menu-divider">
                 <a href="/job/{{.GUID}}" class="menu-item action delete" role="menuitem" data-method="DELETE" data-confirm-title="Delete job?" data-confirm-message="Delete job “{{.Name}}” (#{{.ID}}) from WinAFL Pet? This can't be undone.">
                   <svg class="bi bi-trash-fill" width="20" height="20" fill="currentColor" color="red" viewBox="0 0 20 20" aria-hidden="true">
@@ -149,6 +152,7 @@
                   </svg>
                   <span>Delete<span class="sr-only">: {{$jobLabel}}</span></span>
                 </a>
+                {{template "jobStopFirstAction" (dict "label" "Delete" "icon" "trash-fill")}}
               </div>
             </div>
           </div>
@@ -239,4 +243,14 @@
     <li class="instance-indicator"><span aria-hidden="true"></span><span class="sr-only"></span></li>
   </template>
   {{end}}
+{{end}}
+
+{{define "jobStopFirstAction"}}
+<button type="button" class="menu-item job-stop-first" role="menuitem" disabled>
+  <svg class="bi" width="20" height="20" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
+    <use href="/static/svg/bootstrap-icons.svg#{{.icon}}"/>
+  </svg>
+  <span>{{.label}}</span>
+  <small class="job-action-hint">Stop first</small>
+</button>
 {{end}}
