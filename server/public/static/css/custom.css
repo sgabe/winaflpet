@@ -2057,10 +2057,7 @@ form[data-validation-summary] .form-control[aria-invalid="true"]:focus {
   }
 }
 
-@media (max-width: 767.98px) {
-  .settings-panel {
-    padding: 0 1rem;
-  }
+@media (max-width: 980px) {
   .settings-section {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: none;
@@ -2071,6 +2068,14 @@ form[data-validation-summary] .form-control[aria-invalid="true"]:focus {
   .settings-fields {
     grid-column: 1;
     grid-row: auto;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .settings-panel {
+    padding: 0 1rem;
+  }
+  .settings-fields {
     grid-template-columns: minmax(0, 1fr);
   }
   .settings-field-half {
@@ -3262,7 +3267,21 @@ footer .version:before {
   min-width: 0;
 }
 
-@media (min-width: 1200px) {
+@media (max-width: 980px) {
+  .settings-form-layout > .settings-navigation {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
+  .settings-form-layout > .settings-navigation .settings-navigation-link {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+  .settings-form-layout > .settings-navigation :is(.settings-navigation-label, .settings-navigation-note) {
+    display: none;
+  }
+}
+
+@media (width > 980px) {
   .settings-form-layout.has-section-navigation {
     display: grid;
     grid-template-columns: 14rem minmax(0, 1fr);
@@ -3462,7 +3481,7 @@ footer .version:before {
   }
 }
 
-@media (min-width: 1200px) {
+@media (width > 980px) {
   .settings-form-layout.has-section-navigation > nav.settings-navigation:has(+ :is(#editJob, #createJob)) {
     gap: 2px;
     padding: .25rem;
