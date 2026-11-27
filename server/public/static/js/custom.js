@@ -55,6 +55,12 @@ $(function () {
         result.classList.toggle("is-error", !success);
         result.hidden = false;
         text.textContent = message;
+        var time = result.querySelector(".agent-check-result-time");
+        if (time) {
+            var completed = new Date();
+            time.dateTime = completed.toISOString();
+            time.textContent = "Checked at " + completed.toLocaleTimeString();
+        }
         var cards = document.getElementById("cards");
         if (cards && card.matches(".card.agent") && cards.contains(card) && $.fn.masonry) $(cards).masonry();
     }

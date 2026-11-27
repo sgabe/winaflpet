@@ -53,7 +53,7 @@
               <div class="card-detail"><dt>Port</dt><dd class="font-monospace" title="{{ .Port }}">{{ .Port }}</dd></div>
               <div class="card-detail"><dt>Agent version</dt><dd title="{{if .Version}}{{ .Version }}{{else}}Not reported yet{{end}}">{{if .Version}}{{ .Version }}{{else}}<span class="text-muted">Not reported yet</span>{{end}}</dd></div>
             </dl>
-            <div class="form-notice agent-check-result" role="status" aria-live="polite" hidden><strong class="agent-check-result-label">Last connection check</strong><span class="agent-check-result-message"></span></div>
+            <div class="form-notice agent-check-result" role="status" aria-live="polite" hidden><strong class="agent-check-result-label">Last connection check</strong><span class="agent-check-result-message"></span><time class="d-block agent-check-result-time"></time></div>
           </div>
 
           <div class="card-footer">
