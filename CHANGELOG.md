@@ -98,6 +98,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Keep plot controls full width and touch friendly across mobile sizes.
 - Place action bars below the short form panels.
 - Align tablet form sections and job section navigation with the draft.
+- Keep the mobile header visible and open its menu over the page.
 
 ## [2.1.0] - 2026-09-12
 ### Added

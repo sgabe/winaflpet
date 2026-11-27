@@ -33,12 +33,17 @@
 }
 
 @media (max-width: 980px) {
-  .navbar.fixed-top {
-    position: relative;
-  }
   .navbar .navbar-collapse {
-    flex: 1 1 100%;
+    position: absolute;
+    inset: 100% 0 auto;
     width: 100%;
+    background-color: #1e293b;
+    box-shadow: 0 8px 18px rgba(15, 23, 42, .25);
+  }
+  .navbar .navbar-nav {
+    max-height: calc(100dvh - 4.5rem);
+    padding: .5rem .75rem .75rem;
+    overflow-y: auto;
   }
   .navbar .form-inline {
     flex: 1 1 10rem;
@@ -90,10 +95,6 @@
 }
 
 @media (width > 980px) {
-  .navbar.fixed-top {
-    position: sticky;
-    top: 0;
-  }
   .navbar .navbar-collapse.collapse,
   .navbar .navbar-collapse.collapse:not(.show) {
     display: flex !important;
@@ -352,6 +353,8 @@ body.login main {
 }
 
 .navbar.fixed-top {
+  position: sticky;
+  top: 0;
   z-index: 1030;
 }
 
@@ -3403,7 +3406,7 @@ footer .version:before {
 
 @media (max-width: 767.98px) {
   .settings-panel > .settings-section {
-    scroll-margin-top: 1rem;
+    scroll-margin-top: 5rem;
   }
 }
 
