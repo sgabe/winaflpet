@@ -3209,6 +3209,45 @@ footer .version:before {
   margin-top: 1.5rem;
 }
 
+.form-notice.settings-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: .625rem;
+}
+
+.form-notice.settings-notice > .fas {
+  flex: 0 0 auto;
+  margin-top: .25rem;
+  color: #64748b;
+}
+
+.form-notice.settings-notice > span {
+  min-width: 0;
+}
+
+.settings-input-suffix {
+  position: relative;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.settings-field .settings-input-suffix > .form-control {
+  padding-inline-end: 6.5rem;
+}
+
+.settings-input-suffix-text {
+  position: absolute;
+  top: 50%;
+  inset-inline-end: 2rem;
+  transform: translateY(-50%);
+  color: #64748b;
+  font-size: .875rem;
+  line-height: 1;
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
+}
+
 .form-required-marker {
   color: #b91c1c;
   font-weight: 600;
