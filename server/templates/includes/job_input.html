@@ -8,10 +8,12 @@
 {{if .can_upload}}
 <form method="POST" enctype="multipart/form-data" action="/job/{{.job.GUID}}/input" data-validation-summary aria-label="Replace input files">
 
-  <fieldset class="settings-section">
-    <legend>Input files</legend>
-    <p class="settings-description text-muted text-break">Upload input files for <strong>{{$jobName}}</strong> to <code>{{.job.Input}}</code> on the Windows agent.</p>
-    <div class="settings-fields">
+  <section aria-labelledby="input-files-heading">
+    <header class="upload-panel-heading">
+      <h2 id="input-files-heading">Input files (ZIP)</h2>
+      <p class="settings-description text-muted">Seed test cases for the next run.</p>
+    </header>
+    <div class="settings-fields upload-panel-fields">
 
       <div class="settings-field">
         <div class="path-box">
@@ -30,7 +32,7 @@
       <div class="settings-field">
         <div class="file-drop" data-file-drop="inputZip" data-file-drop-status="inputZipDropStatus">
           <i class="fas fa-file-archive file-drop-icon" aria-hidden="true"></i>
-          <label for="inputZip" class="form-label">Input files (ZIP)</label>
+          <label for="inputZip" class="sr-only">Input files (ZIP)</label>
           <p class="file-drop-hint text-muted"><strong class="file-drop-choose">Choose a ZIP file</strong> or drop it here.</p>
           <input id="inputZip" name="input" type="file" class="form-control" accept=".zip,application/zip" required data-file-summary="inputZipSummary" data-file-max="268435456" aria-describedby="inputHelp inputZipSummary">
         </div>
@@ -44,7 +46,7 @@
       </div>
 
     </div>
-  </fieldset>
+  </section>
 
   <div class="form-actions">
     <div class="form-actions-buttons">
@@ -54,9 +56,7 @@
   </div>
 </form>
 {{else}}
-<div class="settings-section">
-  <p class="settings-description text-muted text-break">Upload input files for <strong>{{$jobName}}</strong> to <code>{{.job.Input}}</code> on the Windows agent.</p>
-  <div class="settings-fields">
+  <div class="settings-fields upload-panel-fields">
     <div class="settings-field">
       <p class="form-notice is-warning"><strong>Upload unavailable.</strong> Upload requires the job to be confirmed idle. The alert on this page gives the exact reason.</p>
     </div>
@@ -70,13 +70,11 @@
       </div>
     </div>
   </div>
-</div>
-
-<div class="form-actions">
-  <div class="form-actions-buttons">
-    <a href="/jobs/view" class="btn">Back to jobs</a>
+  <div class="form-actions">
+    <div class="form-actions-buttons">
+      <a href="/jobs/view" class="btn">Back to jobs</a>
+    </div>
   </div>
-</div>
 {{end}}
 </div>
 </div>

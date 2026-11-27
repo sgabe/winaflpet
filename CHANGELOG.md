@@ -37,6 +37,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Redesign instance statistics and plot layouts.
 - Redesign agent and crash cards and add list filters.
 - Improve import, seed-upload and crash-edit guidance and context.
+- Use full-width panels for job import and seed uploads.
 - Merge card expand and collapse actions into one button beside the list filters.
 - Refine the home onboarding layout and add a preparation checklist.
 - Replace navigation menus with direct links, add account menu and skip-to-content link.

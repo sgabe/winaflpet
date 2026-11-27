@@ -3860,6 +3860,27 @@ footer .version:before {
   overflow-wrap: anywhere;
 }
 
+.upload-panel-heading {
+  padding: 1rem 0;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.upload-panel-heading h2 {
+  margin: 0 0 .25rem;
+  font-size: 1rem;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.upload-panel-heading .settings-description {
+  margin: 0;
+}
+
+.upload-panel-fields {
+  grid-template-columns: minmax(0, 1fr);
+  padding: 1.125rem 0;
+}
+
 .file-drop {
   position: relative;
   display: flex;
