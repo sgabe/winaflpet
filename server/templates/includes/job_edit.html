@@ -1,4 +1,5 @@
 {{define "content"}}
+{{if .job}}
 <div class="settings-form-layout">
 <form id="editJob" class="settings-panel" method="POST" enctype="multipart/form-data" data-validation-summary aria-label="Edit job">
 
@@ -356,4 +357,7 @@
 <template id="tpl-job-edit-navigation-note">
   <p class="settings-navigation-note">Fields marked * are required. Options in Advanced are off unless switched on.</p>
 </template>
+{{else}}
+{{template "editUnavailable" (dict "title" "Job unavailable" "pageTitle" .title "list" "jobs" "href" "/jobs/view" "icon" "fa-microchip")}}
+{{end}}
 {{end}}

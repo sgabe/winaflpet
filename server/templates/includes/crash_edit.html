@@ -1,4 +1,5 @@
 {{define "content"}}
+{{if .crash}}
 <div class="settings-layout">
 <div class="settings-main">
 <div class="settings-panel">
@@ -104,4 +105,7 @@
   </div>
 </aside>
 </div>
+{{else}}
+{{template "editUnavailable" (dict "title" "Crash unavailable" "pageTitle" .title "list" "crashes" "href" "/crashes/view" "icon" "fa-bug")}}
+{{end}}
 {{end}}

@@ -27,6 +27,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Onboarding step numbers to HTML and accessible headings.
 - Add icons to saved connection check and crash actions.
 - Show when agent connection checks completed.
+- Recovery links to unavailable edit pages.
 
 ### Changed
 - Upgrade to Bootstrap 6.0.0-alpha.1 and jQuery 4.0.0.

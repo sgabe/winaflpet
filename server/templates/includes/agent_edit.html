@@ -1,4 +1,5 @@
 {{define "content"}}
+{{if .agent}}
 <div class="settings-layout"><div class="settings-main">
 <form id="editAgent" class="edit agent settings-panel" method="POST" enctype="multipart/form-data" aria-label="Edit agent">
 
@@ -95,4 +96,7 @@
     <a href="/agents/view" class="btn btn-outline theme-secondary">View agents</a>
   </div>
 </aside></div>
+{{else}}
+{{template "editUnavailable" (dict "title" "Agent unavailable" "pageTitle" .title "list" "agents" "href" "/agents/view" "icon" "fa-server")}}
+{{end}}
 {{end}}

@@ -204,6 +204,15 @@
     <script src="/static/js/lifecycle.js"></script>
 </body>
 </html>
+{{define "editUnavailable"}}
+<section class="empty-state" aria-labelledby="edit-unavailable-title">
+  <span class="empty-icon" aria-hidden="true"><i class="fas {{.icon}}"></i></span>
+  {{if .pageTitle}}<h2 id="edit-unavailable-title">{{.title}}</h2>{{else}}<h1 id="edit-unavailable-title">{{.title}}</h1>{{end}}
+  <div class="empty-state-actions">
+    <a class="btn btn-outline theme-secondary" href="{{.href}}"><i class="fas fa-arrow-left" aria-hidden="true"></i> Back to {{.list}}</a>
+  </div>
+</section>
+{{end}}
 {{define "crashVerificationBadge" -}}
 {{if not .Verified}}<span class="verification-badge is-unverified">Unverified</span>{{else if not .Function}}<span class="verification-badge is-unavailable">Unavailable</span>{{else}}<span class="verification-badge is-verified">Verified</span>{{end}}
 {{- end}}
