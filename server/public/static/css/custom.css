@@ -2542,7 +2542,7 @@ footer .version:before {
   border-top: 1px solid #e2e8f0;
 }
 
-@media (min-width: 768px) and (max-width: 1023.98px) {
+@media (min-width: 768px) and (max-width: 1180px) {
   .job-stats .job-stat-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -2554,7 +2554,7 @@ footer .version:before {
   }
 }
 
-@media (min-width: 1024px) {
+@media (width > 1180px) {
   .job-stats .job-stat-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
