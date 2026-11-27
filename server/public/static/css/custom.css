@@ -3353,6 +3353,130 @@ footer .version:before {
   }
 }
 
+:is(#editJob, #createJob).settings-panel {
+  padding: 0;
+  border: 0;
+  background-color: transparent;
+  box-shadow: none;
+}
+
+:is(#editJob, #createJob) > .job-form-intro,
+:is(#editJob, #createJob) > .form-validation-summary {
+  margin: 0 0 18px;
+}
+
+:is(#editJob, #createJob) > .settings-section {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: none;
+  gap: 0;
+  padding: 0;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background-color: #fff;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, .06), 0 1px 3px rgba(15, 23, 42, .08);
+}
+
+:is(#editJob, #createJob) > .settings-section + .settings-section {
+  margin-top: 18px;
+}
+
+:is(#editJob, #createJob) > .settings-section:target {
+  outline-offset: 2px;
+}
+
+:is(#editJob, #createJob) > .settings-section > legend {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  box-sizing: border-box;
+  justify-self: stretch;
+  width: 100%;
+  margin: 0;
+  padding: 16px 22px 0;
+  font-size: 16px;
+}
+
+:is(#editJob, #createJob) .settings-section-icon {
+  flex: 0 0 auto;
+  width: 1.25em;
+  color: #64748b;
+  text-align: center;
+}
+
+:is(#editJob, #createJob) > .settings-section > .settings-description {
+  margin: 0;
+  padding: 2px 22px 16px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+:is(#editJob, #createJob) > .settings-section > .settings-fields {
+  grid-column: 1;
+  grid-row: auto;
+  padding: 18px 22px 20px;
+}
+
+@media (max-width: 767.98px) {
+  :is(#editJob, #createJob) > .settings-section > legend {
+    padding: 14px 16px 0;
+  }
+  :is(#editJob, #createJob) > .settings-section > .settings-description {
+    padding: 2px 16px 14px;
+  }
+  :is(#editJob, #createJob) > .settings-section > .settings-fields {
+    padding: 16px;
+  }
+}
+
+@media (min-width: 1200px) {
+  .settings-form-layout.has-section-navigation > nav.settings-navigation:has(+ :is(#editJob, #createJob)) {
+    gap: 2px;
+    padding: .25rem;
+    border: 0;
+    background-color: transparent;
+    box-shadow: none;
+  }
+  .settings-form-layout.has-section-navigation > nav.settings-navigation:has(+ :is(#editJob, #createJob)) .settings-navigation-label {
+    display: none;
+  }
+  .settings-form-layout.has-section-navigation > nav.settings-navigation:has(+ :is(#editJob, #createJob)) .settings-navigation-link {
+    gap: 10px;
+    padding: 0 10px;
+    border: 0;
+    border-left: 2px solid transparent;
+    border-radius: 7px;
+    background-color: transparent;
+    color: #334155;
+    font-weight: 400;
+  }
+  .settings-form-layout.has-section-navigation > nav.settings-navigation:has(+ :is(#editJob, #createJob)) .settings-navigation-link:hover,
+  .settings-form-layout.has-section-navigation > nav.settings-navigation:has(+ :is(#editJob, #createJob)) .settings-navigation-link:focus-visible {
+    border-left-color: transparent;
+    background-color: #e9edf3;
+    color: #0f172a;
+  }
+  .settings-form-layout.has-section-navigation > nav.settings-navigation:has(+ :is(#editJob, #createJob)) .settings-navigation-link[aria-current="location"] {
+    border-left-color: #c2410c;
+    background-color: #fff;
+    color: #0f172a;
+    font-weight: 600;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, .05);
+  }
+  .settings-form-layout.has-section-navigation > nav.settings-navigation:has(+ :is(#editJob, #createJob)) .settings-navigation-count,
+  .settings-form-layout.has-section-navigation > nav.settings-navigation:has(+ :is(#editJob, #createJob)) .settings-navigation-link[aria-current="location"] .settings-navigation-count {
+    padding: 0;
+    border-radius: 0;
+    background-color: transparent;
+    color: #64748b;
+    font-size: 11.5px;
+    font-weight: 500;
+  }
+  .settings-form-layout.has-section-navigation > nav.settings-navigation:has(+ :is(#editJob, #createJob)) .settings-navigation-note {
+    margin-top: 14px;
+    padding: 0 10px;
+    font-size: 12.5px;
+  }
+}
+
 .card-fold-tools {
   display: flex;
   flex: 0 0 auto;

@@ -4,9 +4,9 @@
 
   <p class="form-notice job-form-intro"><strong>Create defaults:</strong> first Agent entry, 1 CPU core, DynamoRIO, Basic block coverage, File delivery, x86; Advanced options off. Paths refer to the selected agent machine. Placeholder examples are hints, not saved values.</p>
 
-  <fieldset class="settings-section">
-    <legend>General</legend>
-    <p class="settings-description text-muted">Which agent runs the job, how many CPU cores it uses and how it is identified.</p>
+  <fieldset class="settings-section" data-section-name="General">
+    <legend><i class="fas fa-info-circle settings-section-icon" aria-hidden="true"></i><span><span class="settings-section-number">1.</span> General</span></legend>
+    <p class="settings-description text-muted">Which agent runs the job and how it is identified.</p>
     <div class="settings-fields">
 
       <div class="settings-field settings-field-half">
@@ -54,9 +54,9 @@
     </div>
   </fieldset>
 
-  <fieldset class="settings-section">
-    <legend>Tool locations</legend>
-    <p class="settings-description text-muted">Tool directories on the remote machine.</p>
+  <fieldset class="settings-section" data-section-name="Tool locations">
+    <legend><i class="fas fa-wrench settings-section-icon" aria-hidden="true"></i><span><span class="settings-section-number">2.</span> Tool locations</span></legend>
+    <p class="settings-description text-muted">Installed tools on the agent machine.</p>
     <div class="settings-fields">
 
       <div class="settings-field">
@@ -90,9 +90,9 @@
     </div>
   </fieldset>
 
-  <fieldset class="settings-section">
-    <legend>Input &amp; output</legend>
-    <p class="settings-description text-muted">Test case and findings directories, sample delivery, per-run limits and an optional dictionary.</p>
+  <fieldset class="settings-section" data-section-name="Input &amp; output">
+    <legend><i class="fas fa-folder-open settings-section-icon" aria-hidden="true"></i><span><span class="settings-section-number">3.</span> Input &amp; output</span></legend>
+    <p class="settings-description text-muted">Test cases, findings and per-run limits.</p>
     <div class="settings-fields">
 
       <div class="settings-field">
@@ -141,9 +141,9 @@
     </div>
   </fieldset>
 
-  <fieldset class="settings-section">
-    <legend>Instrumentation &amp; target</legend>
-    <p class="settings-description text-muted">How the target is instrumented, which function is fuzzed and which application runs it.</p>
+  <fieldset class="settings-section" data-section-name="Instrumentation &amp; target">
+    <legend><i class="fas fa-crosshairs settings-section-icon" aria-hidden="true"></i><span><span class="settings-section-number">4.</span> Instrumentation &amp; target</span></legend>
+    <p class="settings-description text-muted">How the target is instrumented and which function is fuzzed.</p>
     <div class="settings-fields">
 
       <h3 class="settings-subgroup-heading">Instrumentation</h3>
@@ -224,9 +224,9 @@
     </div>
   </fieldset>
 
-  <fieldset class="settings-section">
-    <legend>Advanced</legend>
-    <p class="settings-description text-muted">Optional libraries, fuzzer modes, environment variables and a postprocessor library.</p>
+  <fieldset class="settings-section" data-section-name="Advanced">
+    <legend><i class="fas fa-cog settings-section-icon" aria-hidden="true"></i><span><span class="settings-section-number">5.</span> Advanced</span></legend>
+    <p class="settings-description text-muted">Optional libraries, fuzzer modes and environment variables. All options are off by default.</p>
     <div class="settings-fields">
 
       <h3 class="settings-subgroup-heading">Libraries</h3>
@@ -358,4 +358,7 @@
   </div>
 </form>
 </div>
+<template id="tpl-job-create-navigation-note">
+  <p class="settings-navigation-note">Fields marked * are required. Options in Advanced are off unless switched on.</p>
+</template>
 {{end}}

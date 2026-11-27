@@ -82,6 +82,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Clarify SMTP settings and the alert interval.
 - Improve plot controls and support longer runs.
 - Refine job and crash action menus and buttons.
+- Add numbered sections to both job forms.
 
 ### Fixed
 - Prefill profile fields, so saving no longer clears the alert email, and explain password requirements.

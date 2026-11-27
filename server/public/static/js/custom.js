@@ -886,7 +886,7 @@ $(function () {
 
             var link = sources.link.cloneNode(true);
             link.setAttribute("href", "#" + section.id);
-            var text = String(legend.textContent).replace(/\s+/g, " ").trim() || "Section " + (sectionIndex + 1);
+            var text = String(section.getAttribute("data-section-name") || legend.textContent).replace(/\s+/g, " ").trim() || "Section " + (sectionIndex + 1);
             if (jobForm) {
                 var icon = link.querySelector(".settings-navigation-icon");
                 if (Object.prototype.hasOwnProperty.call(sectionIcons, text)) {
@@ -925,7 +925,8 @@ $(function () {
                 });
                 required++;
             });
-            if (required) nav.appendChild(sources.note.cloneNode(true));
+            var note = template(form.id === "editJob" ? "tpl-job-edit-navigation-note" : "tpl-job-create-navigation-note") || sources.note;
+            if (required) nav.appendChild(note.cloneNode(true));
 
             if (!form.querySelector(":scope > .job-form-intro")) {
                 form.insertBefore(sources.intro.cloneNode(true), sections[0]);
