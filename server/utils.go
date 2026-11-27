@@ -328,7 +328,7 @@ func comparePassword(password, hash string) (bool, error) {
 
 func totalPages() int {
 	count := 0
-	size := 99
+	size := crashPageSize
 
 	items := squirrel.Select("COUNT(*)").From(TB_NAME_CRASHES)
 	items.RunWith(db).QueryRow().Scan(&count)

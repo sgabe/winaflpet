@@ -1273,19 +1273,6 @@ div:has(> .card.stat) {
   gap: .375rem;
 }
 
-.crash-toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: .5rem 1rem;
-  margin-bottom: 1rem;
-}
-
-.crash-toolbar .crash-pagination {
-  min-width: 0;
-  order: 1;
-}
-
 .crash-pagination .pagination {
   flex-wrap: wrap;
   justify-content: flex-start !important;
@@ -1337,12 +1324,6 @@ div:has(> .card.stat) {
 
 #cards ~ .crash-pagination {
   margin-top: .5rem;
-}
-
-@media (max-width: 575.98px) {
-  .crash-toolbar .crash-pagination {
-    flex: 1 1 100%;
-  }
 }
 
 .card-actions-more:not(:has(.menu-item:not(.d-none):not(.disabled))) {

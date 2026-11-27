@@ -39,6 +39,8 @@ const (
 		);`
 )
 
+const crashPageSize = 50
+
 type Crash struct {
 	structable.Recorder
 	ID          int    `stbl:"id, PRIMARY_KEY, AUTO_INCREMENT"`
@@ -106,7 +108,7 @@ func loadCrashes(page uint64) ([]*Crash, error) {
 	sc := structable.New(db, DB_FLAVOR).Bind(TB_NAME_CRASHES, c)
 
 	fn := func(d structable.Describer, q sq.SelectBuilder) (sq.SelectBuilder, error) {
-		return q.OrderBy("id DESC").Limit(99).Offset(page * 99), nil
+		return q.OrderBy("id DESC").Limit(crashPageSize).Offset(page * crashPageSize), nil
 	}
 
 	items, err := listWhere(sc, fn)
@@ -147,6 +149,7 @@ func viewCrashes(c *gin.Context) {
 		"title":       title,
 		"crashes":     crashes,
 		"currentPage": currentPage,
+		"pageSize":    crashPageSize,
 		"path":        c.Request.URL.Path,
 	})
 }
