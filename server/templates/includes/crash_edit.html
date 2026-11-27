@@ -89,7 +89,7 @@
     <dt>Agent</dt>
     <dd>{{with $job.GetAgent}}{{if trim .Name}}{{.Name}}{{else}}Agent #{{$job.AgentID}}{{end}}{{else}}Agent #{{$job.AgentID}}{{end}}</dd>
     <dt>Verification</dt>
-    <dd>{{if not .crash.Verified}}<span class="verification-badge is-unverified">Unverified</span>{{else if not .crash.Function}}<span class="verification-badge is-unavailable">Unavailable</span>{{else}}<span class="verification-badge is-verified">Verified</span>{{end}}</dd>
+    <dd>{{template "crashVerificationBadge" .crash}}</dd>
     <dt>Impact</dt>
     <dd>{{if .crash.Impact}}{{.crash.Impact}}<span class="text-muted"> (reported by BugId)</span>{{else}}&mdash;{{end}}</dd>
     <dt>Risk</dt>
@@ -98,7 +98,7 @@
   <p class="settings-aside-note">Risk is a heuristic from the Bug ID access type and does not confirm exploitability.</p>
   <div class="settings-aside-actions">
     <a href="/crash/{{.crash.GUID}}/download" class="btn btn-outline theme-secondary action download" data-type="binary" data-method="POST"><i class="fas fa-download" aria-hidden="true"></i> Download sample</a>
-    {{- if .crash.Verified}}
+    {{- if and .crash.Verified .crash.Function}}
     <a href="/crash/{{.crash.GUID}}/report" class="btn btn-outline theme-secondary crash-report" data-method="POST"><i class="fas fa-file-alt" aria-hidden="true"></i> Report</a>
     {{- end}}
   </div>

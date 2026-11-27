@@ -107,7 +107,12 @@
     {{else if $formsubtitle}}
     <div class="page-heading">
         <div class="page-heading-text">
-            <h1>{{$headingtitle}}</h1>
+            {{if and .crash (hasPrefix "/crash/" $currentPath)}}
+            <div class="crash-edit-heading">
+                <h1>{{$headingtitle}}</h1>
+                {{template "crashVerificationBadge" .crash}}
+            </div>
+            {{else}}<h1>{{$headingtitle}}</h1>{{end}}
             <p class="page-heading-subtitle">{{$formsubtitle}}</p>
         </div>
     </div>
@@ -199,4 +204,7 @@
     <script src="/static/js/lifecycle.js"></script>
 </body>
 </html>
+{{define "crashVerificationBadge" -}}
+{{if not .Verified}}<span class="verification-badge is-unverified">Unverified</span>{{else if not .Function}}<span class="verification-badge is-unavailable">Unavailable</span>{{else}}<span class="verification-badge is-verified">Verified</span>{{end}}
+{{- end}}
 {{define "crashRiskMeter"}}<span class="crash-risk-meter" aria-hidden="true"><i></i><i></i><i></i></span>{{end -}}

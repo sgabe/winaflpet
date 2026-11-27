@@ -163,7 +163,7 @@
             {{template "verifyCrash" .}}
             {{- end}}
             {{template "downloadCrash" .}}
-            {{- if .Verified }}
+            {{- if and .Verified .Function }}
             {{template "reportCrash" .}}
             {{- end}}
             <div class="card-actions-more">
