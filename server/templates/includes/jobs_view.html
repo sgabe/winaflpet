@@ -11,6 +11,24 @@
     </div>
   </section>
 {{else}}
+  <div class="card-list-toolbar job-list-toolbar" role="search" aria-label="Filter jobs on this page" aria-describedby="card-list-scope">
+    <span id="card-list-scope" class="sr-only">Search and filters apply to cards on this page.</span>
+    <div class="card-list-filter" role="group" aria-label="Job status">
+      <button type="button" class="btn btn-outline theme-secondary" aria-pressed="true" data-status="all"><span class="card-list-filter-dot" aria-hidden="true"></span><span class="card-list-filter-label">All</span> <span class="card-list-filter-count">{{len .jobs}}</span></button>
+      <button type="button" class="btn btn-outline theme-secondary" aria-pressed="false" data-status="running"><span class="card-list-filter-dot" aria-hidden="true"></span><span class="card-list-filter-label">Running</span> <span class="card-list-filter-count">0</span></button>
+      <button type="button" class="btn btn-outline theme-secondary" aria-pressed="false" data-status="starting"><span class="card-list-filter-dot" aria-hidden="true"></span><span class="card-list-filter-label">Starting</span> <span class="card-list-filter-count">0</span></button>
+      <button type="button" class="btn btn-outline theme-secondary" aria-pressed="false" data-status="stopped"><span class="card-list-filter-dot" aria-hidden="true"></span><span class="card-list-filter-label">Stopped</span> <span class="card-list-filter-count">0</span></button>
+      <button type="button" class="btn btn-outline theme-secondary" aria-pressed="false" data-status="unknown"><span class="card-list-filter-dot" aria-hidden="true"></span><span class="card-list-filter-label">Unknown</span> <span class="card-list-filter-count">{{len .jobs}}</span></button>
+    </div>
+    <div class="card-list-selects">
+      <div class="card-list-select card-list-agent"><label class="form-label" for="card-list-agent-select">Agent</label><select class="form-select" id="card-list-agent-select" autocomplete="off"><option value="all">All agents</option></select></div>
+    </div>
+    <div class="card-list-search">
+      <svg class="card-list-search-icon" width="14" height="14" fill="currentColor" aria-hidden="true" focusable="false"><use xlink:href="/static/svg/bootstrap-icons.svg#search"/></svg>
+      <input id="search" class="form-control" type="search" autocomplete="off" placeholder="Search name, agent, target…" aria-label="Search jobs">
+    </div>
+    <div class="card-fold-tools"><button type="button" class="btn btn-outline theme-secondary" aria-controls="cards" aria-pressed="false">Expand all</button></div>
+  </div>
   <div id="cards" class="row row-cols-3">
     {{range .jobs}}
     <div class="col sm:col-6 lg:col-4 mb-3">

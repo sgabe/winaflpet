@@ -380,13 +380,71 @@ function cardListSelect(definition) {
     var select = group.querySelector("select");
     select.id = controlId;
     select.appendChild(new Option(definition.allLabel, "all"));
-    definition.items.forEach(function(item) {
+    cardListBindSelect(select, definition.items, definition.change);
+    return group;
+}
+
+function cardListBindSelect(select, items, change) {
+    items.forEach(function(item) {
         select.appendChild(new Option(item.label, item.id));
     });
     select.addEventListener("change", function() {
-        definition.change(select.value);
+        change(select.value);
     });
-    return group;
+}
+
+function cardListBindStatus(button, value, selector) {
+    button.filterValue = value;
+    button.filterSelector = selector;
+    button.filterCount = button.querySelector(".card-list-filter-count");
+    button.addEventListener("click", function() {
+        filterCardsConfig = value;
+        filterCards();
+    });
+    return button;
+}
+
+function cardListJobItems(columns) {
+    var items = [];
+    columns.forEach(function(column) {
+        var id = cardListJob(column);
+        if (!id || items.some(function(job) { return job.id === id; })) return;
+        var summaryLabel = column.querySelector(".card.crash .card-summary-label");
+        var name = summaryLabel ? String(summaryLabel.textContent).replace(/\s+/g, " ").trim() : "";
+        items.push({ id: id, label: name && name !== "Job #" + id ? name + " (#" + id + ")" : "Job #" + id });
+    });
+    return items;
+}
+
+function cardListAgentItems(columns) {
+    var items = [];
+    columns.forEach(function(column) {
+        var id = cardListAgent(column);
+        if (!id || items.some(function(agent) { return agent.id === id; })) return;
+        var host = column.querySelector(".card.job .card-summary .host");
+        var name = host ? String(host.textContent).replace(/\s+/g, " ").trim() : "";
+        items.push({ id: id, label: name ? name + " (#" + id + ")" : "Agent #" + id });
+    });
+    return items;
+}
+
+function cardListFunctionItems(columns) {
+    var names = [];
+    var missing = false;
+    columns.forEach(function(column) {
+        if (!column.querySelector(".card.crash")) return;
+        var name = cardListFunction(column);
+        if (!name) missing = true;
+        else if (names.indexOf(name) < 0) names.push(name);
+    });
+    names.sort(function(a, b) {
+        return a < b ? -1 : a > b ? 1 : 0;
+    });
+    var items = names.map(function(name) {
+        return { id: "fn:" + name, label: name };
+    });
+    if (missing) items.push({ id: "missing", label: "No recorded function" });
+    return items;
 }
 
 function cardListConfig(column) {
@@ -969,6 +1027,49 @@ $(function () {
     });
     if (!columns.length) return;
 
+    var rendered = cards.previousElementSibling;
+    if (rendered && rendered.matches(".card-list-toolbar")) {
+        var renderedSearch = rendered.querySelector(".card-list-search input");
+        if (renderedSearch) renderedSearch.addEventListener("input", function() { filterCards(); });
+        var renderedSelector = rendered.matches(".agent-list-toolbar") ? ".card.agent" : rendered.matches(".job-list-toolbar") ? ".card.job" : ".card.crash";
+        rendered.buttons = Array.prototype.map.call(rendered.querySelectorAll(".card-list-filter [data-status]"), function(button) {
+            return cardListBindStatus(button, button.getAttribute("data-status"), renderedSelector);
+        });
+        var agentSelect = rendered.querySelector(".card-list-agent select");
+        if (agentSelect) {
+            cardListBindSelect(agentSelect, cardListAgentItems(columns), function(value) {
+                filterCardsAgent = value;
+                filterCards();
+            });
+        }
+        var jobSelect = rendered.querySelector(".card-list-job select");
+        if (jobSelect) {
+            cardListBindSelect(jobSelect, cardListJobItems(columns).sort(function(a, b) {
+                return a.label < b.label ? -1 : a.label > b.label ? 1 : 0;
+            }), function(value) {
+                filterCardsJob = value;
+                filterCards();
+            });
+        }
+        var riskSelect = rendered.querySelector(".card-list-risk select");
+        if (riskSelect) {
+            cardListBindSelect(riskSelect, [], function(value) {
+                filterCardsRisk = value;
+                filterCards();
+            });
+        }
+        var functionSelect = rendered.querySelector(".card-list-function select");
+        if (functionSelect) {
+            cardListBindSelect(functionSelect, cardListFunctionItems(columns), function(value) {
+                filterCardsFunction = value;
+                filterCards();
+            });
+        }
+        filterCardsToolbar = rendered;
+        updateCardListToolbar();
+        return;
+    }
+
     var source = document.getElementById("tpl-card-list-toolbar");
     if (!source) return;
     var toolbar = source.content.firstElementChild.cloneNode(true);
@@ -997,27 +1098,12 @@ $(function () {
             var button = document.getElementById("tpl-card-list-status").content.firstElementChild.cloneNode(true);
             button.querySelector(".card-list-filter-label").textContent = option[0];
             button.setAttribute("data-status", option[1]);
-            var tally = button.querySelector(".card-list-filter-count");
-            button.filterValue = option[1];
-            button.filterSelector = definition[0];
-            button.filterCount = tally;
-            button.addEventListener("click", function() {
-                filterCardsConfig = option[1];
-                filterCards();
-            });
-            group.appendChild(button);
+            group.appendChild(cardListBindStatus(button, option[1], definition[0]));
             buttons.push(button);
         });
     });
 
-    var agents = [];
-    columns.forEach(function(column) {
-        var id = cardListAgent(column);
-        if (!id || agents.some(function(agent) { return agent.id === id; })) return;
-        var host = column.querySelector(".card.job .card-summary .host");
-        var name = host ? String(host.textContent).replace(/\s+/g, " ").trim() : "";
-        agents.push({ id: id, label: name ? name + " (#" + id + ")" : "Agent #" + id });
-    });
+    var agents = cardListAgentItems(columns);
     if (agents.length) {
         selects.appendChild(cardListSelect({
             prefix: "card-list-agent-select",
@@ -1032,14 +1118,7 @@ $(function () {
         }));
     }
 
-    var crashJobs = [];
-    columns.forEach(function(column) {
-        var id = cardListJob(column);
-        if (!id || crashJobs.some(function(job) { return job.id === id; })) return;
-        var summaryLabel = column.querySelector(".card.crash .card-summary-label");
-        var name = summaryLabel ? String(summaryLabel.textContent).replace(/\s+/g, " ").trim() : "";
-        crashJobs.push({ id: id, label: name && name !== "Job #" + id ? name + " (#" + id + ")" : "Job #" + id });
-    });
+    var crashJobs = cardListJobItems(columns);
     if (crashJobs.length) {
         selects.appendChild(cardListSelect({
             prefix: "card-list-job-select",
@@ -1075,27 +1154,12 @@ $(function () {
     }
 
     if (columns.some(function(column) { return column.querySelector(".card.crash"); })) {
-        var functionNames = [];
-        var functionMissing = false;
-        columns.forEach(function(column) {
-            if (!column.querySelector(".card.crash")) return;
-            var name = cardListFunction(column);
-            if (!name) functionMissing = true;
-            else if (functionNames.indexOf(name) < 0) functionNames.push(name);
-        });
-        functionNames.sort(function(a, b) {
-            return a < b ? -1 : a > b ? 1 : 0;
-        });
-        var functionItems = functionNames.map(function(name) {
-            return { id: "fn:" + name, label: name };
-        });
-        if (functionMissing) functionItems.push({ id: "missing", label: "No recorded function" });
         selects.appendChild(cardListSelect({
             prefix: "card-list-function-select",
             className: "card-list-function",
             label: "Function",
             allLabel: "All functions",
-            items: functionItems,
+            items: cardListFunctionItems(columns),
             change: function(value) {
                 filterCardsFunction = value;
                 filterCards();

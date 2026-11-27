@@ -94,7 +94,27 @@
     </div>
   </section>
 {{else}}
-
+  {{$unverified := 0}}{{$verified := 0}}{{$unavailable := 0}}
+  {{- range .crashes}}{{if not .Verified}}{{$unverified = add $unverified 1}}{{else if .Function}}{{$verified = add $verified 1}}{{else}}{{$unavailable = add $unavailable 1}}{{end}}{{end}}
+  <div class="card-list-toolbar crash-list-toolbar" role="search" aria-label="Filter crashes on this page" aria-describedby="card-list-scope">
+    <span id="card-list-scope" class="sr-only">Search and filters apply to cards on this page. Unavailable crashes were verified but have no reported function.</span>
+    <div class="card-list-filter" role="group" aria-label="Crash verification">
+      <button type="button" class="btn btn-outline theme-secondary" aria-pressed="true" data-status="all"><span class="card-list-filter-dot" aria-hidden="true"></span><span class="card-list-filter-label">All</span> <span class="card-list-filter-count">{{len .crashes}}</span></button>
+      <button type="button" class="btn btn-outline theme-secondary" aria-pressed="false" data-status="unverified"><span class="card-list-filter-dot" aria-hidden="true"></span><span class="card-list-filter-label">Unverified</span> <span class="card-list-filter-count">{{$unverified}}</span></button>
+      <button type="button" class="btn btn-outline theme-secondary" aria-pressed="false" data-status="verified"><span class="card-list-filter-dot" aria-hidden="true"></span><span class="card-list-filter-label">Verified</span> <span class="card-list-filter-count">{{$verified}}</span></button>
+      <button type="button" class="btn btn-outline theme-secondary" aria-pressed="false" data-status="unavailable"><span class="card-list-filter-dot" aria-hidden="true"></span><span class="card-list-filter-label">Unavailable</span> <span class="card-list-filter-count">{{$unavailable}}</span></button>
+    </div>
+    <div class="card-list-selects">
+      <div class="card-list-select card-list-job"><label class="form-label" for="card-list-job-select">Job</label><select class="form-select" id="card-list-job-select" autocomplete="off"><option value="all">All jobs</option></select></div>
+      <div class="card-list-select card-list-risk"><label class="form-label" for="card-list-risk-select">Risk</label><select class="form-select" id="card-list-risk-select" autocomplete="off"><option value="all">All risks</option><option value="high">High (execute)</option><option value="medium">Medium (write)</option><option value="low">Low (read)</option><option value="none">None</option><option value="na">Not assessed</option></select></div>
+      <div class="card-list-select card-list-function"><label class="form-label" for="card-list-function-select">Function</label><select class="form-select" id="card-list-function-select" autocomplete="off"><option value="all">All functions</option></select></div>
+    </div>
+    <div class="card-list-search">
+      <svg class="card-list-search-icon" width="14" height="14" fill="currentColor" aria-hidden="true" focusable="false"><use xlink:href="/static/svg/bootstrap-icons.svg#search"/></svg>
+      <input id="search" class="form-control" type="search" autocomplete="off" placeholder="Search label, Bug ID, module, function…" aria-label="Search crashes">
+    </div>
+    <div class="card-fold-tools"><button type="button" class="btn btn-outline theme-secondary" aria-controls="cards" aria-pressed="false">Expand all</button></div>
+  </div>
   <div id="cards" class="row row-cols-3">
 
   {{range .crashes}}

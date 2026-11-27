@@ -9,6 +9,21 @@
     </div>
   </section>
 {{else}}
+  {{$enabled := 0}}{{$disabled := 0}}
+  {{- range .agents}}{{if .Status}}{{$enabled = add $enabled 1}}{{else}}{{$disabled = add $disabled 1}}{{end}}{{end}}
+  <div class="card-list-toolbar agent-list-toolbar" role="search" aria-label="Filter agents on this page" aria-describedby="card-list-scope">
+    <span id="card-list-scope" class="sr-only">Search and filters apply to cards on this page.</span>
+    <div class="card-list-filter" role="group" aria-label="Agent configuration">
+      <button type="button" class="btn btn-outline theme-secondary" aria-pressed="true" data-status="all"><span class="card-list-filter-dot" aria-hidden="true"></span><span class="card-list-filter-label">All</span> <span class="card-list-filter-count">{{len .agents}}</span></button>
+      <button type="button" class="btn btn-outline theme-secondary" aria-pressed="false" data-status="enabled"><span class="card-list-filter-dot" aria-hidden="true"></span><span class="card-list-filter-label">Enabled</span> <span class="card-list-filter-count">{{$enabled}}</span></button>
+      <button type="button" class="btn btn-outline theme-secondary" aria-pressed="false" data-status="disabled"><span class="card-list-filter-dot" aria-hidden="true"></span><span class="card-list-filter-label">Disabled</span> <span class="card-list-filter-count">{{$disabled}}</span></button>
+    </div>
+    <div class="card-list-search">
+      <svg class="card-list-search-icon" width="14" height="14" fill="currentColor" aria-hidden="true" focusable="false"><use xlink:href="/static/svg/bootstrap-icons.svg#search"/></svg>
+      <input id="search" class="form-control" type="search" autocomplete="off" placeholder="Search name, host, description…" aria-label="Search agents">
+    </div>
+    <div class="card-fold-tools"><button type="button" class="btn btn-outline theme-secondary" aria-controls="cards" aria-pressed="false">Expand all</button></div>
+  </div>
   <div id="cards" class="row row-cols-3">
     {{range .agents}}
     <div class="col sm:col-6 lg:col-4 mb-3">
