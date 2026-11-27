@@ -30,6 +30,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Recovery links to unavailable edit pages.
 - Observed job and instance status in the configuration dialog.
 - Description label on expanded crash cards.
+- Server icon beside agent addresses.
 
 ### Changed
 - Upgrade to Bootstrap 6.0.0-alpha.1 and jQuery 4.0.0.
