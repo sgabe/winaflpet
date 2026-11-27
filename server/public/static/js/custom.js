@@ -1572,8 +1572,8 @@ function initCrashRiskPreview() {
 
 $(initCrashRiskPreview);
 
-var plotDataLimit = 10*1024*1024;
-var plotDataMaxRows = 50000;
+var plotDataLimit = 48*1024*1024;
+var plotDataMaxRows = 500000;
 var plotDataColumns = [0, 1, 2, 3, 4, 5, 7, 8, 9, 10];
 var plotDataRequests = {};
 var plotSvgNamespace = "http://www.w3.org/2000/svg";
@@ -1583,12 +1583,18 @@ var plotCharts = {
     "low_freq.png": { height: 230, integer: true, series: [["Unique crashes", 7, 4], ["Unique hangs", 8, 5], ["Levels", 9, 1]] }
 };
 
+function plotDataLimitError(limit) {
+    var error = new Error("Plot data exceeds the chart limit.");
+    error.plotDataLimit = limit;
+    return error;
+}
+
 function plotDataText(response) {
     var length = Number(response.headers.get("Content-Length"));
-    if (length > plotDataLimit) throw new Error("Plot data is too large.");
+    if (length > plotDataLimit) throw plotDataLimitError("bytes");
     if (!response.body || typeof response.body.getReader !== "function" || typeof TextDecoder !== "function") {
         return response.text().then(function(text) {
-            if (text.length > plotDataLimit) throw new Error("Plot data is too large.");
+            if (text.length > plotDataLimit) throw plotDataLimitError("bytes");
             return text;
         });
     }
@@ -1605,7 +1611,7 @@ function plotDataText(response) {
             size += result.value.byteLength;
             if (size > plotDataLimit) {
                 reader.cancel();
-                throw new Error("Plot data is too large.");
+                throw plotDataLimitError("bytes");
             }
             parts.push(decoder.decode(result.value, { stream: true }));
             return read();
@@ -1633,7 +1639,7 @@ function plotDataParse(text) {
             row[column] = value;
         }
         if (rows.length && row[0] < rows[rows.length - 1][0]) throw new Error("Plot data time is out of order.");
-        if (rows.length >= plotDataMaxRows) throw new Error("Plot data has too many rows.");
+        if (rows.length >= plotDataMaxRows) throw plotDataLimitError("rows");
         rows.push(row);
     }
     if (!rows.length) throw new Error("Plot data is empty.");
@@ -1869,6 +1875,9 @@ function initPlotRefresh() {
     var button = document.getElementById("plot-refresh");
     var status = document.getElementById("plot-refresh-status");
     var back = document.getElementById("plot-back-link");
+    var emptyButton = document.getElementById("plot-empty-refresh");
+    var emptyBack = document.getElementById("plot-empty-back-link");
+    var refreshButtons = [button, emptyButton].filter(Boolean);
     var busy = false;
     var outdated = " Displayed plots may be out of date.";
     var template = function(id) {
@@ -1891,9 +1900,18 @@ function initPlotRefresh() {
         back.setAttribute("href", viewHref);
         back.textContent = "Back to run";
     }
+    if (emptyBack && plotPath) {
+        emptyBack.setAttribute("href", viewHref);
+        emptyBack.textContent = "Back to run";
+    }
 
     var toolbar = button && button.parentNode && button.parentNode.classList.contains("plot-toolbar") ? button.parentNode : document.querySelector(".plot-toolbar");
-    if (plotPath && Number.isSafeInteger(currentFID) && currentFID > 0 && toolbar && !toolbar.querySelector(".plot-instance") && typeof fetch === "function" && typeof URL === "function") {
+    var staticInstance = toolbar ? toolbar.querySelector(".plot-instance") : null;
+    var staticSelect = staticInstance ? staticInstance.querySelector("select") : null;
+    var instanceEmpty = function() {
+        return !!staticSelect && staticInstance.isConnected && staticInstance.hidden && !staticSelect.options.length;
+    };
+    if (plotPath && Number.isSafeInteger(currentFID) && currentFID > 0 && toolbar && (!staticInstance || instanceEmpty()) && typeof fetch === "function" && typeof URL === "function") {
         var jobPath = plotPath.replace(/\/plot$/, "");
         fetch(jobPath + "/export", { method: "GET", cache: "no-store", credentials: "same-origin", headers: { Accept: "application/json" } }).then(function(response) {
             var type = response.headers.get("Content-Type") || "";
@@ -1903,7 +1921,7 @@ function initPlotRefresh() {
             if (data === null || typeof data !== "object" || Array.isArray(data)) return;
             if (typeof data.cores !== "number" || !Number.isSafeInteger(data.cores) || data.cores < 1 || data.cores > 4096) return;
             if (typeof data.banner !== "string" || typeof data.name !== "string") return;
-            if (!toolbar.isConnected || toolbar.querySelector(".plot-instance")) return;
+            if (!toolbar.isConnected || (staticInstance ? !instanceEmpty() : toolbar.querySelector(".plot-instance"))) return;
             var banner = data.banner.replace(/\s+/g, " ").trim();
             var name = data.name.replace(/\s+/g, " ").trim();
 
@@ -1916,15 +1934,22 @@ function initPlotRefresh() {
                 current.parentNode.insertBefore(crumb, current);
             }
 
-            if (!instanceSource) return;
-            var controlId = "plot-instance-select";
-            for (var n = 2; document.getElementById(controlId); n++) {
-                controlId = "plot-instance-select-" + n;
+            var group = staticInstance;
+            var select = staticSelect;
+            if (!group) {
+                if (!instanceSource) return;
+                var controlId = "plot-instance-select";
+                for (var n = 2; document.getElementById(controlId); n++) {
+                    controlId = "plot-instance-select-" + n;
+                }
+                group = instanceSource.cloneNode(true);
+                group.querySelector("label").setAttribute("for", controlId);
+                select = group.querySelector("select");
+                select.id = controlId;
+                var help = group.querySelector(".plot-instance-help");
+                help.id = controlId + "-help";
+                select.setAttribute("aria-describedby", help.id);
             }
-            var group = instanceSource.cloneNode(true);
-            group.querySelector("label").setAttribute("for", controlId);
-            var select = group.querySelector("select");
-            select.id = controlId;
             var option = function(fid) {
                 var item = new Option((banner || "Instance ") + fid, String(fid));
                 if (fid === currentFID) {
@@ -1935,9 +1960,6 @@ function initPlotRefresh() {
             };
             for (var fid = 1; fid <= data.cores; fid++) option(fid);
             if (currentFID > data.cores) option(currentFID);
-            var help = group.querySelector(".plot-instance-help");
-            help.id = controlId + "-help";
-            select.setAttribute("aria-describedby", help.id);
             select.addEventListener("change", function() {
                 var value = String(select.value);
                 if (!/^[1-9]\d*$/.test(value) || !Number.isSafeInteger(Number(value)) || Number(value) === currentFID) return;
@@ -1945,7 +1967,8 @@ function initPlotRefresh() {
                 target.searchParams.set("fid", value);
                 window.location.assign(target.pathname + target.search);
             });
-            toolbar.insertBefore(group, button && button.parentNode === toolbar ? button : null);
+            if (group === staticInstance) group.hidden = false;
+            else toolbar.insertBefore(group, button && button.parentNode === toolbar ? button : null);
         }).catch(function() {});
     }
 
@@ -2009,9 +2032,14 @@ function initPlotRefresh() {
             image.hidden = true;
             message.hidden = true;
             message.textContent = "";
-        }).catch(function() {
+        }).catch(function(error) {
             if (rendered) return;
+            var limit = error && (error.plotDataLimit === "rows" || error.plotDataLimit === "bytes") ? error.plotDataLimit : "";
             var note = noteSource.cloneNode(true);
+            if (limit) {
+                var limitText = limit === "rows" ? plotDataMaxRows.toLocaleString("en-US") + " rows" : plotDataLimit / (1024*1024) + " MiB";
+                note.textContent = "Chart data exceeds the interactive chart limit of " + limitText + ". Showing the generated image when available.";
+            }
             figure.insertBefore(note, caption && caption.parentNode === figure ? caption : null);
         });
     });
@@ -2024,6 +2052,12 @@ function initPlotRefresh() {
         status.hidden = false;
     };
 
+    var label = function(item, text) {
+        var span = item.querySelector(".plot-refresh-label");
+        if (span) span.textContent = text;
+        else item.textContent = text;
+    };
+
     var refresh = function(manual) {
         if (busy) return;
         busy = true;
@@ -2031,11 +2065,11 @@ function initPlotRefresh() {
             status.hidden = true;
             status.textContent = "";
         }
-        if (button) {
-            button.disabled = true;
-            button.textContent = "Refreshing…";
-            button.setAttribute("aria-busy", "true");
-        }
+        refreshButtons.forEach(function(item) {
+            item.disabled = true;
+            label(item, "Refreshing…");
+            item.setAttribute("aria-busy", "true");
+        });
         $.ajax({
             url: window.location.href,
             method: "POST"
@@ -2060,19 +2094,19 @@ function initPlotRefresh() {
             }
         }).always(function() {
             busy = false;
-            if (button) {
-                button.disabled = false;
-                button.textContent = "Refresh plot data";
-                button.removeAttribute("aria-busy");
-            }
+            refreshButtons.forEach(function(item) {
+                item.disabled = false;
+                label(item, "Refresh plot data");
+                item.removeAttribute("aria-busy");
+            });
         });
     };
 
-    if (button) {
-        button.addEventListener("click", function() {
+    refreshButtons.forEach(function(item) {
+        item.addEventListener("click", function() {
             refresh(true);
         });
-    }
+    });
     setInterval(function() {
         refresh(false);
     }, 1000*30);

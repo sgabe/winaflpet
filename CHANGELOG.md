@@ -80,6 +80,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Standardize the Agents, Jobs, and Crashes list toolbars.
 - Clarify job status and crash verification guidance.
 - Clarify SMTP settings and the alert interval.
+- Improve plot controls and support longer runs.
 
 ### Fixed
 - Prefill profile fields, so saving no longer clears the alert email, and explain password requirements.

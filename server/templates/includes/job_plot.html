@@ -6,7 +6,8 @@
         </div>
         {{end}}<div class="plot-toolbar page-heading-actions">
             <a href="/jobs/view" id="plot-back-link">Back to jobs</a>
-            <button type="button" id="plot-refresh" class="btn btn-outline theme-secondary">Refresh plot data</button>
+            <div class="plot-instance" hidden><label class="form-label" for="plot-instance-select">Instance</label><select class="form-select" id="plot-instance-select" aria-describedby="plot-instance-select-help"></select><small class="form-text plot-instance-help" id="plot-instance-select-help">If the selected instance has no plots yet, use Refresh plot data to fetch them.</small></div>
+            <button type="button" id="plot-refresh" class="btn btn-outline theme-secondary"><i class="fas fa-sync-alt" aria-hidden="true"></i> <span class="plot-refresh-label">Refresh plot data</span></button>
         </div>
     </div>
     {{end}}
@@ -21,8 +22,12 @@
 {{else}}
   <section class="empty-state" aria-labelledby="plot-empty-title">
     <span class="empty-icon" aria-hidden="true"><i class="fas fa-chart-line"></i></span>
-    <h2 id="plot-empty-title">No plot images yet</h2>
-    <p>Plot images appear once the instance has written plot data. Use Refresh plot data above to fetch it from the agent.</p>
+    <h2 id="plot-empty-title">No plot data yet</h2>
+    <p>Plots appear after the instance has run long enough to write plot data. Use Refresh plot data to fetch it from the agent.</p>
+    <div class="empty-state-actions">
+      <a href="/jobs/view" id="plot-empty-back-link" class="btn btn-outline theme-secondary">Back to jobs</a>
+      <button type="button" id="plot-empty-refresh" class="btn btn-outline theme-secondary"><i class="fas fa-sync-alt" aria-hidden="true"></i> <span class="plot-refresh-label">Refresh plot data</span></button>
+    </div>
   </section>
 {{end}}
 </div>
@@ -44,8 +49,5 @@
 </template>
 <template id="tpl-plot-breadcrumb-job">
   <li><a class="page-breadcrumb-parent page-breadcrumb-job"></a></li>
-</template>
-<template id="tpl-plot-instance">
-  <div class="plot-instance"><label class="form-label">Instance</label><select class="form-select"></select><small class="form-text plot-instance-help">If the selected instance has no plots yet, use Refresh plot data to fetch them.</small></div>
 </template>
 {{end}}

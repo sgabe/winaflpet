@@ -2872,44 +2872,78 @@ footer .version:before {
 }
 
 .page-heading > .plot-toolbar {
+  gap: .5rem;
   margin-bottom: 0;
   max-width: 100%;
+}
+
+#plot-refresh,
+#plot-empty-refresh {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+}
+
+.page-heading > .plot-toolbar .btn {
+  min-height: 38px;
+  background-color: #fff;
 }
 
 .plot-instance {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: .25rem .5rem;
+  gap: .5rem;
   min-width: 0;
   max-width: 100%;
 }
 
+.plot-instance[hidden] {
+  display: none;
+}
+
 .plot-instance .form-label {
   margin: 0;
+  color: #64748b;
+  font-size: .875rem;
+  font-weight: 500;
 }
 
 .plot-instance .form-select {
   box-sizing: border-box;
+  flex: 0 1 160px;
+  width: 160px;
   min-width: 0;
-  max-width: min(100%, 20rem);
-  min-height: 44px;
+  max-width: 100%;
+  min-height: 38px;
+  background-color: #fff;
   text-overflow: ellipsis;
 }
 
 .plot-instance .plot-instance-help {
-  flex: 1 1 100%;
-  min-width: 0;
-  margin: 0;
-  overflow-wrap: anywhere;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 @media (max-width: 575.98px) {
+  .page-heading > .plot-toolbar .btn,
+  .plot-instance .form-select {
+    min-height: 44px;
+  }
   .plot-instance {
     flex: 1 1 100%;
   }
   .plot-instance .form-select {
     flex: 1 1 12rem;
+    width: auto;
     max-width: 100%;
   }
 }
