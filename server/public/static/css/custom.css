@@ -963,6 +963,7 @@ div:has(> .card.stat) {
   align-items: center;
   justify-content: center;
   gap: .375rem;
+  min-height: 44px;
 }
 
 .card-actions .btn + .btn {
@@ -1354,9 +1355,13 @@ div:has(> .card.stat) {
   color: #b91c1c;
 }
 
-.card-actions .btn.delete,
-.page-heading-actions .btn.delete {
+.card-actions .btn.delete {
   border-color: #f1a9a9;
+}
+
+.page-heading-actions .btn.delete {
+  border-color: #cbd5e1;
+  background-color: #fff;
 }
 
 .card-actions .btn.delete:not(.disabled):hover,
@@ -1367,6 +1372,54 @@ div:has(> .card.stat) {
 .page-heading-actions .btn.delete:not(.disabled):focus-visible {
   background-color: #fdeeee;
   color: #991b1b;
+}
+
+.card:has([aria-expanded="true"] + .wp-menu) {
+  z-index: 20;
+}
+
+.menu.wp-menu {
+  padding: 5px;
+  border-radius: 9px;
+  background-color: #fff;
+  box-shadow: 0 10px 30px rgba(15, 23, 42, .14), 0 2px 6px rgba(15, 23, 42, .08);
+  color: #334155;
+}
+
+.wp-menu .menu-item:not(.d-none) {
+  box-sizing: border-box;
+  gap: 9px;
+  min-height: 44px;
+  padding: 7px 9px;
+  border-radius: 6px;
+  font-size: 13.5px;
+  text-decoration: none;
+}
+
+.wp-menu .menu-item:not(.delete):hover,
+.wp-menu .menu-item:not(.delete):focus-visible {
+  background-color: #f1f5f9;
+  color: #0f172a;
+}
+
+.wp-menu .menu-item .bi {
+  color: #64748b;
+}
+
+.wp-menu .menu-item.delete .bi {
+  color: inherit;
+}
+
+.wp-menu .menu-divider {
+  margin: 5px 2px;
+  border: 0;
+  border-top: 1px solid #e2e8f0;
+  opacity: 1;
+}
+
+.wp-menu .menu-divider:has(+ .menu-item.d-none),
+.wp-menu .menu-divider:has(+ .menu-item.disabled) {
+  display: none;
 }
 
 @media (max-width: 767.98px) {

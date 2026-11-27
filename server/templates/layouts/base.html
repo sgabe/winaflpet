@@ -95,8 +95,8 @@
         {{else if and (isActive $currentPath "/crashes/view") .crashes}}
         <div class="page-heading-actions">
             <a href="/crashes" class="btn btn-outline theme-secondary action delete" data-method="DELETE" data-confirm-title="Delete all crashes?" data-confirm-message="Delete all crash records from WinAFL Pet, including those on other pages? This can't be undone.">
-                <svg class="bi" width="1.5em" height="1.5em" fill="currentColor" color="red" aria-hidden="true">
-                    <use xlink:href="/static/svg/bootstrap-icons.svg#eraser-fill"/>
+                <svg class="bi" width="14" height="14" fill="currentColor" aria-hidden="true" focusable="false">
+                    <use xlink:href="/static/svg/bootstrap-icons.svg#trash"/>
                 </svg>
                 <span>Delete all crashes</span>
             </a>

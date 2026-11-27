@@ -67,8 +67,9 @@ $(function () {
 
     var toggleActions = function(context) {
         $(context).toggleClass("disabled");
-        var group = $(context).closest(".card.job .card-actions").length
-            ? $(context).closest(".card-actions").find(".action,.job-start,.job-stop,.job-download").not(context)
+        var actions = $(context).closest(".card.job .card-actions, .card.crash .card-actions");
+        var group = actions.length
+            ? actions.find(".action,.job-start,.job-stop,.job-download,.crash-report").not(context)
             : $(context).siblings();
         if (!$(context).is(".play")) {
             group.toggleClass("disabled");
@@ -2194,6 +2195,10 @@ $(function () {
         if (agent) agent.textContent = "";
         if (job) job.textContent = "";
         syncEdit();
+        if (target && target.isConnected && !target.getClientRects().length) {
+            var more = target.closest(".card-actions-more");
+            target = more ? more.querySelector('[data-bs-toggle="menu"]') : null;
+        }
         if (target && target.isConnected && target.getClientRects().length) target.focus();
     });
 });
