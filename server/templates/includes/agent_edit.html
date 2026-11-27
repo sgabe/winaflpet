@@ -45,7 +45,7 @@
         <label for="key" class="form-label">Secret key</label>
         <div class="secret-field">
           <input type="password" class="form-control font-monospace" name="key" id="key" aria-describedby="keyHelp" value="{{.agent.Key}}" autocomplete="off" spellcheck="false">
-          <button type="button" class="btn btn-outline theme-secondary" data-secret-toggle="key" aria-controls="key" aria-pressed="false" aria-label="Show API key">Show</button>
+          <button type="button" class="btn btn-outline theme-secondary" data-secret-toggle="key" aria-controls="key" aria-pressed="false" aria-label="Show API key"><i class="fas fa-eye" data-secret-show aria-hidden="true"></i><i class="fas fa-eye-slash" data-secret-hide aria-hidden="true" hidden></i> <span data-secret-label>Show</span></button>
         </div>
         <small id="keyHelp" class="form-text text-muted">Authentication key for API requests, sent to the agent as <code>X-Auth-Key</code>. Pre-filled with the saved key. Changing it here does not change the key on the agent.</small>
       </div>

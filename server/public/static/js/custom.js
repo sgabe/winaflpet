@@ -1234,11 +1234,16 @@ function initSecretToggles() {
         var target = document.getElementById(button.getAttribute("data-secret-toggle"));
         if (!target || target.tagName !== "INPUT" || (target.type !== "password" && target.type !== "text")) return;
         button.dataset.secretBound = "1";
+        var label = button.querySelector("[data-secret-label]") || button;
+        var showIcon = button.querySelector("[data-secret-show]");
+        var hideIcon = button.querySelector("[data-secret-hide]");
         button.addEventListener("click", function() {
             var show = target.type === "password";
             target.type = show ? "text" : "password";
             button.setAttribute("aria-pressed", String(show));
-            button.textContent = show ? "Hide" : "Show";
+            label.textContent = show ? "Hide" : "Show";
+            if (showIcon) showIcon.hidden = show;
+            if (hideIcon) hideIcon.hidden = !show;
             button.setAttribute("aria-label", show ? "Hide API key" : "Show API key");
         });
     });
