@@ -2,11 +2,12 @@
 <div class="settings-layout">
 <div class="settings-main">
 <div class="settings-panel">
+<p class="form-notice">Impact and verification come from BugId and are not edited here.</p>
 <form id="editCrash" method="POST" enctype="multipart/form-data" aria-label="Edit crash #{{.crash.ID}}">
 
   <fieldset class="settings-section">
     <legend>Analysis</legend>
-    <p class="settings-description text-muted">Shown in the crash list. Impact and verification come from BugId and are not edited in this form.</p>
+    <p class="settings-description text-muted">Verified crashes with a function are titled by Label, or by Function if no label is set. Other crashes show their status as the title.</p>
     <div class="settings-fields">
 
       <div class="settings-field">

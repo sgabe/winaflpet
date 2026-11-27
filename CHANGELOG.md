@@ -78,6 +78,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Clarify the job import page and export file format.
 - Show up to 50 crashes per page, with pagination below the cards.
 - Standardize the Agents, Jobs, and Crashes list toolbars.
+- Clarify job status and crash verification guidance.
 
 ### Fixed
 - Prefill profile fields, so saving no longer clears the alert email, and explain password requirements.

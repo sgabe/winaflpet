@@ -81,7 +81,7 @@
     <div class="page-heading">
         <div class="page-heading-text">
             <h1>{{.title}}</h1>
-            <p class="page-heading-subtitle">{{if isActive $currentPath "/agents/view"}}Fuzzing machines running the WinAFL Pet agent. Enabled and Disabled are configuration settings; use Check connection to test reachability.{{else if isActive $currentPath "/jobs/view"}}Configure fuzzing jobs across your agents and monitor their instances.{{else}}Collected findings for review. Verification and risk labels do not confirm exploitability.{{end}}</p>
+            <p class="page-heading-subtitle">{{if isActive $currentPath "/agents/view"}}Fuzzing machines running the WinAFL Pet agent. Enabled and Disabled are configuration settings; use Check connection to test reachability.{{else if isActive $currentPath "/jobs/view"}}Fuzzing jobs configured across your agents, with live instance state and lifecycle controls.{{else}}Crashes collected from your jobs for review. Verify runs BugId on the agent; risk comes from the Bug ID access type. Verification and risk labels do not confirm exploitability.{{end}}</p>
         </div>
         {{if isActive $currentPath "/agents/view"}}
         <div class="page-heading-actions">
