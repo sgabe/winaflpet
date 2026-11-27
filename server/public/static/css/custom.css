@@ -32,7 +32,7 @@
   }
 }
 
-@media (max-width: 767.98px) {
+@media (max-width: 980px) {
   .navbar.fixed-top {
     position: relative;
   }
@@ -62,10 +62,12 @@
     padding-top: .375rem;
     border-top: 1px solid #334155;
   }
+}
+
+@media (max-width: 767.98px) {
   .btn:not(.card-header .btn),
   .form-control,
-  .form-select,
-  .navbar-toggler {
+  .form-select {
     min-height: 44px;
   }
   .form-control,
@@ -87,7 +89,7 @@
   }
 }
 
-@media (min-width: 768px) {
+@media (width > 980px) {
   .navbar.fixed-top {
     position: sticky;
     top: 0;
@@ -101,7 +103,7 @@
     block-size: auto;
     overflow: visible;
   }
-  .navbar .navbar-toggler {
+  .navbar.navbar-dark .navbar-toggler {
     display: none;
   }
   .navbar .navbar-collapse .navbar-nav {
@@ -110,6 +112,9 @@
   .navbar .nav-mobile-only {
     display: none;
   }
+}
+
+@media (min-width: 768px) {
   .form-control,
   .form-select {
     font-size: 14px;
@@ -415,7 +420,12 @@ body.login main {
 }
 
 .navbar-dark .navbar-toggler {
+  display: inline-flex;
+  align-items: center;
+  gap: .375rem;
+  min-height: 44px;
   padding: .25rem .6rem;
+  font-size: .875rem;
   border: 1px solid rgba(255, 255, 255, .3);
   border-radius: 6px;
   background: transparent;

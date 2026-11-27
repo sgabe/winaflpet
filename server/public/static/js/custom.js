@@ -2,6 +2,18 @@ import { Collapse, Tooltip } from './bootstrap.bundle.min.js';
 
 $(function () {
 
+    var nav = document.getElementById("navbar");
+    var navToggle = document.querySelector('.navbar-toggler[aria-controls="navbar"]');
+    if (nav && navToggle) {
+        navToggle.parentElement.addEventListener("keydown", function(event) {
+            if (event.key !== "Escape" || navToggle.getAttribute("aria-expanded") !== "true" ||
+                !navToggle.getClientRects().length) return;
+            event.preventDefault();
+            Collapse.getOrCreateInstance(nav, { toggle: false }).hide();
+            navToggle.focus();
+        });
+    }
+
     $(document).ajaxStart(function(){
         $("#wait").attr("style", "display: flex !important");
     });
