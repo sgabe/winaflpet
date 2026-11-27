@@ -844,6 +844,7 @@ div:has(> .card.stat) {
 }
 
 .card-summary .card-summary-badge,
+.job-config-heading .job-state,
 .verification-badge {
   grid-column: 2;
   grid-row: 1;
@@ -863,7 +864,7 @@ div:has(> .card.stat) {
 .card-summary .card-summary-badge.is-disabled { color: #475569; background: #f1f5f9; border-color: #cbd5e1; }
 
 .card.agent .card-summary-badge::before,
-.card.job .job-state::before {
+.job-state::before {
   content: "";
   display: inline-block;
   box-sizing: border-box;
@@ -876,9 +877,9 @@ div:has(> .card.stat) {
 }
 
 .card.agent .card-summary-badge.is-disabled::before { background: transparent; border: 1px solid #94a3b8; }
-.card.job .job-state[data-state="stopped"]::before { background: #94a3b8; }
-.card.job .job-state[data-state="starting"]::before { background: #d97706; }
-.card.job .job-state[data-state="unknown"]::before { background: transparent; border: 1px dashed currentColor; }
+.job-state[data-state="stopped"]::before { background: #94a3b8; }
+.job-state[data-state="starting"]::before { background: #d97706; }
+.job-state[data-state="unknown"]::before { background: transparent; border: 1px dashed currentColor; }
 
 .card.agent:has(.card-summary-badge.is-disabled) { background-color: #fbfcfd; }
 
@@ -1169,6 +1170,36 @@ div:has(> .card.stat) {
   font-weight: 600;
   color: #0f172a;
   overflow-wrap: anywhere;
+}
+
+.job-config-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .375rem .75rem;
+}
+
+.job-config-status {
+  margin-bottom: 1rem;
+}
+
+.job-config-running {
+  margin: 0;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.job-config-running.is-stale {
+  color: #b91c1c;
+}
+
+.job-config-progress {
+  margin: .25rem 0 0;
+  overflow-wrap: anywhere;
+}
+
+.job-config-status .instance-progress {
+  margin-bottom: 0;
 }
 
 .job-config-note {
@@ -1536,7 +1567,7 @@ div:has(> .card.stat) {
   color: #b91c1c;
 }
 
-.card.job .instance-progress {
+:is(.card.job, .job-config-status) .instance-progress {
   display: flex;
   flex-wrap: wrap;
   gap: 4px;
@@ -1545,7 +1576,7 @@ div:has(> .card.stat) {
 
 .card.job .instance-progress:empty { display: none; }
 
-.card.job .instance-indicator {
+:is(.card.job, .job-config-status) .instance-indicator {
   position: relative;
   flex: 0 0 24px;
   height: 24px;
@@ -1560,15 +1591,15 @@ div:has(> .card.stat) {
   cursor: help;
 }
 
-.card.job .instance-indicator.state-running { background: #e8f6ee; border-color: #86d1a4; color: #15803d; }
-.card.job .instance-indicator.state-queued,
-.card.job .instance-indicator.state-starting,
-.card.job .instance-indicator.state-bootstrapping { background: #fff6e0; border-color: #f2c46b; color: #b45309; }
-.card.job .instance-indicator.state-stopped { background: #fff; border-color: #cbd5e1; color: #64748b; }
-.card.job .instance-indicator.state-stopping { background: #fff3cd; border-color: #997404; color: #664d03; }
-.card.job .instance-indicator.state-failed,
-.card.job .instance-indicator.state-stop_failed { background: #f8d7da; border-color: #b02a37; color: #842029; }
-.card.job .instance-indicator.is-stale { border-style: dashed; border-color: #b8c2d0; background: #f8fafc; color: #64748b; }
+:is(.card.job, .job-config-status) .instance-indicator.state-running { background: #e8f6ee; border-color: #86d1a4; color: #15803d; }
+:is(.card.job, .job-config-status) .instance-indicator.state-queued,
+:is(.card.job, .job-config-status) .instance-indicator.state-starting,
+:is(.card.job, .job-config-status) .instance-indicator.state-bootstrapping { background: #fff6e0; border-color: #f2c46b; color: #b45309; }
+:is(.card.job, .job-config-status) .instance-indicator.state-stopped { background: #fff; border-color: #cbd5e1; color: #64748b; }
+:is(.card.job, .job-config-status) .instance-indicator.state-stopping { background: #fff3cd; border-color: #997404; color: #664d03; }
+:is(.card.job, .job-config-status) .instance-indicator.state-failed,
+:is(.card.job, .job-config-status) .instance-indicator.state-stop_failed { background: #f8d7da; border-color: #b02a37; color: #842029; }
+:is(.card.job, .job-config-status) .instance-indicator.is-stale { border-style: dashed; border-color: #b8c2d0; background: #f8fafc; color: #64748b; }
 .card.job .instance-indicator.job-start:not(:disabled) { cursor: pointer; }
 .card.job .instance-indicator:focus-visible { outline: 2px solid #212529; outline-offset: 2px; }
 .card.job .instance-indicator:focus-visible::after {
@@ -1588,11 +1619,11 @@ div:has(> .card.stat) {
 }
 
 @media (max-width: 991.98px), (pointer: coarse) {
-  .card.job .instance-progress {
+  :is(.card.job, .job-config-status) .instance-progress {
     position: relative;
     gap: 6px;
   }
-  .card.job .instance-indicator {
+  :is(.card.job, .job-config-status) .instance-indicator {
     position: static;
     flex-basis: 48px;
     min-width: 48px;
@@ -3768,10 +3799,10 @@ footer .version:before {
 .verification-badge.is-unavailable { color: #475569; background: #f1f5f9; border-color: #cbd5e1; border-style: dashed; }
 .card.crash.unverified { border-style: dashed; border-color: #cbd5e1; }
 
-.card.job .job-state[data-state="running"] { color: #15803d; background: #e8f6ee; border-color: #bfe5cd; }
-.card.job .job-state[data-state="starting"] { color: #b45309; background: #fff6e0; border-color: #f6dc9f; }
-.card.job .job-state[data-state="stopped"] { color: #475569; background: #f1f5f9; border-color: #cbd5e1; }
-.card.job .job-state[data-state="unknown"] { color: #b91c1c; background: #fdeeee; border-color: #f1a9a9; border-style: dashed; }
+.job-state[data-state="running"] { color: #15803d; background: #e8f6ee; border-color: #bfe5cd; }
+.job-state[data-state="starting"] { color: #b45309; background: #fff6e0; border-color: #f6dc9f; }
+.job-state[data-state="stopped"] { color: #475569; background: #f1f5f9; border-color: #cbd5e1; }
+.job-state[data-state="unknown"] { color: #b91c1c; background: #fdeeee; border-color: #f1a9a9; border-style: dashed; }
 [data-status="unknown"] .card-list-filter-dot { border-color: #b91c1c; }
 
 .card.job::before {

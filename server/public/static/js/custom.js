@@ -2149,6 +2149,12 @@ $(function () {
     if (!dialog || typeof dialog.showModal !== "function") return;
     var title = document.getElementById("job-config-title");
     var body = dialog.querySelector(".job-config-body");
+    var values = body.querySelector(".job-config-values") || body;
+    var statusBadge = dialog.querySelector(".job-config-heading .job-state");
+    var running = dialog.querySelector(".job-config-running");
+    var progress = dialog.querySelector(".job-config-progress");
+    var instances = dialog.querySelector(".job-config-status .instance-progress");
+    var instanceTemplate = document.getElementById("tpl-job-config-instance");
     var close = dialog.querySelector(".job-config-close");
     var agent = dialog.querySelector(".job-config-agent");
     var job = dialog.querySelector(".job-config-job");
@@ -2167,6 +2173,32 @@ $(function () {
         return available;
     };
 
+    var syncStatus = function(card) {
+        if (!statusBadge || !running || !progress || !instances || !instanceTemplate) return;
+        var badge = card.querySelector(".job-state");
+        var count = card.querySelector(".job-running");
+        var message = card.querySelector(".job-progress");
+        statusBadge.textContent = badge.textContent;
+        statusBadge.dataset.state = badge.dataset.state;
+        running.textContent = count.textContent;
+        running.classList.toggle("is-stale", count.classList.contains("is-stale"));
+        progress.textContent = message.textContent;
+        progress.hidden = !progress.textContent;
+        var tiles = Array.from(card.querySelectorAll(".instance-progress .instance-indicator"), function(indicator) {
+            var tile = instanceTemplate.content.firstElementChild.cloneNode(true);
+            var detail = indicator.getAttribute("aria-label").replace(/; (?:click to restart|restart unavailable)$/, "");
+            tile.firstElementChild.textContent = indicator.textContent;
+            tile.lastElementChild.textContent = detail;
+            tile.title = detail;
+            Array.from(indicator.classList).forEach(function(name) {
+                if (name.startsWith("state-") || name === "is-stale") tile.classList.add(name);
+            });
+            return tile;
+        });
+        instances.replaceChildren(...tiles);
+        instances.hidden = !tiles.length;
+    };
+
     if (edit) {
         edit.addEventListener("click", function(e) {
             if (!syncEdit()) e.preventDefault();
@@ -2181,15 +2213,23 @@ $(function () {
             title.textContent = template.getAttribute("data-name") || "";
             if (agent) agent.textContent = template.getAttribute("data-agent") || "—";
             if (job) job.textContent = "Job #" + (template.getAttribute("data-job-id") || "");
-            body.textContent = "";
-            body.appendChild(template.content.cloneNode(true));
+            values.replaceChildren(template.content.cloneNode(true));
             body.scrollTop = 0;
             source = card.querySelector(".card-actions a.action.edit");
-            if (source && edit && typeof MutationObserver === "function") {
-                observer = new MutationObserver(syncEdit);
-                observer.observe(source, { attributes: true, attributeFilter: ["class", "href", "disabled", "aria-disabled"] });
+            var sync = function() {
+                syncEdit();
+                syncStatus(card);
+            };
+            if (typeof MutationObserver === "function") {
+                observer = new MutationObserver(sync);
+                if (source && edit) {
+                    observer.observe(source, { attributes: true, attributeFilter: ["class", "href", "disabled", "aria-disabled"] });
+                }
+                card.querySelectorAll(".job-state, .job-running, .job-progress, .instance-progress").forEach(function(status) {
+                    observer.observe(status, { childList: true, subtree: true, attributes: true, attributeFilter: ["class", "data-state"] });
+                });
             }
-            syncEdit();
+            sync();
             trigger = button;
             dialog.showModal();
             close.focus();
