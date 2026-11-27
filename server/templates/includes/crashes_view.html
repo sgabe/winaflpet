@@ -199,7 +199,8 @@
 
 {{define "crashContext"}}
 <div class="card-body">
-  <p class="card-text">{{if .Description}}{{ .Description }}{{else if not .Verified}}Not analyzed yet. Verify runs BugId to analyze this crash.{{else if not .Function}}BugId did not report a function for this crash.{{else}}No description{{end}}</p>
+  <h3 class="crash-description-heading">Description</h3>
+  <p class="card-text{{if not .Description}} text-muted{{end}}">{{if .Description}}{{ .Description }}{{else if not .Verified}}Not analyzed yet. Verify runs BugId to analyze this crash.{{else if not .Function}}BugId did not report a function for this crash.{{else}}No description{{end}}</p>
   <dl class="card-details">
     {{- $job := .GetJob}}
     <div class="card-detail"><dt>Job</dt><dd>{{if trim $job.Name}}{{ $job.Name }} (#{{ .JobID }}){{else}}Job #{{ .JobID }}{{end}}</dd></div>

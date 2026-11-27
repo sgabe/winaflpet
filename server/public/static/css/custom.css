@@ -1310,6 +1310,15 @@ div:has(> .card.stat) {
   display: none !important;
 }
 
+.crash-description-heading {
+  margin: 0 0 .25rem;
+  color: #475569;
+  font-size: .75rem;
+  font-weight: 600;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+
 .card.crash .card-text {
   overflow-wrap: anywhere;
 }
