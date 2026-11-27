@@ -61,22 +61,21 @@
   <div class="form-actions">
     <div class="form-actions-buttons">
       <a href="/" class="btn">Cancel</a>
-      <button type="submit" class="btn theme-primary">Save changes</button>
+      <button type="submit" class="btn theme-primary">Save profile</button>
     </div>
   </div>
 </form>
 </div>
-<aside class="settings-aside" aria-labelledby="profile-aside-heading">
+<aside class="settings-aside profile-aside" aria-labelledby="profile-aside-heading">
   <h2 id="profile-aside-heading">Signed in</h2>
   <dl>
     <dt>Username</dt>
     <dd>{{.user.UserName}}</dd>
-    <dt>Alert email</dt>
+    <dt>Alerts to</dt>
     <dd>{{if .user.Email}}{{.user.Email}}{{else}}Not set{{end}}</dd>
   </dl>
-  <p class="settings-aside-note">These are your saved account details.</p>
   <div class="settings-aside-actions">
-    <a href="/user/logout" class="btn btn-outline theme-secondary">Sign out</a>
+    <a href="/user/logout" class="btn btn-outline theme-secondary"><i class="fas fa-sign-out-alt" aria-hidden="true"></i> Sign out</a>
   </div>
 </aside></div>
 {{end}}

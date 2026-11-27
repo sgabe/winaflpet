@@ -83,6 +83,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Improve plot controls and support longer runs.
 - Refine job and crash action menus and buttons.
 - Add numbered sections to both job forms.
+- Simplify the profile summary and actions.
 
 ### Fixed
 - Prefill profile fields, so saving no longer clears the alert email, and explain password requirements.
