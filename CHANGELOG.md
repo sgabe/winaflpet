@@ -96,6 +96,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Number fuzzer instance selector tiles by instance ID so sparse or non-sequential statistics are no longer mislabeled.
 - Match numeric job field hints to the other form hints.
 - Keep plot controls full width and touch friendly across mobile sizes.
+- Place action bars below the short form panels.
 
 ## [2.1.0] - 2026-09-12
 ### Added

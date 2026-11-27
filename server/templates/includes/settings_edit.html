@@ -1,6 +1,6 @@
 {{define "content"}}
 <div class="settings-layout"><div class="settings-main">
-<form class="settings-panel" method="POST" action="/settings" data-validation-summary aria-label="Email alerts">
+<form id="editSettings" class="settings-panel" method="POST" action="/settings" data-validation-summary aria-label="Email alerts">
 
   <p class="form-notice settings-notice"><i class="fas fa-envelope" aria-hidden="true"></i><span>Enable alerts from a job card (More → Enable email alert). Messages are sent to the email address in your <a href="/user/edit">Profile</a>. Fields marked * are required.</span></p>
 
@@ -65,13 +65,13 @@
     </div>
   </fieldset>
 
+</form>
   <div class="form-actions">
     <div class="form-actions-buttons">
       <a href="/" class="btn">Cancel</a>
-      <button type="submit" class="btn theme-primary">Save settings</button>
+      <button type="submit" form="editSettings" class="btn theme-primary">Save settings</button>
     </div>
   </div>
-</form>
 </div>
 <aside class="settings-aside" aria-labelledby="settings-aside-heading">
   <h2 id="settings-aside-heading">How alerts work</h2>

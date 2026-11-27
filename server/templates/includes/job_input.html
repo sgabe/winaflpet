@@ -6,7 +6,7 @@
 <div class="settings-main">
 <div class="settings-panel">
 {{if .can_upload}}
-<form method="POST" enctype="multipart/form-data" action="/job/{{.job.GUID}}/input" data-validation-summary aria-label="Replace input files">
+<form id="replaceInputFiles" method="POST" enctype="multipart/form-data" action="/job/{{.job.GUID}}/input" data-validation-summary aria-label="Replace input files">
 
   <section aria-labelledby="input-files-heading">
     <header class="upload-panel-heading">
@@ -48,12 +48,6 @@
     </div>
   </section>
 
-  <div class="form-actions">
-    <div class="form-actions-buttons">
-      <a href="/jobs/view" class="btn">Back to jobs</a>
-      <button type="submit" class="btn theme-primary">Replace input files</button>
-    </div>
-  </div>
 </form>
 {{else}}
   <div class="settings-fields upload-panel-fields">
@@ -70,13 +64,14 @@
       </div>
     </div>
   </div>
+{{end}}
+</div>
   <div class="form-actions">
     <div class="form-actions-buttons">
       <a href="/jobs/view" class="btn">Back to jobs</a>
+      {{if .can_upload}}<button type="submit" form="replaceInputFiles" class="btn theme-primary">Replace input files</button>{{end}}
     </div>
   </div>
-{{end}}
-</div>
 </div>
 <aside class="settings-aside" aria-labelledby="jobInputAsideTitle">
   <h2 id="jobInputAsideTitle">Job summary</h2>

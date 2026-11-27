@@ -54,20 +54,20 @@
     </div>
   </fieldset>
 
+</form>
   <div class="form-actions">
     <div class="form-field">
       <div class="switch">
-        <input type="checkbox" name="status" id="status" aria-describedby="statusHelp" value="1" {{ if eq .agent.Status 1}}checked{{end}}>
+        <input type="checkbox" form="editAgent" name="status" id="status" aria-describedby="statusHelp" value="1" {{ if eq .agent.Status 1}}checked{{end}}>
       </div>
       <label for="status">Enabled</label>
       <small id="statusHelp" class="form-text text-muted">Setting, not connection status</small>
     </div>
     <div class="form-actions-buttons">
       <a href="/agents/view" class="btn">Cancel</a>
-      <button type="submit" class="btn theme-primary">Save changes</button>
+      <button type="submit" form="editAgent" class="btn theme-primary">Save changes</button>
     </div>
   </div>
-</form>
 </div>
 <aside class="settings-aside agent-check-context" aria-labelledby="agent-edit-aside-heading">
   <h2 id="agent-edit-aside-heading">Saved connection</h2>

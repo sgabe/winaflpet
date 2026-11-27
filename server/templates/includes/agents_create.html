@@ -53,20 +53,20 @@
     </div>
   </fieldset>
 
+</form>
   <div class="form-actions">
     <div class="form-field">
       <div class="switch">
-        <input type="checkbox" name="status" id="status" value="1" aria-describedby="statusHelp">
+        <input type="checkbox" form="createAgent" name="status" id="status" value="1" aria-describedby="statusHelp">
       </div>
       <label for="status">Enabled</label>
       <small id="statusHelp" class="form-text text-muted">Setting, not connection status</small>
     </div>
     <div class="form-actions-buttons">
       <a href="/agents/view" class="btn">Cancel</a>
-      <button type="submit" class="btn theme-primary">Create agent</button>
+      <button type="submit" form="createAgent" class="btn theme-primary">Create agent</button>
     </div>
   </div>
-</form>
 </div>
 <aside class="settings-aside" aria-labelledby="agent-create-aside-heading">
   <h2 id="agent-create-aside-heading">Before you connect</h2>
