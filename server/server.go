@@ -70,6 +70,12 @@ func home(c *gin.Context) {
 }
 
 func notFound(c *gin.Context) {
+	if (c.Request.Method == http.MethodGet || c.Request.Method == http.MethodHead) &&
+		strings.Contains(c.GetHeader("Accept"), "text/html") {
+		renderPage(c, http.StatusNotFound, "404", gin.H{"title": "Page not found", "path": c.Request.URL.Path})
+		return
+	}
+
 	redirectURL := "/user/login"
 
 	claims := jwt.ExtractClaims(c)

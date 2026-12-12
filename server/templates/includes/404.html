@@ -1,3 +1,26 @@
+{{define "page-heading"}}{{""}}{{end}}
 {{define "content"}}
-Ooops...
+<section class="not-found" aria-labelledby="not-found-title">
+  <p class="not-found-code" aria-hidden="true">404</p>
+  <h1 id="not-found-title">Page not found</h1>
+  <p>{{with .path}}There is no page at <code class="text-break">{{.}}</code>.{{else}}The page you asked for may have moved.{{end}} Choose where to go next.</p>
+  <nav class="home-shortcuts not-found-links" aria-label="Find a page">
+    <a class="home-shortcut" href="/">
+      <i class="fas fa-compass" aria-hidden="true"></i>
+      <span class="home-shortcut-body"><span class="home-shortcut-title">Home</span><span class="home-shortcut-text">Workflow from agent to crash review</span></span>
+    </a>
+    <a class="home-shortcut" href="/jobs/view">
+      <i class="fas fa-microchip" aria-hidden="true"></i>
+      <span class="home-shortcut-body"><span class="home-shortcut-title">Jobs</span><span class="home-shortcut-text">Configure and monitor jobs</span></span>
+    </a>
+    <a class="home-shortcut" href="/agents/view">
+      <i class="fas fa-server" aria-hidden="true"></i>
+      <span class="home-shortcut-body"><span class="home-shortcut-title">Agents</span><span class="home-shortcut-text">Registered machines</span></span>
+    </a>
+    <a class="home-shortcut" href="/crashes/view">
+      <i class="fas fa-bug" aria-hidden="true"></i>
+      <span class="home-shortcut-body"><span class="home-shortcut-title">Crashes</span><span class="home-shortcut-text">Collected findings</span></span>
+    </a>
+  </nav>
+</section>
 {{end}}

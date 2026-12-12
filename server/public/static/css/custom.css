@@ -2281,6 +2281,31 @@ form[data-validation-summary] .form-control[aria-invalid="true"]:focus {
   margin-top: 1.5rem;
 }
 
+.not-found {
+  max-width: 680px;
+  margin: 2rem auto;
+  text-align: center;
+}
+
+.not-found .not-found-code {
+  margin: 0;
+  color: #c2410c;
+  font-size: 4rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.not-found .not-found-links {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  text-align: left;
+}
+
+@media (max-width: 767.98px) {
+  .not-found .not-found-links {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 .home-shortcut {
   display: flex;
   align-items: flex-start;

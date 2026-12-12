@@ -33,6 +33,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Server icon beside agent addresses.
 - Show the signed-in username in the desktop account menu.
 - Explain why input upload is unavailable.
+- Show the requested path and recovery links on browser 404 pages.
 
 ### Changed
 - Upgrade to Bootstrap 6.0.0-alpha.1 and jQuery 4.0.0.
