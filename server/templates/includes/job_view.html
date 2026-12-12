@@ -7,18 +7,23 @@
     </div>
     {{ end }}{{ end }}
 {{ define "content" }}
-{{ if .stats }}
-{{ $first := index .stats 0 }}
-{{ $job := $first.GetJob }}
+{{ $job := .job }}
+{{ if and (not $job) .stats }}{{ $first := index .stats 0 }}{{ $job = $first.GetJob }}{{ end }}
+{{ if $job }}
 <dl class="job-overview" aria-label="Job configuration" data-cores="{{ $job.Cores }}" data-banner="{{ $job.Banner }}">
   <div class="job-overview-item">
     <dt>Agent</dt>
-    {{ $agentLabel := printf "Agent #%v" $job.AgentID }}{{ with $job.GetAgent }}{{ if trim .Name }}{{ $agentLabel = .Name }}{{ end }}{{ end }}
+    {{ $agentLabel := or .agentName (printf "Agent #%v" $job.AgentID) }}
     <dd><a href="/agents/view" title="{{ $agentLabel }}">{{ $agentLabel }}</a></dd>
   </div>
   <div class="job-overview-item">
+    {{ if .jobState.Known }}
+    <dt>Instances</dt>
+    <dd>{{ .jobState.Running }}/{{ .jobState.Total }} running</dd>
+    {{ else }}
     <dt>Configured instances</dt>
     <dd>{{ $job.Cores }}</dd>
+    {{ end }}
   </div>
   <div class="job-overview-item">
     <dt>Target</dt>
@@ -167,12 +172,22 @@
 
   {{else}}
     <section class="empty-state" aria-labelledby="job-stats-empty-title">
+      {{ if eq .statsState "idle" }}
+      <span class="empty-icon" aria-hidden="true"><i class="fas fa-pause-circle"></i></span>
+      <h2 id="job-stats-empty-title">No running instances</h2>
+      <p>The job is idle. Open Jobs to view its controls and saved configuration.</p>
+      {{ else if eq .statsState "waiting" }}
+      <span class="empty-icon" aria-hidden="true"><i class="fas fa-clock"></i></span>
+      <h2 id="job-stats-empty-title">Waiting for statistics</h2>
+      <p>Statistics appear after an instance writes its first data.</p>
+      {{ else }}
       <span class="empty-icon" aria-hidden="true"><i class="fas fa-unlink"></i></span>
       <h2 id="job-stats-empty-title">No statistics received</h2>
       <p>Fuzzer statistics aren't available for this view. Check the agent connection and the job status from Jobs.</p>
+      {{ end }}
       <div class="empty-state-actions">
         <a href="/jobs/view" class="btn btn-outline theme-secondary">Back to jobs</a>
-        {{ with .path }}<a href="{{ . }}" class="btn btn-outline theme-secondary">Try again</a>{{ end }}
+        {{ if ne .statsState "idle" }}{{ with .path }}<a href="{{ . }}" class="btn btn-outline theme-secondary">Try again</a>{{ end }}{{ end }}
       </div>
     </section>
   {{end}}

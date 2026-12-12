@@ -95,6 +95,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Simplify the profile summary and actions.
 - Show disabled job actions with a Stop first hint while instances are active.
 - Align agent card actions, show assigned job totals, and place agent and job IDs before titles.
+- Show confirmed state on job run and edit pages and time out run statistics and plot requests.
 
 ### Fixed
 - Prefill profile fields, so saving no longer clears the alert email, and explain password requirements.

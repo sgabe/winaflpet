@@ -449,42 +449,43 @@ func viewJob(c *gin.Context) {
 		return
 	}
 
-	title := fmt.Sprintf("Job %s", j.Name)
-	// TODO: Handle errors.
-	a, _ := j.GetAgent()
-
-	request := gorequest.New()
+	state := j.observePageState()
+	data := gin.H{
+		"title":    fmt.Sprintf("Job %s", j.Name),
+		"job":      j,
+		"jobState": state,
+		"path":     c.Request.URL.Path,
+	}
+	render := func(statsState string) {
+		data["statsState"] = statsState
+		renderPage(c, http.StatusOK, "job_view", data)
+	}
+	a, err := j.GetAgent()
+	if err != nil {
+		render("unavailable")
+		return
+	}
+	data["agentName"] = strings.TrimSpace(a.Name)
+	if state.Known && !state.Active {
+		render("idle")
+		return
+	}
+	request := gorequest.New().Timeout(agentRequestTimeout)
 	request.Debug = false
 
-	type StatsTemp struct {
+	var response struct {
 		Stats   []Stat   `json:"stats"`
 		Missing []string `json:"missing"`
 	}
-
-	var statsTemp StatsTemp
-
 	targetURL := fmt.Sprintf("http://%s:%d/job/%s/view", a.Host, a.Port, j.GUID)
-	resp, _, errs := request.Post(targetURL).Set("X-Auth-Key", a.Key).EndStruct(&statsTemp)
-	if errs != nil {
-		otherError(c, map[string]string{
-			"title":    title,
-			"alert":    fmt.Sprintf("Stats are not yet available for job %s.", j.Name),
-			"template": "job_view",
-		})
-		return
-	}
-
-	if resp.StatusCode != http.StatusOK {
-		otherError(c, map[string]string{
-			"title":    title,
-			"alert":    "Job not found on the remote host!",
-			"template": "job_view",
-		})
+	resp, _, errs := request.Post(targetURL).Set("X-Auth-Key", a.Key).EndStruct(&response)
+	if errs != nil || resp == nil || resp.StatusCode != http.StatusOK {
+		render("unavailable")
 		return
 	}
 
 	var stats []Stat
-	for _, stat := range statsTemp.Stats {
+	for _, stat := range response.Stats {
 		s := newStat()
 		s.JobID = j.ID
 		s.AFLBanner = stat.AFLBanner
@@ -499,21 +500,12 @@ func viewJob(c *gin.Context) {
 		stats = append(stats, *s)
 	}
 
-	alert := ""
-	context := ""
-
-	if len(statsTemp.Missing) > 0 {
-		alert = strings.Join(statsTemp.Missing, "<br/>")
-		context = "warning"
+	data["stats"] = stats
+	if len(response.Missing) > 0 {
+		data["alert"] = strings.Join(response.Missing, ", ")
+		data["context"] = "warning"
 	}
-
-	renderPage(c, http.StatusOK, "job_view", gin.H{
-		"title":   title,
-		"stats":   stats,
-		"alert":   alert,
-		"context": context,
-		"path":    c.Request.URL.Path,
-	})
+	render("waiting")
 }
 
 func plotJob(c *gin.Context) {
@@ -567,7 +559,7 @@ func plotJob(c *gin.Context) {
 			result("agent_unavailable", "danger", "The job's agent is unavailable.")
 			return
 		}
-		request := gorequest.New()
+		request := gorequest.New().Timeout(agentRequestTimeout)
 		request.Debug = false
 
 		targetURL := fmt.Sprintf("http://%s:%d/job/%s/plot?fid=%d", a.Host, a.Port, jobGUID, fID)
@@ -846,8 +838,6 @@ func uploadJobs(c *gin.Context) {
 }
 
 func editJob(c *gin.Context) {
-	unlock := lockJob(c.Param("guid"))
-	defer unlock()
 	title := "Edit job"
 
 	j := newJob()
@@ -865,12 +855,15 @@ func editJob(c *gin.Context) {
 		// TODO: Handle errors.
 		agents, _ := loadAgents()
 		renderPage(c, http.StatusOK, "job_edit", gin.H{
-			"title":  title,
-			"job":    j,
-			"agents": agents,
-			"path":   c.Request.URL.Path,
+			"title":    title,
+			"job":      j,
+			"agents":   agents,
+			"jobState": j.observePageState(),
+			"path":     c.Request.URL.Path,
 		})
 	case http.MethodPost:
+		unlock := lockJob(c.Param("guid"))
+		defer unlock()
 		if err := j.LoadByGUID(); err != nil {
 			otherError(c, map[string]string{
 				"alert": err.Error(),

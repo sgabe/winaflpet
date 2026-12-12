@@ -1,11 +1,18 @@
 {{define "content"}}
 {{if .job}}
+{{$active := and .jobState.Known .jobState.Active}}
 <div class="settings-form-layout">
 <form id="editJob" class="settings-panel" method="POST" enctype="multipart/form-data" data-validation-summary aria-label="Edit job">
 
+  {{if $active}}
+  <p class="form-notice is-warning job-form-intro"><strong>This job has active instances.</strong> Configuration can be changed once the job is idle.</p>
+  {{else if and .jobState (not .jobState.Known)}}
+  <p class="form-notice is-warning job-form-intro"><strong>Job state unconfirmed.</strong> The server checks whether the job is idle when you save.</p>
+  {{else}}
   <p class="form-notice job-form-intro">Editing the saved configuration for <strong>{{.job.Name}}</strong>. Paths refer to the selected agent machine. Placeholder examples are hints, not saved values.</p>
+  {{end}}
 
-  <fieldset class="settings-section" data-section-name="General">
+  <fieldset{{if $active}} disabled{{end}} class="settings-section" data-section-name="General">
     <legend><i class="fas fa-info-circle settings-section-icon" aria-hidden="true"></i><span><span class="settings-section-number">1.</span> General</span></legend>
     <p class="settings-description text-muted">Which agent runs the job and how it is identified.</p>
     <div class="settings-fields">
@@ -52,7 +59,7 @@
     </div>
   </fieldset>
 
-  <fieldset class="settings-section" data-section-name="Tool locations">
+  <fieldset{{if $active}} disabled{{end}} class="settings-section" data-section-name="Tool locations">
     <legend><i class="fas fa-wrench settings-section-icon" aria-hidden="true"></i><span><span class="settings-section-number">2.</span> Tool locations</span></legend>
     <p class="settings-description text-muted">Installed tools on the agent machine.</p>
     <div class="settings-fields">
@@ -88,7 +95,7 @@
     </div>
   </fieldset>
 
-  <fieldset class="settings-section" data-section-name="Input &amp; output">
+  <fieldset{{if $active}} disabled{{end}} class="settings-section" data-section-name="Input &amp; output">
     <legend><i class="fas fa-folder-open settings-section-icon" aria-hidden="true"></i><span><span class="settings-section-number">3.</span> Input &amp; output</span></legend>
     <p class="settings-description text-muted">Test cases, findings and per-run limits.</p>
     <div class="settings-fields">
@@ -139,7 +146,7 @@
     </div>
   </fieldset>
 
-  <fieldset class="settings-section" data-section-name="Instrumentation &amp; target">
+  <fieldset{{if $active}} disabled{{end}} class="settings-section" data-section-name="Instrumentation &amp; target">
     <legend><i class="fas fa-crosshairs settings-section-icon" aria-hidden="true"></i><span><span class="settings-section-number">4.</span> Instrumentation &amp; target</span></legend>
     <p class="settings-description text-muted">How the target is instrumented and which function is fuzzed.</p>
     <div class="settings-fields">
@@ -222,7 +229,7 @@
     </div>
   </fieldset>
 
-  <fieldset class="settings-section" data-section-name="Advanced">
+  <fieldset{{if $active}} disabled{{end}} class="settings-section" data-section-name="Advanced">
     <legend><i class="fas fa-cog settings-section-icon" aria-hidden="true"></i><span><span class="settings-section-number">5.</span> Advanced</span></legend>
     <p class="settings-description text-muted">Optional libraries, fuzzer modes and environment variables. All options are off by default.</p>
     <div class="settings-fields">
@@ -349,7 +356,7 @@
   <div class="form-actions">
     <div class="form-actions-buttons">
       <a href="/jobs/view" class="btn">Cancel</a>
-      <button type="submit" class="btn theme-primary">Save changes</button>
+      <button type="submit" class="btn theme-primary"{{if $active}} disabled{{end}}>Save changes</button>
     </div>
   </div>
 </form>

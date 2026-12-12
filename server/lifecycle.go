@@ -12,6 +12,8 @@ import (
 	"time"
 )
 
+const agentRequestTimeout = 10 * time.Second
+
 type InstanceState struct {
 	FID    int    `json:"fid"`
 	RunID  string `json:"run_id,omitempty"`
@@ -27,6 +29,44 @@ type JobSnapshot struct {
 	Msg        string          `json:"msg"`
 	Error      string          `json:"error,omitempty"`
 	ObservedAt int64           `json:"observed_at"`
+}
+
+type jobPageState struct {
+	Known   bool
+	Active  bool
+	Running int
+	Total   int
+}
+
+func (j *Job) observePageState() jobPageState {
+	var snapshot JobSnapshot
+	if err := agentRequest(j, "check", nil, &snapshot); err != nil {
+		return jobPageState{}
+	}
+	if snapshot.Protocol == 2 && !snapshot.Known && snapshot.Error == "" &&
+		j.Cores >= 1 && j.Cores <= 40 && j.allowUnknownRun() == nil {
+		return jobPageState{Known: true, Total: j.Cores}
+	}
+	if validateSnapshot(snapshot, len(snapshot.Instances)) != nil {
+		return jobPageState{}
+	}
+
+	state := jobPageState{Known: true, Total: len(snapshot.Instances)}
+	for _, instance := range snapshot.Instances {
+		if instance.Status == "running" {
+			state.Running++
+		}
+		if activeState(instance.Status) || instance.PID != 0 {
+			state.Active = true
+		}
+	}
+	if !state.Active {
+		pending, err := j.pendingStartIDs()
+		if err != nil || len(pending) > 0 {
+			return jobPageState{}
+		}
+	}
+	return state
 }
 
 func validateSnapshot(s JobSnapshot, cores int) error {
@@ -191,7 +231,7 @@ func agentRequest(j *Job, action string, body interface{}, out interface{}) erro
 	}
 	req.Header.Set("X-Auth-Key", a.Key)
 	req.Header.Set("Content-Type", "application/json")
-	resp, err := (&http.Client{Timeout: 10 * time.Second}).Do(req)
+	resp, err := (&http.Client{Timeout: agentRequestTimeout}).Do(req)
 	if err != nil {
 		return err
 	}
