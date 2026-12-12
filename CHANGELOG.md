@@ -121,6 +121,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Save BugID and fuzzer ID changes from crash edit.
 - Report the observed state when checking the selected instance.
 - Prevent expanded cards from overlapping and hiding controls after filtering or status updates.
+- Preserve crash records when verification fails.
 
 ## [2.1.0] - 2026-09-12
 ### Added

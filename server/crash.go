@@ -215,27 +215,37 @@ func verifyCrash(c *gin.Context) {
 	request.Debug = false
 
 	targetURL := fmt.Sprintf("http://%s:%d/crash/%s/verify", a.Host, a.Port, crash.GUID)
-	_, bodyBytes, errs := request.Post(targetURL).Set("X-Auth-Key", a.Key).Send(crash).EndStruct(&crash)
-	if errs != nil {
+	resp, body, errs := request.Post(targetURL).Set("X-Auth-Key", a.Key).Send(crash).EndBytes()
+	if len(errs) != 0 {
 		otherError(c, map[string]string{"alert": errs[0].Error()})
 		return
 	}
 
-	resp := APIResponse{}
-	if err := json.Unmarshal(bodyBytes, &resp); err != nil {
-		otherError(c, map[string]string{"alert": err.Error()})
+	var result struct {
+		Crash
+		Error string `json:"error"`
+	}
+	if err := json.Unmarshal(body, &result); err != nil {
+		otherError(c, map[string]string{"alert": "The agent returned an invalid verification result."})
+		return
+	}
+	if result.Error != "" {
+		otherError(c, map[string]string{"alert": result.Error})
+		return
+	}
+	if resp.StatusCode != http.StatusOK || strings.TrimSpace(result.BugID) == "" {
+		otherError(c, map[string]string{"alert": "The agent did not confirm a crash."})
 		return
 	}
 
+	crash.BugID = result.BugID
+	crash.Module = result.Module
+	crash.Function = result.Function
+	crash.Description = result.Description
+	crash.Impact = result.Impact
 	crash.Verified = true
-
 	if err := crash.Update(); err != nil {
 		otherError(c, map[string]string{"alert": err.Error()})
-		return
-	}
-
-	if len(resp.Err) > 0 {
-		otherError(c, map[string]string{"alert": resp.Err})
 		return
 	}
 
