@@ -124,6 +124,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Preserve crash records when verification fails.
 - Show new action feedback after an alert is dismissed.
 - Distinguish sign-in failures from action and connection errors.
+- Bound crash requests and explain when an agent is unavailable.
 
 ## [2.1.0] - 2026-09-12
 ### Added

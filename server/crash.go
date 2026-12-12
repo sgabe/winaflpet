@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"context"
 	"database/sql"
 	"encoding/json"
 	"errors"
@@ -16,7 +17,6 @@ import (
 
 	sq "github.com/Masterminds/squirrel"
 	"github.com/gin-gonic/gin"
-	"github.com/parnurzeal/gorequest"
 	"github.com/rs/xid"
 	"github.com/sgabe/structable"
 )
@@ -44,20 +44,20 @@ const (
 const crashPageSize = 50
 
 type Crash struct {
-	structable.Recorder
-	ID          int    `stbl:"id, PRIMARY_KEY, AUTO_INCREMENT"`
-	JobID       int    `json:"jid" stbl:"jid"`
-	GUID        xid.ID `json:"guid" stbl:"guid"`
-	JobGUID     xid.ID `json:"jguid"`
-	Label       string `json:"label" form:"label" stbl:"label"`
-	FuzzerID    string `json:"fuzzerid" form:"fuzzerid" stbl:"fuzzerid"`
-	BugID       string `json:"bugid" form:"bugid" stbl:"bugid"`
-	Module      string `json:"mod" form:"mod" stbl:"mod"`
-	Function    string `json:"func" form:"func" stbl:"func"`
-	Description string `json:"desc" form:"desc" stbl:"desc"`
-	Impact      string `json:"imp" form:"imp" stbl:"imp"`
-	Args        string `json:"args" form:"args" stbl:"args"`
-	Verified    bool   `stbl:"verified" form:"verified"`
+	structable.Recorder `json:"-"`
+	ID                  int    `stbl:"id, PRIMARY_KEY, AUTO_INCREMENT"`
+	JobID               int    `json:"jid" stbl:"jid"`
+	GUID                xid.ID `json:"guid" stbl:"guid"`
+	JobGUID             xid.ID `json:"jguid"`
+	Label               string `json:"label" form:"label" stbl:"label"`
+	FuzzerID            string `json:"fuzzerid" form:"fuzzerid" stbl:"fuzzerid"`
+	BugID               string `json:"bugid" form:"bugid" stbl:"bugid"`
+	Module              string `json:"mod" form:"mod" stbl:"mod"`
+	Function            string `json:"func" form:"func" stbl:"func"`
+	Description         string `json:"desc" form:"desc" stbl:"desc"`
+	Impact              string `json:"imp" form:"imp" stbl:"imp"`
+	Args                string `json:"args" form:"args" stbl:"args"`
+	Verified            bool   `stbl:"verified" form:"verified"`
 }
 
 func newCrash() *Crash {
@@ -196,6 +196,79 @@ func deleteCrashes(c *gin.Context) {
 	})
 }
 
+const (
+	collectionTimeout     = time.Minute
+	sampleDownloadTimeout = 5 * time.Minute
+	verificationTimeout   = 30 * time.Minute
+)
+
+func (j *Job) requestCrashData(ctx context.Context, path string, body io.Reader, timeout time.Duration) ([]byte, error) {
+	a, err := j.GetAgent()
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil, errors.New("The job’s agent is no longer available.")
+	}
+	if err != nil {
+		return nil, err
+	}
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, fmt.Sprintf("http://%s:%d%s", a.Host, a.Port, path), body)
+	if err != nil {
+		return nil, err
+	}
+	req.Header.Set("X-Auth-Key", a.Key)
+	if body != nil {
+		req.Header.Set("Content-Type", "application/json")
+	}
+	client := &http.Client{Timeout: timeout, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
+	resp, err := client.Do(req)
+	if err != nil {
+		return nil, fmt.Errorf("Could not reach the agent: %w", err)
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		var failure APIResponse
+		_ = json.NewDecoder(io.LimitReader(resp.Body, 65536)).Decode(&failure)
+		if failure.Err == "" {
+			failure.Err = http.StatusText(resp.StatusCode)
+		}
+		return nil, &agentHTTPError{Code: resp.StatusCode, Message: failure.Err}
+	}
+	return io.ReadAll(resp.Body)
+}
+
+func (j *Job) collectCrashes(ctx context.Context) ([]Crash, error) {
+	body, err := j.requestCrashData(ctx, fmt.Sprintf("/job/%s/collect", j.GUID), nil, collectionTimeout)
+	if err != nil {
+		return nil, err
+	}
+	var crashes []Crash
+	if err := json.Unmarshal(body, &crashes); err != nil {
+		return nil, errors.New("The agent returned an invalid crash list.")
+	}
+	for _, crash := range crashes {
+		if crash.Args == "" || crash.FuzzerID == "" {
+			return nil, errors.New("The agent returned an incomplete crash record.")
+		}
+	}
+	return crashes, nil
+}
+
+func (crash *Crash) requestAgent(ctx context.Context, action string, timeout time.Duration) ([]byte, error) {
+	j, err := crash.GetJob()
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil, errors.New("The job for this crash no longer exists.")
+	}
+	if err != nil {
+		return nil, err
+	}
+	crash.JobGUID = j.GUID
+	body, err := json.Marshal(crash)
+	if err != nil {
+		return nil, err
+	}
+	path := fmt.Sprintf("/crash/%s/%s", crash.GUID, action)
+	return j.requestCrashData(ctx, path, bytes.NewReader(body), timeout)
+}
+
 func verifyCrash(c *gin.Context) {
 	crash := newCrash()
 	crash.GUID, _ = xid.FromString(c.Param("guid"))
@@ -204,20 +277,9 @@ func verifyCrash(c *gin.Context) {
 		return
 	}
 
-	j := newJob()
-	j.ID = crash.JobID
-	j.Load()
-
-	a, _ := j.GetAgent()
-	crash.JobGUID = j.GUID
-
-	request := gorequest.New()
-	request.Debug = false
-
-	targetURL := fmt.Sprintf("http://%s:%d/crash/%s/verify", a.Host, a.Port, crash.GUID)
-	resp, body, errs := request.Post(targetURL).Set("X-Auth-Key", a.Key).Send(crash).EndBytes()
-	if len(errs) != 0 {
-		otherError(c, map[string]string{"alert": errs[0].Error()})
+	body, err := crash.requestAgent(c.Request.Context(), "verify", verificationTimeout)
+	if err != nil {
+		otherError(c, map[string]string{"alert": err.Error()})
 		return
 	}
 
@@ -233,7 +295,7 @@ func verifyCrash(c *gin.Context) {
 		otherError(c, map[string]string{"alert": result.Error})
 		return
 	}
-	if resp.StatusCode != http.StatusOK || strings.TrimSpace(result.BugID) == "" {
+	if strings.TrimSpace(result.BugID) == "" {
 		otherError(c, map[string]string{"alert": "The agent did not confirm a crash."})
 		return
 	}
@@ -336,40 +398,10 @@ func downloadCrash(c *gin.Context) {
 		return
 	}
 
-	j := newJob()
-	j.ID = crash.JobID
-	j.Load()
-
-	a, _ := j.GetAgent()
-	crash.JobGUID = j.GUID
-
-	request := gorequest.New()
-	request.Debug = false
-
-	targetURL := fmt.Sprintf("http://%s:%d/crash/%s/download", a.Host, a.Port, crash.GUID)
-	resp, bodyBytes, errs := request.Post(targetURL).Set("X-Auth-Key", a.Key).Send(crash).EndBytes()
-	if errs != nil {
-		otherError(c, map[string]string{"alert": errs[0].Error()})
+	bodyBytes, err := crash.requestAgent(c.Request.Context(), "download", sampleDownloadTimeout)
+	if err != nil {
+		otherError(c, map[string]string{"alert": err.Error()})
 		return
-	}
-
-	if resp.StatusCode != http.StatusOK {
-		resp := APIResponse{}
-		if err := json.Unmarshal(bodyBytes, &resp); err != nil {
-			otherError(c, map[string]string{
-				"alert":   err.Error(),
-				"context": "danger",
-			})
-			return
-		}
-
-		if len(resp.Err) > 0 {
-			otherError(c, map[string]string{
-				"alert":   resp.Err,
-				"context": "danger",
-			})
-			return
-		}
 	}
 
 	c.Header("Content-Transfer-Encoding", "binary")

@@ -733,32 +733,16 @@ func collectJob(c *gin.Context) {
 	j := newJob()
 	j.GUID, _ = xid.FromString(c.Param("guid"))
 	if err := j.LoadByGUID(); err != nil {
-		otherError(c, map[string]string{
-			"alert": err.Error(),
-		})
+		if errors.Is(err, sql.ErrNoRows) {
+			err = errors.New("This job no longer exists.")
+		}
+		otherError(c, map[string]string{"alert": err.Error()})
 		return
 	}
 
-	// TODO: Handle errors.
-	a, _ := j.GetAgent()
-
-	request := gorequest.New()
-	request.Debug = false
-
-	var crashesTemp []Crash
-	targetURL := fmt.Sprintf("http://%s:%d/job/%s/collect", a.Host, a.Port, j.GUID)
-	resp, _, errs := request.Post(targetURL).Set("X-Auth-Key", a.Key).EndStruct(&crashesTemp)
-	if errs != nil {
-		otherError(c, map[string]string{
-			"alert": errs[0].Error(),
-		})
-		return
-	}
-
-	if resp.StatusCode != http.StatusOK {
-		otherError(c, map[string]string{
-			"alert": fmt.Sprintf("Job %s is not found on the remote host!", j.Name),
-		})
+	crashesTemp, err := j.collectCrashes(c.Request.Context())
+	if err != nil {
+		otherError(c, map[string]string{"alert": err.Error()})
 		return
 	}
 

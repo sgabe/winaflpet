@@ -1,11 +1,11 @@
 package main
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"log"
 	"net"
-	"net/http"
 	"net/mail"
 	"net/smtp"
 	"regexp"
@@ -13,7 +13,6 @@ import (
 	"strings"
 	"time"
 
-	"github.com/parnurzeal/gorequest"
 	"github.com/rs/xid"
 )
 
@@ -90,15 +89,8 @@ func (a *Alert) Monitor(j Job, m *mail.Address) {
 			return
 		}
 
-		request := gorequest.New()
-		request.Debug = false
-
-		agent, _ := j.GetAgent()
-		targetURL := fmt.Sprintf("http://%s:%d/job/%s/collect", agent.Host, agent.Port, j.GUID)
-
-		var crashesTemp []Crash
-		resp, _, errs := request.Post(targetURL).Set("X-Auth-Key", agent.Key).EndStruct(&crashesTemp)
-		if errs != nil || resp.StatusCode != http.StatusOK {
+		crashesTemp, err := j.collectCrashes(context.Background())
+		if err != nil {
 			ticker.Stop()
 			if _, i, err := a.GetJob(j.GUID); err == nil {
 				a.RemoveJob(i)
