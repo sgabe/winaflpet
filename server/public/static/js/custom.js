@@ -731,17 +731,15 @@ $(function () {
             requestedFID = 0;
         }
     }
-    var initial = requestedFID ? panels.filter(function(panel) {
-        return uniqueFID(panel) === requestedFID;
-    })[0] || panels[0] : panels[0];
     var remember = function(target) {
-        var fid = viewPath ? uniqueFID(target) : 0;
-        if (!fid) return;
+        if (!viewPath) return;
+        var fid = uniqueFID(target);
         try {
             var url = new URL(window.location.href);
             var current = url.searchParams.getAll("fid");
             if (current.length === 1 && current[0] === String(fid)) return;
-            url.searchParams.set("fid", String(fid));
+            if (fid) url.searchParams.set("fid", String(fid));
+            else url.searchParams.delete("fid");
             window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash);
         } catch (error) {}
     };
@@ -827,7 +825,18 @@ $(function () {
     } else {
         stats.insertBefore(picker, stats.firstChild);
     }
-    select(initial);
+    var initial = requestedFID && panels.find(function(panel) {
+        return uniqueFID(panel) === requestedFID;
+    });
+    if (requestedFID && !initial) {
+        var notice = document.createElement("p");
+        notice.className = "form-notice is-warning mb-3";
+        notice.textContent = "No statistics could be identified for the requested instance " + requestedFID + ".";
+        toolbar.before(notice);
+        initial = panels.find(uniqueFID) || panels[0];
+        remember(initial);
+    }
+    select(initial || panels[0]);
 });
 
 $(function () {
