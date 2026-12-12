@@ -1,8 +1,8 @@
 package main
 
 import (
-	"regexp"
 	"strconv"
+	"strings"
 
 	"github.com/rs/xid"
 	"github.com/sgabe/structable"
@@ -134,14 +134,14 @@ func (s *Stat) LoadJobIDProcessID() error {
 	return s.Recorder.LoadWhere("jid = ? and fuzzer_pid = ?", s.JobID, s.FuzzerProcessID)
 }
 
-func (s *Stat) GetFID() int {
-	fID := 0
-
-	re := regexp.MustCompile(`\d+$`)
-	matches := re.FindStringSubmatch(s.AFLBanner)
-	if matches != nil {
-		fID, _ = strconv.Atoi(matches[0])
+func (s *Stat) GetFID(banner string) int {
+	suffix, ok := strings.CutPrefix(s.AFLBanner, banner)
+	if !ok {
+		return 0
 	}
-
+	fID, err := strconv.Atoi(suffix)
+	if err != nil || fID < 1 || strconv.Itoa(fID) != suffix {
+		return 0
+	}
 	return fID
 }

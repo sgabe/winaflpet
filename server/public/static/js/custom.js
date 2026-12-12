@@ -756,7 +756,7 @@ $(function () {
     } else {
         panels.forEach(function(panel, index) {
             var number = fids[index];
-            if (!Number.isSafeInteger(number) || number < 1) number = index + 1;
+            if (!Number.isSafeInteger(number) || number < 1) number = "?";
             entries.push({ number: number, panel: panel });
         });
     }
@@ -782,7 +782,7 @@ $(function () {
             label = (label || (banner || "Instance ") + entry.number) + ": Statistics available";
         }
         button.title = label;
-        button.setAttribute("aria-label", "Instance " + entry.number + ": " + label);
+        button.setAttribute("aria-label", (entry.number === "?" ? "Instance ID unavailable" : "Instance " + entry.number) + ": " + label);
         button.setAttribute("aria-controls", entry.panel.id);
         button.addEventListener("click", function() {
             select(entry.panel);

@@ -42,7 +42,8 @@
 <div id="content" class="stats job-stats">
   <div id="accordion" class="accordion">
   {{ range $i, $s := .stats }}
-    <div class="card fuzzer accordion-item" id="job-instance-{{ $i }}" data-fid="{{ .GetFID }}">
+    {{ $fid := .GetFID $job.Banner }}
+    <div class="card fuzzer accordion-item" id="job-instance-{{ $i }}" data-fid="{{ $fid }}">
 
       <div class="card-header" id="heading-{{ $i }}">
         <h2 class="job-instance-heading">
@@ -153,20 +154,24 @@
         </div>
       </div>
       <div class="card-footer">
+        {{ if $fid }}
         <div class="card-actions">
-        <a href="/job/{{.GetJob.GUID}}/check?fid={{.GetFID}}" class="btn btn-outline theme-secondary action check" data-method="POST">
+        <a href="/job/{{$job.GUID}}/check?fid={{$fid}}" class="btn btn-outline theme-secondary action check" data-method="POST">
           <svg class="bi" width="20px" height="20px" fill="currentColor" color="grey" aria-hidden="true">
             <use xlink:href="/static/svg/bootstrap-icons.svg#check-circle-fill"/>
           </svg>
           <span>Check instance</span>
         </a>
-        <a href="/job/{{.GetJob.GUID}}/plot?fid={{.GetFID}}" class="btn btn-outline theme-secondary action plot" data-method="POST">
+        <a href="/job/{{$job.GUID}}/plot?fid={{$fid}}" class="btn btn-outline theme-secondary action plot" data-method="POST">
           <svg class="bi" width="20px" height="20px" fill="currentColor" color="green" aria-hidden="true">
             <use xlink:href="/static/svg/bootstrap-icons.svg#bar-chart-fill"/>
           </svg>
           <span>Plots</span>
         </a>
         </div>
+        {{ else }}
+        <p class="form-text text-muted mb-0">Instance ID unavailable.</p>
+        {{ end }}
       </div>
     </div>
 

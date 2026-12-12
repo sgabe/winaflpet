@@ -114,6 +114,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Distinguish empty plots from refresh errors and report success only after all charts are generated.
 - Keep card menus visible, hide unavailable job actions and separate alerts from list toolbars.
 - Keep job and crash lists usable when related records are missing.
+- Resolve instance IDs correctly for banners ending in digits.
 
 ## [2.1.0] - 2026-09-12
 ### Added
