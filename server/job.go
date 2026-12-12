@@ -645,6 +645,19 @@ func checkJob(c *gin.Context) {
 		c.JSON(http.StatusNotFound, gin.H{"error": err.Error()})
 		return
 	}
+	if ids, selected := c.GetQueryArray("fid"); selected {
+		if len(ids) != 1 {
+			c.JSON(http.StatusBadRequest, gin.H{"error": "Select one instance to check."})
+			return
+		}
+		fid, err := strconv.Atoi(ids[0])
+		if err != nil || fid < 1 {
+			c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid instance ID."})
+			return
+		}
+		checkInstance(c, j, fid)
+		return
+	}
 	var snapshot JobSnapshot
 	if err = agentRequest(j, "check", nil, &snapshot); err != nil {
 		previous, _ := j.snapshot()
@@ -680,6 +693,40 @@ func checkJob(c *gin.Context) {
 		return
 	}
 	c.JSON(http.StatusOK, gin.H{"snapshot": snapshot, "alert": snapshot.Msg, "context": "info", "stale": false, "can_edit": j.CanChangeConfig()})
+}
+
+func checkInstance(c *gin.Context, job *Job, fid int) {
+	label := fmt.Sprintf("fuzzer instance #%d", fid)
+	if job.Banner != "" {
+		label += fmt.Sprintf(" (%s%d)", job.Banner, fid)
+	}
+
+	var snapshot JobSnapshot
+	if err := agentRequest(job, "check", nil, &snapshot); err != nil || validateSnapshot(snapshot, len(snapshot.Instances)) != nil {
+		c.JSON(http.StatusBadGateway, gin.H{"error": fmt.Sprintf("Could not confirm the state of %s. The agent did not provide a current status.", label)})
+		return
+	}
+
+	for _, instance := range snapshot.Instances {
+		if instance.FID == fid {
+			state := "is " + instance.Status
+			switch instance.Status {
+			case "running":
+				if instance.PID > 0 {
+					state = fmt.Sprintf("is running with PID %d", instance.PID)
+				}
+			case "bootstrapping":
+				state = "is initializing"
+			case "failed":
+				state = "has failed"
+			case "stop_failed":
+				state = "could not be stopped"
+			}
+			c.JSON(http.StatusOK, gin.H{"instance": instance, "alert": fmt.Sprintf("The agent reports that %s %s.", label, state), "context": "info"})
+			return
+		}
+	}
+	c.JSON(http.StatusNotFound, gin.H{"error": fmt.Sprintf("Could not confirm the state of %s. The agent did not report this instance.", label)})
 }
 
 func collectJob(c *gin.Context) {

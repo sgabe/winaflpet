@@ -118,6 +118,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Resolve instance IDs correctly for banners ending in digits.
 - Keep job edit inputs when a state change blocks saving.
 - Save BugID and fuzzer ID changes from crash edit.
+- Report the observed state when checking the selected instance.
 
 ## [2.1.0] - 2026-09-12
 ### Added

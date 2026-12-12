@@ -47,9 +47,11 @@ $(function () {
         return "";
     }
 
-    var showAlert = function(context, alert) {
+    var showAlert = function(context, alert, plainText) {
         $(".alert").removeClass("alert-empty theme-danger theme-info").addClass("theme-" + context);
-        $(".alert .message").html(alert);
+        var message = $(".alert .message");
+        if (plainText) message.text(alert);
+        else message.html(alert);
         if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
             $("html, body").stop(true).scrollTop(0);
         } else {
@@ -188,7 +190,9 @@ $(function () {
                 if (!this.isConnected || $(this).is("a.disabled")) return;
             }
             var link = this;
-            var isCheck = $(link).is("a.action.check") && !!link.closest(".card.agent, .agent-check-context");
+            var isCheckAction = $(link).is("a.action.check");
+            var isCheck = isCheckAction && !!link.closest(".card.agent, .agent-check-context");
+            var isInstanceCheck = isCheckAction && !!link.closest(".job-stats");
             var ariaDisabled = link.getAttribute("aria-disabled");
             if (isCheck) {
                 link.classList.add("disabled");
@@ -218,7 +222,7 @@ $(function () {
                     return;
                 }
                 if (data.hasOwnProperty("context") && data.hasOwnProperty("alert")) {
-                    showAlert(data.context, data.alert);
+                    showAlert(data.context, data.alert, isInstanceCheck);
                     if (data.context.includes("success")) {
                         toggleActions(this);
                         if ($(this).is("a.plot")) {
@@ -256,6 +260,11 @@ $(function () {
                     showCheckResult(link, false, json && typeof json.alert === "string" ? json.alert
                         : jqXHR && jqXHR.status === 401 ? "You are not logged in. Please log in and try again."
                         : "Connection check failed. Check your connection and try again.");
+                    return;
+                }
+                if (isInstanceCheck && (!jqXHR || jqXHR.status !== 401)) {
+                    var message = json && typeof json.error === "string" ? json.error : "The selected instance’s state could not be confirmed.";
+                    showAlert("danger", message, true);
                     return;
                 }
                 showAlert("danger", "You are not logged in. Please log in and try again.");
