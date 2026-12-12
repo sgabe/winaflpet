@@ -244,15 +244,14 @@ $(function () {
                     showCheckResult(link, data.context === "success", data.alert);
                     return;
                 }
+                if (data.context === "success" && link.matches("a.plot")) {
+                    if (!link.closest(".fuzzer[hidden]")) window.location.assign(link.href);
+                    return;
+                }
                 showAlert(data.context, data.alert);
                 if (data.context === "success") {
                     toggleActions(this);
-                    if ($(this).is("a.plot")) {
-                        var context = $(this);
-                        setTimeout(function() {
-                            window.location.href = context.attr('href');
-                        }, 1000*5);
-                    } else if ($(this).is("a.verify") || $(this).is("a.play") || $(this).is("a.delete")) {
+                    if ($(this).is("a.verify") || $(this).is("a.play") || $(this).is("a.delete")) {
                         setTimeout(function() {
                             location.reload()
                         }, 1000*5);
