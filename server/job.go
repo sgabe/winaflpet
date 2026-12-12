@@ -1103,10 +1103,12 @@ func inputJob(c *gin.Context) {
 		c.AbortWithStatus(http.StatusNotFound)
 		return
 	}
+	a := j.displayAgent()
 	uploadState := "ready"
 	render := func(code int, message, context string) {
 		renderPage(c, code, "job_input", gin.H{
 			"job":         j,
+			"agent":       a,
 			"can_upload":  uploadState == "ready",
 			"uploadState": uploadState,
 			"title":       "Upload input files",
@@ -1114,6 +1116,11 @@ func inputJob(c *gin.Context) {
 			"alert":       message,
 			"context":     context,
 		})
+	}
+	if a == nil {
+		uploadState = "agent_unavailable"
+		render(http.StatusConflict, "", "empty")
+		return
 	}
 	if err = j.confirmInputUpload(); err != nil {
 		switch {
@@ -1160,9 +1167,11 @@ func inputJob(c *gin.Context) {
 		return
 	}
 	defer file.Close()
-	a, err := j.GetAgent()
-	if err != nil {
-		render(http.StatusBadGateway, err.Error(), "danger")
+	// Recheck the destination after receiving a potentially large upload.
+	a = j.displayAgent()
+	if a == nil {
+		uploadState = "agent_unavailable"
+		render(http.StatusConflict, "", "empty")
 		return
 	}
 	result, err := sendInputZIP(c.Request.Context(), fmt.Sprintf("http://%s:%d/job/%s/input", a.Host, a.Port, j.GUID), a.Key, j, file, header.Size)
