@@ -47,11 +47,9 @@ $(function () {
         return "";
     }
 
-    var showAlert = function(context, alert, plainText) {
-        $(".alert").removeClass("alert-empty theme-danger theme-info").addClass("theme-" + context);
-        var message = $(".alert .message");
-        if (plainText) message.text(alert);
-        else message.html(alert);
+    var showAlert = function(context, alert) {
+        $("#alert").removeClass("alert-empty theme-danger theme-info theme-success theme-warning")
+            .addClass("theme-" + context).find(".message").text(alert);
         if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
             $("html, body").stop(true).scrollTop(0);
         } else {
@@ -220,7 +218,7 @@ $(function () {
                     return;
                 }
                 if (data.hasOwnProperty("context") && data.hasOwnProperty("alert")) {
-                    showAlert(data.context, data.alert, isInstanceCheck);
+                    showAlert(data.context, data.alert);
                     if (data.context.includes("success")) {
                         toggleActions(this);
                         if ($(this).is("a.plot")) {
@@ -262,7 +260,7 @@ $(function () {
                 }
                 if (isInstanceCheck && (!jqXHR || jqXHR.status !== 401)) {
                     var message = json && typeof json.error === "string" ? json.error : "The selected instance’s state could not be confirmed.";
-                    showAlert("danger", message, true);
+                    showAlert("danger", message);
                     return;
                 }
                 showAlert("danger", "You are not logged in. Please log in and try again.");
@@ -276,8 +274,8 @@ $(function () {
         }
     });
 
-    $(".close").on("click", function() {
-        $(".alert").toggleClass("alert-empty");
+    $("#alert .btn-close").on("click", function() {
+        $("#alert").addClass("alert-empty");
     });
 
     initPlotRefresh();

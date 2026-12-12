@@ -119,7 +119,7 @@
     {{else}}<h1>{{$headingtitle}}</h1>{{end}}{{end}}{{end}}
     <div id="alert" class="alert {{if .context}}{{if eq .context "empty"}}alert-empty{{else}}theme-{{.context}}{{end}}{{else}}alert-empty{{end}} alert-dismissible fade show" role="alert">
         <div class="message">{{.alert}}</div>
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close">
+        <button type="button" class="btn-close" aria-label="Close">
             <span aria-hidden="true" class="visually-hidden">&times;</span>
         </button>
     </div>
