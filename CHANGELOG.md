@@ -129,6 +129,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Distinguish sign-in failures from action and connection errors.
 - Bound crash requests and explain when an agent is unavailable.
 - Resume scheduled crash checks when the agent reconnects.
+- End alert monitoring when all instances have stopped or failed and no start is pending.
 - Prevent cards from stacking in a single column when a filter hides the first card.
 
 ## [2.1.0] - 2026-09-12

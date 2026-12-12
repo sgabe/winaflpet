@@ -290,7 +290,11 @@ func (j *Job) CanChangeConfig() bool {
 	if errors.Is(err, sql.ErrNoRows) {
 		return j.Status == 0
 	}
-	if err != nil || validateSnapshot(s, len(s.Instances)) != nil {
+	return err == nil && snapshotIdle(s)
+}
+
+func snapshotIdle(s JobSnapshot) bool {
+	if validateSnapshot(s, len(s.Instances)) != nil {
 		return false
 	}
 	for _, i := range s.Instances {

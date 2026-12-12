@@ -37,7 +37,7 @@ func monitoredJob(guid xid.ID) (*Job, error) {
 		if err != nil && !errors.Is(err, sql.ErrNoRows) {
 			return nil, err
 		}
-		if snapshotStopped(snapshot) {
+		if snapshotIdle(snapshot) {
 			pending, err := j.pendingStartIDs()
 			if err != nil {
 				return nil, err
