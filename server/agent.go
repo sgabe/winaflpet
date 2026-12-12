@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"log"
 	"net/http"
 	"strconv"
 	"time"
@@ -120,11 +121,38 @@ func viewAgents(c *gin.Context) {
 		return
 	}
 
+	counts, err := assignedJobCounts()
+	if err != nil {
+		log.Printf("Load assigned job counts: %v", err)
+	}
 	renderPage(c, http.StatusOK, "agents_view", gin.H{
-		"title":  title,
-		"agents": agents,
-		"path":   c.Request.URL.Path,
+		"title":          title,
+		"agents":         agents,
+		"jobCounts":      counts,
+		"jobCountsKnown": err == nil,
+		"path":           c.Request.URL.Path,
 	})
+}
+
+func assignedJobCounts() (map[int]int, error) {
+	rows, err := squirrel.Select("aid", "COUNT(*)").From(TB_NAME_JOBS).Where(squirrel.NotEq{"aid": nil}).GroupBy("aid").RunWith(db).Query()
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	counts := make(map[int]int)
+	for rows.Next() {
+		var id, count int
+		if err := rows.Scan(&id, &count); err != nil {
+			return nil, err
+		}
+		counts[id] = count
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return counts, nil
 }
 
 func deleteAgents(c *gin.Context) {

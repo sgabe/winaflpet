@@ -845,6 +845,22 @@ div:has(> .card.stat) {
   color: #0f172a;
 }
 
+.card-summary .card-title-with-id {
+  display: flex;
+  align-items: center;
+  gap: .375rem;
+}
+
+.card-summary .card-title-with-id > .id {
+  flex: 0 0 auto;
+}
+
+.card-summary .card-title-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .card-summary .card-toggle:hover .card-summary-title {
   color: #9a3412;
 }
@@ -991,6 +1007,42 @@ div:has(> .card.stat) {
   justify-content: center;
   gap: .375rem;
   min-height: 44px;
+}
+
+.agent-card-actions {
+  justify-content: flex-start;
+}
+
+.agent-card-connection,
+.agent-card-management {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem;
+}
+
+.agent-card-connection {
+  text-align: left;
+}
+
+.agent-card-management {
+  margin-inline-start: auto;
+}
+
+.agent-card-actions .btn {
+  padding-inline: 13px;
+  font-size: 13.5px;
+}
+
+.agent-card-actions .btn:not(.disabled):not(:hover):not(:active) {
+  border-color: #cbd5e1;
+  background-color: #fff;
+}
+
+@media (min-width: 768px) and (pointer: fine) {
+  .agent-card-actions .btn:not(.d-none) {
+    min-height: 38px;
+  }
 }
 
 .card-actions .btn + .btn {

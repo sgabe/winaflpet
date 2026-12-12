@@ -79,7 +79,7 @@ $(function () {
 
     var toggleActions = function(context) {
         $(context).toggleClass("disabled");
-        var actions = $(context).closest(".card.job .card-actions, .card.crash .card-actions");
+        var actions = $(context).closest(".card.job .card-actions, .card.crash .card-actions, .card.agent .card-actions");
         var group = actions.length
             ? actions.find(".action,.job-start,.job-stop,.job-download,.crash-report").not(context)
             : $(context).siblings();

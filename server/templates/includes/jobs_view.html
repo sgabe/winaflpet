@@ -39,11 +39,13 @@
         <div class="card-header card-summary">
           <h2 class="card-summary-heading" aria-labelledby="job-title-{{.ID}}">
           <button type="button" class="card-toggle collapsed" data-bs-toggle="collapse" data-bs-target="#collapse-{{ .ID }}" aria-expanded="false" aria-controls="collapse-{{ .ID }}">
-            <span id="job-title-{{.ID}}" class="card-summary-title name" title="{{$jobName}}">{{$jobName}}</span>
+            <span id="job-title-{{.ID}}" class="card-summary-title name card-title-with-id" title="{{$jobName}}">
+              <small class="id {{if $agent.Status}}on{{else}}off{{end}}">{{ .ID }}</small>
+              <span class="card-title-name">{{if trim .Name}}{{$jobName}}{{else}}Job{{end}}</span>
+            </span>
             <span class="card-summary-badge job-state" data-state="unknown">Status unknown</span>
             <i class="fas fa-chevron-down card-summary-chevron" aria-hidden="true"></i>
             <span class="card-summary-meta">
-              <small class="id {{if $agent.Status}}on{{else}}off{{end}}">{{ .ID }}</small>
               <span class="card-summary-label" title="{{if trim $agent.Name}}{{$agent.Name}}{{else}}Agent #{{.AgentID}}{{end}}">@ {{if trim $agent.Name}}<span class="host">{{$agent.Name}}</span>{{else}}Agent #{{.AgentID}}{{end}}</span>
               {{if .HasAlert}}<span class="job-alert-state" title="Email alert enabled for this job"><i class="fas fa-bell" aria-hidden="true"></i> Alert on</span>{{end}}
             </span>
