@@ -52,7 +52,12 @@
 {{else}}
   <div class="settings-fields upload-panel-fields">
     <div class="settings-field">
-      <p class="form-notice is-warning"><strong>Upload unavailable.</strong> Upload requires the job to be confirmed idle. The alert on this page gives the exact reason.</p>
+      <p class="form-notice is-warning"><strong>Upload unavailable.</strong>
+        {{if eq .uploadState "invalid_directory"}}Set and save an Input directory before uploading.
+        {{else if eq .uploadState "active"}}Stop all instances before uploading.
+        {{else if eq .uploadState "unconfirmed"}}Check the job status on the Jobs page to confirm that it is idle.
+        {{else}}Upload requires the job to be confirmed idle.{{end}}
+      </p>
     </div>
     <div class="settings-field">
       <div class="path-box">

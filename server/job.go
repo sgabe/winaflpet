@@ -302,9 +302,11 @@ func sendInputZIP(ctx context.Context, url, key string, job interface{}, archive
 	return result, nil
 }
 
+var errInvalidInputDirectory = errors.New("Set and save an Input directory before uploading. '-' is a resume marker, not a directory.")
+
 func (j *Job) confirmInputUpload() error {
 	if strings.TrimSpace(j.Input) == "" || j.Input == "-" {
-		return errors.New("Set and save an Input directory before uploading. '-' is a resume marker, not a directory.")
+		return errInvalidInputDirectory
 	}
 	if err := j.allowConfigChange(); err != nil {
 		return fmt.Errorf("Cannot upload while the job is running or its state is unconfirmed: %w", err)
@@ -998,15 +1000,30 @@ func inputJob(c *gin.Context) {
 		c.AbortWithStatus(http.StatusNotFound)
 		return
 	}
-	canUpload := false
+	uploadState := "ready"
 	render := func(code int, message, context string) {
-		renderPage(c, code, "job_input", gin.H{"job": j, "can_upload": canUpload, "title": "Upload input files", "path": c.Request.URL.Path, "alert": message, "context": context})
+		renderPage(c, code, "job_input", gin.H{
+			"job":         j,
+			"can_upload":  uploadState == "ready",
+			"uploadState": uploadState,
+			"title":       "Upload input files",
+			"path":        c.Request.URL.Path,
+			"alert":       message,
+			"context":     context,
+		})
 	}
 	if err = j.confirmInputUpload(); err != nil {
-		render(http.StatusConflict, err.Error(), "danger")
+		switch {
+		case errors.Is(err, errInvalidInputDirectory):
+			uploadState = "invalid_directory"
+		case errors.Is(err, errJobActive):
+			uploadState = "active"
+		default:
+			uploadState = "unconfirmed"
+		}
+		render(http.StatusConflict, "", "empty")
 		return
 	}
-	canUpload = true
 	if c.Request.Method == http.MethodGet {
 		render(http.StatusOK, "", "empty")
 		return

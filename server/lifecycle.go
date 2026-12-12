@@ -318,6 +318,8 @@ func (j *Job) deleteConfiguration() error {
 	return tx.Commit()
 }
 
+var errJobActive = errors.New("Stop all instances before editing or deleting this job")
+
 func (j *Job) allowConfigChange() error {
 	pending, err := j.pendingStartIDs()
 	if err != nil {
@@ -340,7 +342,7 @@ func (j *Job) allowConfigChange() error {
 	}
 	for _, i := range s.Instances {
 		if activeState(i.Status) || i.PID != 0 {
-			return errors.New("Stop all instances before editing or deleting this job")
+			return errJobActive
 		}
 	}
 	return nil
