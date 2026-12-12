@@ -1247,6 +1247,17 @@ div:has(> .card.stat) {
   overscroll-behavior: contain;
 }
 
+@media (max-height: 480px) {
+  .job-config-dialog[open] {
+    display: block;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .job-config-body {
+    overflow-y: visible;
+  }
+}
+
 .confirm-dialog-body p {
   margin: 0;
   overflow-wrap: anywhere;

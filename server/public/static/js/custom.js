@@ -2098,7 +2098,8 @@ $(function () {
             sync();
             trigger = button;
             dialog.showModal();
-            close.focus();
+            dialog.scrollTop = 0;
+            if (dialog.scrollHeight <= dialog.clientHeight) close.focus();
         });
     });
 
