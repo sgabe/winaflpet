@@ -863,6 +863,26 @@ func editJob(c *gin.Context) {
 	j := newJob()
 	j.GUID, _ = xid.FromString(c.Param("guid"))
 
+	renderEdit := func(code int, state jobPageState, conflict string) {
+		agents, _ := loadAgents()
+		draftAgentMissing := conflict != ""
+		for _, agent := range agents {
+			if agent.ID == j.AgentID {
+				draftAgentMissing = false
+				break
+			}
+		}
+		renderPage(c, code, "job_edit", gin.H{
+			"title":             title,
+			"job":               j,
+			"agents":            agents,
+			"jobState":          state,
+			"saveConflict":      conflict,
+			"draftAgentMissing": draftAgentMissing,
+			"path":              c.Request.URL.Path,
+		})
+	}
+
 	switch c.Request.Method {
 	case http.MethodGet:
 		if err := j.LoadByGUID(); err != nil {
@@ -872,15 +892,7 @@ func editJob(c *gin.Context) {
 			})
 			return
 		}
-		// TODO: Handle errors.
-		agents, _ := loadAgents()
-		renderPage(c, http.StatusOK, "job_edit", gin.H{
-			"title":    title,
-			"job":      j,
-			"agents":   agents,
-			"jobState": j.observePageState(),
-			"path":     c.Request.URL.Path,
-		})
+		renderEdit(http.StatusOK, j.observePageState(), "")
 	case http.MethodPost:
 		unlock := lockJob(c.Param("guid"))
 		defer unlock()
@@ -890,8 +902,11 @@ func editJob(c *gin.Context) {
 			})
 			return
 		}
-		if err := j.allowConfigChange(); err != nil {
-			otherError(c, map[string]string{"alert": err.Error()})
+		// Check the saved job before applying any submitted configuration, including its agent.
+		stateErr := j.allowConfigChange()
+		if stateErr != nil && (c.ContentType() == gin.MIMEJSON ||
+			c.NegotiateFormat(gin.MIMEHTML, gin.MIMEJSON) != gin.MIMEHTML) {
+			otherError(c, map[string]string{"alert": stateErr.Error()})
 			return
 		}
 		// Set default values for empty checkboxes.
@@ -907,10 +922,19 @@ func editJob(c *gin.Context) {
 		j.SkipCrashes = 0
 		j.ShuffleQueue = 0
 		j.Autoresume = 0
-		if err := c.ShouldBind(&j); err != nil {
+		bindErr := c.ShouldBind(j)
+		if stateErr != nil {
+			conflict := stateErr.Error()
+			if bindErr != nil {
+				conflict += ". Some submitted values could not be read: " + bindErr.Error()
+			}
+			renderEdit(http.StatusConflict, jobPageState{}, conflict)
+			return
+		}
+		if bindErr != nil {
 			otherError(c, map[string]string{
 				"title": title,
-				"alert": err.Error(),
+				"alert": bindErr.Error(),
 			})
 			return
 		}

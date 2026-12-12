@@ -4,7 +4,9 @@
 <div class="settings-form-layout">
 <form id="editJob" class="settings-panel" method="POST" enctype="multipart/form-data" data-validation-summary aria-label="Edit job">
 
-  {{if $active}}
+  {{if .saveConflict}}
+  <p class="form-notice is-warning job-form-intro" role="alert"><strong>Changes not saved.</strong> {{.saveConflict}}. You can try saving again from this form.</p>
+  {{else if $active}}
   <p class="form-notice is-warning job-form-intro"><strong>This job has active instances.</strong> Configuration can be changed once the job is idle.</p>
   {{else if and .jobState (not .jobState.Known)}}
   <p class="form-notice is-warning job-form-intro"><strong>Job state unconfirmed.</strong> The server checks whether the job is idle when you save.</p>
@@ -21,6 +23,7 @@
         <label for="aid" class="form-label">Agent</label>
         <select class="form-control" id="aid" name="aid" aria-describedby="agentHelp" required>
           {{$ := .}}
+          {{if .draftAgentMissing}}<option value="" selected disabled>Agent #{{.job.AgentID}} unavailable</option>{{end}}
           {{range .agents}}
             <option value="{{ .ID }}" {{if eq $.job.AgentID .ID }}selected{{end}}>{{if trim .Name}}{{.Name}}{{else}}Agent #{{.ID}}{{end}}{{if not .Status}} (disabled){{end}}</option>
           {{end}}
