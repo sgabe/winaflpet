@@ -1392,7 +1392,7 @@ div:has(> .card.stat) {
   gap: .375rem;
 }
 
-:is(.crash-pagination, .list-pagination) .pagination {
+.list-pagination .pagination {
   flex-wrap: wrap;
   justify-content: flex-start !important;
   gap: 2px;
@@ -1400,7 +1400,7 @@ div:has(> .card.stat) {
   padding: 0;
 }
 
-:is(.crash-pagination, .list-pagination) .page-item .page-link {
+.list-pagination .page-item .page-link {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1415,12 +1415,12 @@ div:has(> .card.stat) {
   text-decoration: none;
 }
 
-:is(.crash-pagination, .list-pagination) .page-item .page-link:hover {
+.list-pagination .page-item .page-link:hover {
   border-color: #c2410c;
   color: #9a3412;
 }
 
-:is(.crash-pagination, .list-pagination) .page-item .page-link:focus-visible {
+.list-pagination .page-item .page-link:focus-visible {
   position: relative;
   z-index: 2;
   outline: 2px solid #c2410c;
@@ -1428,20 +1428,20 @@ div:has(> .card.stat) {
   box-shadow: none;
 }
 
-:is(.crash-pagination, .list-pagination) .page-item.active .page-link {
+.list-pagination .page-item.active .page-link {
   border-color: #c2410c;
   background-color: #c2410c;
   color: #fff;
 }
 
-:is(.crash-pagination, .list-pagination) .page-item.disabled .page-link {
+.list-pagination .page-item.disabled .page-link {
   border-color: #e2e8f0;
   background-color: #f1f5f9;
   color: #64748b;
   pointer-events: none;
 }
 
-#cards ~ :is(.crash-pagination, .list-pagination) {
+#cards ~ .list-pagination {
   margin-top: .5rem;
 }
 

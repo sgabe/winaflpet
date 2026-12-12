@@ -3,7 +3,6 @@ module server
 go 1.25.0
 
 require (
-	github.com/Arafatk/glot v0.0.0-20180312013246-79d5219000f0
 	github.com/Masterminds/sprig v2.22.0+incompatible
 	github.com/Masterminds/squirrel v1.5.1
 	github.com/appleboy/gin-jwt/v2 v2.7.0
