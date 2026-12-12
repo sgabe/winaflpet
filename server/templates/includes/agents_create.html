@@ -1,6 +1,6 @@
 {{define "content"}}
 <div class="settings-layout"><div class="settings-main">
-<form id="createAgent" class="create agent settings-panel" method="PUT" enctype="multipart/form-data" action="/agents/create" aria-label="New agent">
+<form id="createAgent" class="create agent settings-panel" method="PUT" enctype="multipart/form-data" action="/agents/create" data-validation-summary aria-label="New agent">
 
   <p class="form-notice">Enter the host, port and key from the agent installation. The connection fields start empty; placeholder examples are hints, not saved values.</p>
 
@@ -10,8 +10,8 @@
     <div class="settings-fields">
 
       <div class="settings-field">
-        <label for="name" class="form-label">Name</label>
-        <input type="text" class="form-control" name="name" id="name" aria-describedby="nameHelp" placeholder="Enter name">
+        <label for="name" class="form-label">Name<span class="form-required-marker" aria-hidden="true"> *</span></label>
+        <input type="text" class="form-control" name="name" id="name" aria-describedby="nameHelp" placeholder="Enter name" required pattern=".*\S.*">
         <small id="nameHelp" class="form-text text-muted">Short name of the agent</small>
       </div>
 
@@ -30,21 +30,21 @@
     <div class="settings-fields">
 
       <div class="settings-field settings-field-half">
-        <label for="host" class="form-label">Host</label>
-        <input type="text" class="form-control font-monospace" name="host" id="host" aria-describedby="hostHelp" placeholder="Enter hostname or IP address" spellcheck="false" autocapitalize="none">
+        <label for="host" class="form-label">Host<span class="form-required-marker" aria-hidden="true"> *</span></label>
+        <input type="text" class="form-control font-monospace" name="host" id="host" aria-describedby="hostHelp" placeholder="Enter hostname or IP address" spellcheck="false" autocapitalize="none" required pattern=".*\S.*">
         <small id="hostHelp" class="form-text text-muted">Host name or IP address of the fuzzing machine</small>
       </div>
 
       <div class="settings-field settings-field-half">
-        <label for="port" class="form-label">Port</label>
-        <input type="text" class="form-control font-monospace" name="port" id="port" aria-describedby="portHelp" placeholder="Enter port number" inputmode="numeric">
-        <small id="portHelp" class="form-text text-muted">Must match the port configured on the running agent</small>
+        <label for="port" class="form-label">Port<span class="form-required-marker" aria-hidden="true"> *</span></label>
+        <input type="number" class="form-control font-monospace" name="port" id="port" aria-describedby="portHelp" placeholder="Enter port number" inputmode="numeric" min="1" max="65535" required>
+        <small id="portHelp" class="form-text text-muted">Enter the port configured on the agent (1–65535).</small>
       </div>
 
       <div class="settings-field">
-        <label for="key" class="form-label">Secret key</label>
+        <label for="key" class="form-label">Secret key<span class="form-required-marker" aria-hidden="true"> *</span></label>
         <div class="secret-field">
-          <input type="password" class="form-control font-monospace" name="key" id="key" aria-describedby="keyHelp" placeholder="Enter API key" autocomplete="off" spellcheck="false">
+          <input type="password" class="form-control font-monospace" name="key" id="key" aria-describedby="keyHelp" placeholder="Enter API key" autocomplete="off" spellcheck="false" required pattern=".*\S.*">
           <button type="button" class="btn btn-outline theme-secondary" data-secret-toggle="key" aria-controls="key" aria-pressed="false" aria-label="Show API key"><i class="fas fa-eye" data-secret-show aria-hidden="true"></i><i class="fas fa-eye-slash" data-secret-hide aria-hidden="true" hidden></i> <span data-secret-label>Show</span></button>
         </div>
         <small id="keyHelp" class="form-text text-muted">Authentication key for API requests, sent to the agent as <code>X-Auth-Key</code>. Use the secret key generated during agent installation.</small>
@@ -57,7 +57,7 @@
   <div class="form-actions">
     <div class="form-field">
       <div class="switch">
-        <input type="checkbox" form="createAgent" name="status" id="status" value="1" aria-describedby="statusHelp">
+        <input type="checkbox" form="createAgent" name="status" id="status" value="1" aria-describedby="statusHelp" checked>
       </div>
       <label for="status">Enabled</label>
       <small id="statusHelp" class="form-text text-muted">Setting, not connection status</small>

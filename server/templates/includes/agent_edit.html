@@ -1,7 +1,7 @@
 {{define "content"}}
 {{if .agent}}
 <div class="settings-layout"><div class="settings-main">
-<form id="editAgent" class="edit agent settings-panel" method="POST" enctype="multipart/form-data" aria-label="Edit agent">
+<form id="editAgent" class="edit agent settings-panel" method="POST" enctype="multipart/form-data" data-validation-summary aria-label="Edit agent">
 
   <p class="form-notice">Editing <strong>{{if trim .agent.Name}}{{.agent.Name}}{{else}}Agent #{{.agent.ID}}{{end}}</strong>. The Secret key field is prefilled with the saved key. Changing it here doesn't change the key on the agent.</p>
 
@@ -11,8 +11,8 @@
     <div class="settings-fields">
 
       <div class="settings-field">
-        <label for="name" class="form-label">Name</label>
-        <input type="text" class="form-control" name="name" id="name" aria-describedby="nameHelp" value="{{.agent.Name}}">
+        <label for="name" class="form-label">Name<span class="form-required-marker" aria-hidden="true"> *</span></label>
+        <input type="text" class="form-control" name="name" id="name" aria-describedby="nameHelp" value="{{.agent.Name}}" required pattern=".*\S.*">
         <small id="nameHelp" class="form-text text-muted">Short name of the agent</small>
       </div>
 
@@ -31,21 +31,21 @@
     <div class="settings-fields">
 
       <div class="settings-field settings-field-half">
-        <label for="host" class="form-label">Host</label>
-        <input type="text" class="form-control font-monospace" name="host" id="host" aria-describedby="hostHelp" value="{{.agent.Host}}" spellcheck="false" autocapitalize="none">
+        <label for="host" class="form-label">Host<span class="form-required-marker" aria-hidden="true"> *</span></label>
+        <input type="text" class="form-control font-monospace" name="host" id="host" aria-describedby="hostHelp" value="{{.agent.Host}}" spellcheck="false" autocapitalize="none" required pattern=".*\S.*">
         <small id="hostHelp" class="form-text text-muted">Host name or IP address of the fuzzing machine</small>
       </div>
 
       <div class="settings-field settings-field-half">
-        <label for="port" class="form-label">Port</label>
-        <input type="text" class="form-control font-monospace" name="port" id="port" aria-describedby="portHelp" value="{{.agent.Port}}" inputmode="numeric">
-        <small id="portHelp" class="form-text text-muted">Must match the port configured on the running agent</small>
+        <label for="port" class="form-label">Port<span class="form-required-marker" aria-hidden="true"> *</span></label>
+        <input type="number" class="form-control font-monospace" name="port" id="port" aria-describedby="portHelp" value="{{.agent.Port}}" inputmode="numeric" min="1" max="65535" required>
+        <small id="portHelp" class="form-text text-muted">Enter the port configured on the agent (1–65535).</small>
       </div>
 
       <div class="settings-field">
-        <label for="key" class="form-label">Secret key</label>
+        <label for="key" class="form-label">Secret key<span class="form-required-marker" aria-hidden="true"> *</span></label>
         <div class="secret-field">
-          <input type="password" class="form-control font-monospace" name="key" id="key" aria-describedby="keyHelp" value="{{.agent.Key}}" autocomplete="off" spellcheck="false">
+          <input type="password" class="form-control font-monospace" name="key" id="key" aria-describedby="keyHelp" value="{{.agent.Key}}" autocomplete="off" spellcheck="false" required pattern=".*\S.*">
           <button type="button" class="btn btn-outline theme-secondary" data-secret-toggle="key" aria-controls="key" aria-pressed="false" aria-label="Show API key"><i class="fas fa-eye" data-secret-show aria-hidden="true"></i><i class="fas fa-eye-slash" data-secret-hide aria-hidden="true" hidden></i> <span data-secret-label>Show</span></button>
         </div>
         <small id="keyHelp" class="form-text text-muted">Authentication key for API requests, sent to the agent as <code>X-Auth-Key</code>. Pre-filled with the saved key. Changing it here does not change the key on the agent.</small>

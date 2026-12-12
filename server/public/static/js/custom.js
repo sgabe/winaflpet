@@ -278,10 +278,15 @@ $(function () {
     $("form.create").submit(function(e) {
         e.preventDefault();
 
+        var fields = $(this).serializeArray();
+        if (this.id === "createAgent" && !this.elements.status.checked) {
+            fields.push({ name: "status", value: "0" });
+        }
+
         $.ajax({
             url: $(this).attr("action"),
             method: "PUT",
-            data: $(this).serialize(),
+            data: fields,
             context: $(this),
         }).done(function(data) {
             showAlert(data.context, data.alert);
@@ -1535,6 +1540,13 @@ function initValidationSummaries() {
         form.addEventListener("input", update);
         form.addEventListener("change", update);
         form.addEventListener("submit", clear);
+        if (form.classList.contains("agent")) {
+            form.addEventListener("submit", function() {
+                var port = form.elements.port;
+                // The server binds a decimal integer, even if the browser accepts exponent notation.
+                port.value = String(port.valueAsNumber);
+            }, true);
+        }
     });
 }
 
