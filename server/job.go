@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	"context"
+	"database/sql"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -209,6 +210,17 @@ func (j *Job) GetAgent() (*Agent, error) {
 		return a, err
 	}
 	return a, nil
+}
+
+func (j *Job) displayAgent() *Agent {
+	a, err := j.GetAgent()
+	if err != nil {
+		if !errors.Is(err, sql.ErrNoRows) {
+			log.Printf("Load agent %d for job %d: %v", j.AgentID, j.ID, err)
+		}
+		return nil
+	}
+	return a
 }
 
 func (j *Job) HasAlert() bool {
@@ -922,10 +934,17 @@ func viewJobs(c *gin.Context) {
 		return
 	}
 
+	agents := make(map[int]*Agent)
+	for _, job := range jobs {
+		if _, loaded := agents[job.AgentID]; !loaded {
+			agents[job.AgentID] = job.displayAgent()
+		}
+	}
 	renderPage(c, http.StatusOK, "jobs_view", gin.H{
-		"title": title,
-		"jobs":  jobs,
-		"path":  c.Request.URL.Path,
+		"title":      title,
+		"jobs":       jobs,
+		"agentsByID": agents,
+		"path":       c.Request.URL.Path,
 	})
 }
 

@@ -434,6 +434,10 @@ function cardListJobItems(columns) {
         var id = cardListJob(column);
         if (!id || items.some(function(job) { return job.id === id; })) return;
         var summaryLabel = column.querySelector(".card.crash .card-summary-label");
+        if (summaryLabel && summaryLabel.dataset.listLabel) {
+            items.push({ id: id, label: summaryLabel.dataset.listLabel });
+            return;
+        }
         var name = summaryLabel ? String(summaryLabel.textContent).replace(/\s+/g, " ").trim() : "";
         items.push({ id: id, label: name && name !== "Job #" + id ? name + " (#" + id + ")" : "Job #" + id });
     });
@@ -445,6 +449,11 @@ function cardListAgentItems(columns) {
     columns.forEach(function(column) {
         var id = cardListAgent(column);
         if (!id || items.some(function(agent) { return agent.id === id; })) return;
+        var summaryLabel = column.querySelector(".card.job .card-summary-label");
+        if (summaryLabel && summaryLabel.dataset.listLabel) {
+            items.push({ id: id, label: summaryLabel.dataset.listLabel });
+            return;
+        }
         var host = column.querySelector(".card.job .card-summary .host");
         var name = host ? String(host.textContent).replace(/\s+/g, " ").trim() : "";
         items.push({ id: id, label: name ? name + " (#" + id + ")" : "Agent #" + id });

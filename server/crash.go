@@ -2,9 +2,12 @@ package main
 
 import (
 	"bytes"
+	"database/sql"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
+	"log"
 	"net/http"
 	"path/filepath"
 	"regexp"
@@ -82,6 +85,17 @@ func (c *Crash) GetJob() (*Job, error) {
 	return j, nil
 }
 
+func (c *Crash) displayJob() *Job {
+	j, err := c.GetJob()
+	if err != nil {
+		if !errors.Is(err, sql.ErrNoRows) {
+			log.Printf("Load job %d for crash %d: %v", c.JobID, c.ID, err)
+		}
+		return nil
+	}
+	return j
+}
+
 func (c *Crash) GetRisk() string {
 	risk := "none"
 
@@ -145,9 +159,16 @@ func viewCrashes(c *gin.Context) {
 		return
 	}
 
+	jobs := make(map[int]*Job)
+	for _, crash := range crashes {
+		if _, loaded := jobs[crash.JobID]; !loaded {
+			jobs[crash.JobID] = crash.displayJob()
+		}
+	}
 	renderPage(c, http.StatusOK, "crashes_view", gin.H{
 		"title":       title,
 		"crashes":     crashes,
+		"jobsByID":    jobs,
 		"currentPage": currentPage,
 		"pageSize":    crashPageSize,
 		"path":        c.Request.URL.Path,
@@ -260,9 +281,16 @@ func editCrash(c *gin.Context) {
 			})
 			return
 		}
+		job := crash.displayJob()
+		var agent *Agent
+		if job != nil {
+			agent = job.displayAgent()
+		}
 		renderPage(c, http.StatusOK, "crash_edit", gin.H{
 			"title": title,
 			"crash": crash,
+			"job":   job,
+			"agent": agent,
 			"path":  c.Request.URL.Path,
 		})
 	case http.MethodPost:
