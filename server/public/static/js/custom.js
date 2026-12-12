@@ -693,6 +693,7 @@ $(function () {
     };
 
     var select = function(target) {
+        remember(target);
         panels.forEach(function(panel) {
             panel.hidden = panel !== target;
         });
@@ -744,7 +745,6 @@ $(function () {
         button.setAttribute("aria-controls", entry.panel.id);
         button.addEventListener("click", function() {
             select(entry.panel);
-            remember(entry.panel);
         });
         button.addEventListener("keydown", function(e) {
             if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
@@ -758,7 +758,6 @@ $(function () {
             else return;
             e.preventDefault();
             select(available[target].panel);
-            remember(available[target].panel);
             available[target].button.focus();
         });
         picker.appendChild(button);
@@ -782,7 +781,6 @@ $(function () {
         notice.textContent = "No statistics could be identified for the requested instance " + requestedFID + ".";
         toolbar.before(notice);
         initial = panels.find(uniqueFID) || panels[0];
-        remember(initial);
     }
     select(initial || panels[0]);
 });
