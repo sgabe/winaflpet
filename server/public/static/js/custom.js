@@ -89,36 +89,54 @@ $(function () {
         }
     }
 
-    $("a.job-download,a.crash-report").click(async function(e) {
+    function actionMessage(status, data, fallback) {
+        if (status === 401) return "Please sign in and try again.";
+        if (data && typeof data.error === "string" && data.error.trim()) return data.error;
+        if (data && typeof data.alert === "string" && data.alert.trim()) return data.alert;
+        return status === 0 ? fallback + " Check your connection and try again." : fallback;
+    }
+
+    $("a.job-download,a.crash-report,a.action[data-type='binary']").click(async function(e) {
         e.preventDefault();
         var button = $(this);
         if (button.hasClass("disabled")) return;
         button.addClass("disabled");
         var report = button.hasClass("crash-report");
-        if (report) $("#alert").removeClass("alert-empty theme-danger theme-success").addClass("theme-info").find(".message").text("Generating HTML report...");
+        var sample = button.is("[data-type='binary']");
+        var fallback = report ? "Could not download the HTML report."
+            : sample ? "Could not download the crash sample." : "Could not download crash samples.";
+        if (report) showAlert("info", "Generating HTML report...");
         try {
             var response = await fetch(button.attr("href"), {method: button.attr("data-method") || "GET"});
             var type = response.headers.get("Content-Type") || "";
-            if (type.includes("application/json")) {
-                var status = await response.json();
-                $("#alert").removeClass("alert-empty theme-danger theme-info theme-success")
-                    .addClass(response.ok ? "theme-info" : "theme-danger").find(".message")
-                    .text(status.alert || status.error || "Download failed.");
-            } else {
-                if (!response.ok || !type.includes(report ? "text/html" : "application/zip") || (report && !response.headers.get("Content-Disposition"))) throw new Error("Unable to download the file. Check your connection and login.");
-                var blob = await response.blob();
-                var url = URL.createObjectURL(blob);
-                var link = document.createElement("a");
-                link.href = url;
-                link.download = getFilename({getResponseHeader: key => response.headers.get(key)}) || (report ? "report.html" : "crashes.zip");
-                document.body.appendChild(link);
-                link.click();
-                link.remove();
-                if (report) $("#alert").removeClass("theme-info theme-danger").addClass("theme-success").find(".message").text("HTML report downloaded.");
-                setTimeout(() => URL.revokeObjectURL(url), 1000);
+            if (response.status === 401) {
+                showAlert("danger", actionMessage(response.status));
+                return;
             }
+            if (type.includes("application/json")) {
+                var data = await response.json();
+                var info = response.ok && data && data.context === "info" && !data.error;
+                showAlert(info ? "info" : "danger", actionMessage(response.status, data, fallback));
+                return;
+            }
+            var expected = report ? "text/html" : sample ? "application/octet-stream" : "application/zip";
+            var filename = getFilename({getResponseHeader: key => response.headers.get(key)});
+            if (!response.ok || !type.includes(expected) || ((sample || report) && !filename)) {
+                showAlert("danger", fallback);
+                return;
+            }
+            var blob = await response.blob();
+            var url = URL.createObjectURL(blob);
+            var link = document.createElement("a");
+            link.href = url;
+            link.download = filename || "crashes.zip";
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            if (report) showAlert("success", "HTML report downloaded.");
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
         } catch (error) {
-            $("#alert").removeClass("alert-empty theme-info theme-success").addClass("theme-danger").find(".message").text(error.message);
+            showAlert("danger", error instanceof SyntaxError ? fallback : actionMessage(0, null, fallback));
         } finally { button.removeClass("disabled"); }
     });
 
@@ -172,7 +190,7 @@ $(function () {
         });
     }
 
-    $("a.action").click(async function(e) {
+    $("a.action").not("[data-type=binary]").click(async function(e) {
         var isCustom = $(this).attr("data-method");
         var isDisabled = $(this).is("a.disabled");
 
@@ -188,7 +206,14 @@ $(function () {
             var link = this;
             var isCheckAction = $(link).is("a.action.check");
             var isCheck = isCheckAction && !!link.closest(".card.agent, .agent-check-context");
-            var isInstanceCheck = isCheckAction && !!link.closest(".job-stats");
+            var fallback = "The action failed.";
+            if (isCheck) fallback = "Connection check failed.";
+            else if (isCheckAction) fallback = "The selected instance’s state could not be confirmed.";
+            else if (link.matches(".verify")) fallback = "Crash verification failed.";
+            else if (link.matches(".collect")) fallback = "Could not collect crashes.";
+            else if (link.matches(".alarm")) fallback = "Could not enable email alerts.";
+            else if (link.matches(".plot")) fallback = "Could not generate plots.";
+            else if (link.matches(".delete")) fallback = "Deletion failed.";
             var ariaDisabled = link.getAttribute("aria-disabled");
             if (isCheck) {
                 link.classList.add("disabled");
@@ -199,7 +224,7 @@ $(function () {
                 url: $(this).attr('href'),
                 method: $(this).attr("data-method"),
                 context: $(this),
-                dataType: $(this).attr("data-type") ? "binary" : "json",
+                dataType: "json",
                 global: !isCheck,
                 statusCode: {
                     401: function() {
@@ -208,62 +233,35 @@ $(function () {
                         }, 1000*2)
                     }
                 },
-            }).done(function(data, textStatus, jqXHR ) {
+            }).done(function(data) {
+                if (!data || typeof data.context !== "string" || typeof data.alert !== "string" || data.error) {
+                    var message = actionMessage(200, data, fallback);
+                    if (isCheck) showCheckResult(link, false, message);
+                    else showAlert("danger", message);
+                    return;
+                }
                 if (isCheck) {
-                    if (data !== null && typeof data === "object" && typeof data.context === "string" && typeof data.alert === "string") {
-                        showCheckResult(link, data.context.includes("success"), data.alert);
-                    } else {
-                        showCheckResult(link, false, "The server returned an unexpected response while checking the connection.");
-                    }
+                    showCheckResult(link, data.context === "success", data.alert);
                     return;
                 }
-                if (data.hasOwnProperty("context") && data.hasOwnProperty("alert")) {
-                    showAlert(data.context, data.alert);
-                    if (data.context.includes("success")) {
-                        toggleActions(this);
-                        if ($(this).is("a.plot")) {
-                            var context = $(this);
-                            setTimeout(function() {
-                                window.location.href = context.attr('href');
-                            }, 1000*5);
-                        } else if ($(this).is("a.verify") || $(this).is("a.play") || $(this).is("a.delete")) {
-                            setTimeout(function() {
-                                location.reload()
-                            }, 1000*5);
-                        }
+                showAlert(data.context, data.alert);
+                if (data.context === "success") {
+                    toggleActions(this);
+                    if ($(this).is("a.plot")) {
+                        var context = $(this);
+                        setTimeout(function() {
+                            window.location.href = context.attr('href');
+                        }, 1000*5);
+                    } else if ($(this).is("a.verify") || $(this).is("a.play") || $(this).is("a.delete")) {
+                        setTimeout(function() {
+                            location.reload()
+                        }, 1000*5);
                     }
-                } else {
-                    var blob = new Blob([data], {type: jqXHR.getResponseHeader("Content-Type")});
-                    var URL = window.URL || window.webkitURL;
-                    var downloadUrl = URL.createObjectURL(blob);
-
-                    var filename = getFilename(jqXHR);
-                    if (filename) {
-                        var a = document.createElement("a");
-                        a.href = downloadUrl;
-                        a.download = filename;
-                        document.body.appendChild(a);
-                        a.click();
-                    } else {
-                        window.location = downloadUrl;
-                    }
-
-                    setTimeout(function () { URL.revokeObjectURL(downloadUrl); }, 100);
                 }
-            }).fail(function(jqXHR, textStatus) {
-                var json = jqXHR && jqXHR.responseJSON;
-                if (isCheck) {
-                    showCheckResult(link, false, json && typeof json.alert === "string" ? json.alert
-                        : jqXHR && jqXHR.status === 401 ? "You are not logged in. Please log in and try again."
-                        : "Connection check failed. Check your connection and try again.");
-                    return;
-                }
-                if (isInstanceCheck && (!jqXHR || jqXHR.status !== 401)) {
-                    var message = json && typeof json.error === "string" ? json.error : "The selected instance’s state could not be confirmed.";
-                    showAlert("danger", message);
-                    return;
-                }
-                showAlert("danger", "You are not logged in. Please log in and try again.");
+            }).fail(function(jqXHR) {
+                var message = actionMessage(jqXHR.status, jqXHR.responseJSON, fallback);
+                if (isCheck) showCheckResult(link, false, message);
+                else showAlert("danger", message);
             }).always(function() {
                 if (!isCheck) return;
                 link.classList.remove("disabled");
@@ -283,6 +281,7 @@ $(function () {
     $("form.create").submit(function(e) {
         e.preventDefault();
 
+        var fallback = this.id === "createAgent" ? "Could not create the agent." : "Could not create the job.";
         var fields = $(this).serializeArray();
         if (this.id === "createAgent" && !this.elements.status.checked) {
             fields.push({ name: "status", value: "0" });
@@ -292,9 +291,12 @@ $(function () {
             url: $(this).attr("action"),
             method: "PUT",
             data: fields,
-            context: $(this),
+            dataType: "json",
         }).done(function(data) {
-            showAlert(data.context, data.alert);
+            if (data && !data.error && typeof data.context === "string" && typeof data.alert === "string") showAlert(data.context, data.alert);
+            else showAlert("danger", actionMessage(200, data, fallback));
+        }).fail(function(xhr) {
+            showAlert("danger", actionMessage(xhr.status, xhr.responseJSON, fallback));
         });
     });
 
@@ -324,37 +326,6 @@ $(function () {
         });
     }
 
-});
-
-$.ajaxTransport("+binary", function(options, originalOptions, jqXHR) {
-    var isBinary = options.dataType && options.dataType == "binary",
-        isBlob = options.data && window.Blob && options.data instanceof Blob,
-        isArrayBuffer = options.data && window.ArrayBuffer && options.data instanceof ArrayBuffer;
-    if (window.FormData && (isBinary || isArrayBuffer || isBlob)) {
-        return {
-            send: function(headers, callback) {
-                var xhr = new XMLHttpRequest(),
-                    url = options.url,
-                    type = options.type,
-                    async = options.async || true,
-                    dataType = options.responseType || "blob",
-                    data = options.data || null;
-
-                xhr.addEventListener("load", function() {
-                    var data = {};
-                    data[options.dataType] = xhr.response;
-                    callback(xhr.status, xhr.statusText, data, xhr.getAllResponseHeaders());
-                });
-
-                xhr.open(type, url, async);
-                xhr.responseType = dataType;
-                xhr.send(data);
-            },
-            abort: function() {
-                jqXHR.abort();
-            }
-        };
-    }
 });
 
 var filterCardsEmpty = null;
