@@ -849,7 +849,7 @@ func editJob(c *gin.Context) {
 
 	renderEdit := func(code int, state jobPageState, conflict string) {
 		agents, _ := loadAgents()
-		draftAgentMissing := conflict != ""
+		draftAgentMissing := true
 		for _, agent := range agents {
 			if agent.ID == j.AgentID {
 				draftAgentMissing = false

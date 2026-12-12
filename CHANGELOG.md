@@ -118,6 +118,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Keep the upload seeds page usable and explain why uploads are blocked when the assigned agent is missing.
 - Resolve instance IDs correctly for banners ending in digits.
 - Keep job edit inputs when a state change blocks saving.
+- Require an explicit replacement when editing a job whose assigned agent is missing.
 - Save BugID and fuzzer ID changes from crash edit.
 - Report the observed state when checking the selected instance.
 - Prevent expanded cards from overlapping and hiding controls after filtering or status updates.
