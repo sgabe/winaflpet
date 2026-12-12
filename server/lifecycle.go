@@ -60,6 +60,9 @@ func (j *Job) observePageState() jobPageState {
 			state.Active = true
 		}
 	}
+	if state.Active && state.Total != j.Cores {
+		return jobPageState{}
+	}
 	if !state.Active {
 		pending, err := j.pendingStartIDs()
 		if err != nil || len(pending) > 0 {
