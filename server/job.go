@@ -230,12 +230,14 @@ func (j *Job) HasAlert() bool {
 	return false
 }
 
-func loadJobs() ([]*Job, error) {
+const jobPageSize = 10
+
+func loadJobs(page uint64) ([]*Job, error) {
 	j := &Job{}
 	sj := structable.New(db, DB_FLAVOR).Bind(TB_NAME_JOBS, j)
 
 	fn := func(d structable.Describer, q squirrel.SelectBuilder) (squirrel.SelectBuilder, error) {
-		return q.Limit(10), nil
+		return q.OrderBy("id ASC").Limit(jobPageSize).Offset(page * jobPageSize), nil
 	}
 
 	items, err := listWhere(sj, fn)
@@ -924,7 +926,11 @@ func editJob(c *gin.Context) {
 func viewJobs(c *gin.Context) {
 	title := "Jobs"
 
-	jobs, err := loadJobs()
+	page, pages, err := listPage(TB_NAME_JOBS, jobPageSize, c.Query("p"))
+	var jobs []*Job
+	if err == nil {
+		jobs, err = loadJobs(uint64(page - 1))
+	}
 	if err != nil {
 		otherError(c, map[string]string{
 			"title":    title,
@@ -944,6 +950,9 @@ func viewJobs(c *gin.Context) {
 		"title":      title,
 		"jobs":       jobs,
 		"agentsByID": agents,
+		"page":       page,
+		"pages":      pages,
+		"pageSize":   jobPageSize,
 		"path":       c.Request.URL.Path,
 	})
 }

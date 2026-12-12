@@ -11,7 +11,6 @@ import (
 	"net/http"
 	"path/filepath"
 	"regexp"
-	"strconv"
 	"strings"
 	"time"
 
@@ -142,14 +141,12 @@ func loadCrashes(page uint64) ([]*Crash, error) {
 
 func viewCrashes(c *gin.Context) {
 	title := "Crashes"
-	currentPage := 0
 
-	p, err := strconv.Atoi(c.DefaultQuery("p", "1"))
-	if err == nil && p > 0 && p < (totalPages()+1) {
-		currentPage = p - 1
+	page, pages, err := listPage(TB_NAME_CRASHES, crashPageSize, c.Query("p"))
+	var crashes []*Crash
+	if err == nil {
+		crashes, err = loadCrashes(uint64(page - 1))
 	}
-
-	crashes, err := loadCrashes(uint64(currentPage))
 	if err != nil {
 		otherError(c, map[string]string{
 			"title":    title,
@@ -166,12 +163,13 @@ func viewCrashes(c *gin.Context) {
 		}
 	}
 	renderPage(c, http.StatusOK, "crashes_view", gin.H{
-		"title":       title,
-		"crashes":     crashes,
-		"jobsByID":    jobs,
-		"currentPage": currentPage,
-		"pageSize":    crashPageSize,
-		"path":        c.Request.URL.Path,
+		"title":    title,
+		"crashes":  crashes,
+		"jobsByID": jobs,
+		"page":     page,
+		"pages":    pages,
+		"pageSize": crashPageSize,
+		"path":     c.Request.URL.Path,
 	})
 }
 

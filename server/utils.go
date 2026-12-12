@@ -317,16 +317,17 @@ func comparePassword(password, hash string) (bool, error) {
 	return (subtle.ConstantTimeCompare(decodedHash, comparisonHash) == 1), nil
 }
 
-func totalPages() int {
-	count := 0
-	size := crashPageSize
-
-	items := squirrel.Select("COUNT(*)").From(TB_NAME_CRASHES)
-	items.RunWith(db).QueryRow().Scan(&count)
-
-	pages := math.Ceil(float64(count) / float64(size))
-
-	return int(pages)
+func listPage(table string, pageSize int, requested string) (page, pages int, err error) {
+	var count int
+	if err := squirrel.Select("COUNT(*)").From(table).RunWith(db).QueryRow().Scan(&count); err != nil {
+		return 0, 0, err
+	}
+	pages = (count + pageSize - 1) / pageSize
+	page, parseErr := strconv.Atoi(requested)
+	if parseErr != nil || page < 1 || page > pages {
+		page = 1
+	}
+	return page, pages, nil
 }
 
 func isActive(currentPath, targetPath string) bool {

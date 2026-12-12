@@ -225,6 +225,8 @@
     </div>
     {{end}}
   </div>
+  {{template "listPagination" (dict "page" .page "pages" .pages "path" "/jobs/view" "label" "Job pages")}}
+  {{if gt .pages 1}}<p class="form-text text-muted">Up to {{.pageSize}} jobs per page, in creation order. Search and filters apply to this page.</p>{{end}}
   <dialog id="job-config-dialog" class="job-config-dialog" aria-labelledby="job-config-title" aria-describedby="job-config-note">
     <div class="job-config-header">
       <div class="job-config-heading">

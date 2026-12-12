@@ -25,7 +25,6 @@ func customHTMLRender() multitemplate.Renderer {
 		"isActive":       isActive,
 		"hasStatus":      hasStatus,
 		"getVersion":     getVersion,
-		"totalPages":     totalPages,
 		"formatNumber":   formatNumber,
 		"formatDuration": formatDuration,
 	}
