@@ -2815,6 +2815,12 @@ footer .version:before {
   overflow-wrap: anywhere;
 }
 
+@media (pointer: coarse) {
+  .job-overview .job-overview-value {
+    white-space: normal;
+  }
+}
+
 .job-overview dd a {
   color: #c2410c;
 }

@@ -113,6 +113,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Align tablet form sections and job section navigation with the draft.
 - Keep the mobile header visible and open its menu over the page.
 - Keep job run statistics in two columns at intermediate widths.
+- Wrap long target and instrumentation values in the job run overview on touch devices.
 - Default new agents to enabled, save the selected state, and validate both agent forms.
 - Distinguish empty plots from refresh errors and report success only after all charts are generated.
 - Skip automatic plot reloads after unsuccessful refreshes and keep visible charts marked as stale.
