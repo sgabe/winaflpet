@@ -1905,6 +1905,7 @@ function initPlotRefresh() {
 
     var button = document.getElementById("plot-refresh");
     var status = document.getElementById("plot-refresh-status");
+    var errorPanel = document.getElementById("plot-error");
     var back = document.getElementById("plot-back-link");
     var emptyButton = document.getElementById("plot-empty-refresh");
     var emptyBack = document.getElementById("plot-empty-back-link");
@@ -2109,8 +2110,15 @@ function initPlotRefresh() {
             if (json && data.context === "success") {
                 show("New plot data is available. This page will reload automatically.", "");
                 if (manual) location.reload();
+            } else if (json && errorPanel && (data.state === "save_failed" || data.state === "render_failed")) {
+                var heading = data.state === "save_failed" ? "Can't save plot data" : "Can't generate plots";
+                errorPanel.querySelector("#plot-error-title").textContent = heading;
+                errorPanel.querySelector(".plot-error-detail").textContent = data.alert;
+                plots.hidden = true;
+                errorPanel.hidden = false;
+                show(heading + ". " + data.alert, "error");
             } else if (json && (data.context === "info" || data.context === "danger")) {
-                show(data.alert + outdated, data.context === "info" ? "info" : "error");
+                show(data.alert + (!plots.hidden && plots.querySelector("figure") ? outdated : ""), data.context === "info" ? "info" : "error");
             } else {
                 show("The server returned an unexpected response while refreshing plot data." + outdated, "error");
             }

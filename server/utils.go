@@ -40,15 +40,6 @@ func fileExists(filename string) bool {
 	return !info.IsDir()
 }
 
-func fileEmpty(filename string) bool {
-	if fileExists(filename) {
-		if info, _ := os.Stat(filename); info.Size() > 0 {
-			return false
-		}
-	}
-	return true
-}
-
 func formatDuration(timestamp int) string {
 	if timestamp == 0 {
 		return "N/A"

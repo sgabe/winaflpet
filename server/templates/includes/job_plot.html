@@ -13,7 +13,12 @@
     {{end}}
 {{define "content"}}
 <p id="plot-refresh-status" class="plot-refresh-status" role="status" aria-live="polite" hidden></p>
-<div id="plots">
+<section class="empty-state" id="plot-error" aria-labelledby="plot-error-title"{{if ne .plotState "unavailable"}} hidden{{end}}>
+  <span class="empty-icon" aria-hidden="true"><i class="fas fa-exclamation-triangle"></i></span>
+  <h2 id="plot-error-title">Plot data unavailable</h2>
+  <p class="plot-error-detail">The server could not read plot data for this instance.</p>
+</section>
+<div id="plots"{{if eq .plotState "unavailable"}} hidden{{end}}>
 {{range .plots}}
   <figure class="plot-figure">
     <img src="{{.}}" class="plot img-fluid" alt="Generated fuzzing plot image">

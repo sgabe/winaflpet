@@ -1,18 +1,21 @@
 package main
 
 import (
+	"context"
 	"errors"
 	"fmt"
+	"image/png"
 	"os"
+	"os/exec"
 	"path/filepath"
-
-	"github.com/Arafatk/glot"
+	"strings"
+	"time"
 )
 
 const (
 	GNUPLOT_CMDS = `
 set terminal png truecolor enhanced size 1000,300 butt
-set output 'public/plots/%[1]v/%[2]v/high_freq.png'
+set output 'high_freq.png'
 
 set tics font 'small'
 unset mxtics
@@ -29,25 +32,25 @@ set autoscale xfixmax
 
 set xlabel "relative time in seconds" font "small"
 
-plot 'public/plots/%[1]v/%[2]v/plot_data' using 1:4 with filledcurve x1 title 'total paths' linecolor rgb '#000000' fillstyle transparent solid 0.2 noborder, \
+plot 'plot_data' using 1:4 with filledcurve x1 title 'total paths' linecolor rgb '#000000' fillstyle transparent solid 0.2 noborder, \
 	 '' using 1:3 with filledcurve x1 title 'current path' linecolor rgb '#f0f0f0' fillstyle transparent solid 0.5 noborder, \
 	 '' using 1:5 with lines title 'pending paths' linecolor rgb '#0090ff' linewidth 3, \
 	 '' using 1:6 with lines title 'pending favs' linecolor rgb '#c00080' linewidth 3, \
 	 '' using 1:2 with lines title 'cycles done' linecolor rgb '#c000f0' linewidth 3
 
 set terminal png truecolor enhanced size 1000,200 butt
-set output 'public/plots/%[1]v/%[2]v/low_freq.png'
+set output 'low_freq.png'
 
-plot 'public/plots/%[1]v/%[2]v/plot_data' using 1:8 with filledcurve x1 title '' linecolor rgb '#c00080' fillstyle transparent solid 0.2 noborder, \
+plot 'plot_data' using 1:8 with filledcurve x1 title '' linecolor rgb '#c00080' fillstyle transparent solid 0.2 noborder, \
 	 '' using 1:8 with lines title ' uniq crashes' linecolor rgb '#c00080' linewidth 3, \
 	 '' using 1:9 with lines title 'uniq hangs' linecolor rgb '#c000f0' linewidth 3, \
 	 '' using 1:10 with lines title 'levels' linecolor rgb '#0090ff' linewidth 3
 
 set terminal png truecolor enhanced size 1000,200 butt
-set output 'public/plots/%[1]v/%[2]v/exec_speed.png'
+set output 'exec_speed.png'
 
-plot 'public/plots/%[1]v/%[2]v/plot_data' using 1:11 with filledcurve x1 title '' linecolor rgb '#0090ff' fillstyle transparent solid 0.2 noborder, \
-	 'public/plots/%[1]v/%[2]v/plot_data' using 1:11 with lines title '    execs/sec' linecolor rgb '#0090ff' linewidth 3 smooth bezier;`
+plot 'plot_data' using 1:11 with filledcurve x1 title '' linecolor rgb '#0090ff' fillstyle transparent solid 0.2 noborder, \
+	 '' using 1:11 with lines title '    execs/sec' linecolor rgb '#0090ff' linewidth 3 smooth bezier;`
 )
 
 type Plot struct {
@@ -64,28 +67,50 @@ type Plot struct {
 	ExecsPerSec   float64 `json:"execs_per_sec"`
 }
 
-func createPlots(jGUID string, fuzzerID string) error {
-	dimensions := 2
-	persist := false
-	debug := false
+var plotImages = [...]string{"exec_speed.png", "high_freq.png", "low_freq.png"}
 
-	plot, _ := glot.NewPlot(dimensions, persist, debug)
+func createPlots(ctx context.Context, dir string) error {
+	ctx, cancel := context.WithTimeout(ctx, 30*time.Second)
+	defer cancel()
 
-	plotCmd := fmt.Sprintf(GNUPLOT_CMDS, jGUID, fuzzerID)
-	if err := plot.Cmd(plotCmd); err != nil {
-		return err
+	cmd := exec.CommandContext(ctx, "gnuplot")
+	cmd.Dir = dir
+	cmd.Stdin = strings.NewReader(GNUPLOT_CMDS)
+	if output, err := cmd.CombinedOutput(); err != nil {
+		return fmt.Errorf("gnuplot: %w: %s", err, strings.TrimSpace(string(output)))
+	}
+
+	for _, img := range plotImages {
+		file, err := os.Open(filepath.Join(dir, img))
+		if err != nil {
+			return err
+		}
+		_, err = png.Decode(file)
+		file.Close()
+		if err != nil {
+			return fmt.Errorf("read generated %s: %w", img, err)
+		}
 	}
 
 	return nil
 }
 
+var errPlotDataPending = errors.New("plot data is not yet available")
+
 func collectPlots(jGUID string, fuzzerID string) ([]string, error) {
 	var plots []string
 
-	for _, img := range [3]string{"exec_speed.png", "high_freq.png", "low_freq.png"} {
+	for _, img := range plotImages {
 		plot := fmt.Sprintf("/plots/%s/%s/%s", jGUID, fuzzerID, img)
-		if fileEmpty(filepath.Join("public", plot)) {
-			return plots, errors.New("plot data is not yet available")
+		info, err := os.Stat(filepath.Join("public", plot))
+		if errors.Is(err, os.ErrNotExist) {
+			return nil, errPlotDataPending
+		}
+		if err != nil {
+			return nil, err
+		}
+		if !info.Mode().IsRegular() || info.Size() == 0 {
+			return nil, errPlotDataPending
 		}
 		plots = append(plots, plot)
 	}
@@ -93,16 +118,44 @@ func collectPlots(jGUID string, fuzzerID string) ([]string, error) {
 	return plots, nil
 }
 
-func savePlotData(jGUID string, fuzzerID string, data []byte) error {
+func stagePlotData(jGUID string, fuzzerID string, data []byte) (string, error) {
 	dirPath := filepath.Join("public", "plots", jGUID, fuzzerID)
 	if err := os.MkdirAll(dirPath, os.ModePerm); err != nil {
-		return err
+		return "", err
 	}
 
-	filePath := filepath.Join(dirPath, "plot_data")
-	if err := os.WriteFile(filePath, data, 0600); err != nil {
-		return err
+	staged, err := os.MkdirTemp(dirPath, ".refresh-")
+	if err != nil {
+		return "", err
+	}
+	if err := os.WriteFile(filepath.Join(staged, "plot_data"), data, 0600); err != nil {
+		os.RemoveAll(staged)
+		return "", err
 	}
 
+	return staged, nil
+}
+
+func publishPlots(staged string) error {
+	dir := filepath.Dir(staged)
+	files := append(plotImages[:], "plot_data")
+	for _, name := range files {
+		dest := filepath.Join(dir, name)
+		info, err := os.Stat(dest)
+		if errors.Is(err, os.ErrNotExist) {
+			continue
+		}
+		if err != nil {
+			return err
+		}
+		if !info.Mode().IsRegular() {
+			return fmt.Errorf("plot destination is not a regular file: %s", dest)
+		}
+	}
+	for _, name := range files {
+		if err := os.Rename(filepath.Join(staged, name), filepath.Join(dir, name)); err != nil {
+			return err
+		}
+	}
 	return nil
 }

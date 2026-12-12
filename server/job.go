@@ -11,6 +11,7 @@ import (
 	"mime/multipart"
 	"net/http"
 	"net/mail"
+	"os"
 	"regexp"
 	"strconv"
 	"strings"
@@ -520,8 +521,10 @@ func plotJob(c *gin.Context) {
 	j.GUID, _ = xid.FromString(c.Param("guid"))
 	if err := j.LoadByGUID(); err != nil {
 		renderPage(c, http.StatusOK, "job_plot", gin.H{
-			"alert":   err.Error(),
-			"context": "danger",
+			"alert":     err.Error(),
+			"context":   "danger",
+			"plotState": "unavailable",
+			"title":     "Plots",
 		})
 		return
 	}
@@ -529,8 +532,10 @@ func plotJob(c *gin.Context) {
 	fID, err := strconv.Atoi(c.Query("fid"))
 	if err != nil {
 		renderPage(c, http.StatusOK, "job_plot", gin.H{
-			"alert":   err.Error(),
-			"context": "danger",
+			"alert":     err.Error(),
+			"context":   "danger",
+			"plotState": "unavailable",
+			"title":     "Plots",
 		})
 		return
 	}
@@ -539,71 +544,76 @@ func plotJob(c *gin.Context) {
 	fuzzerID := fmt.Sprintf("%s%d", j.Banner, fID)
 	title := fmt.Sprintf("Stats for fuzzer instance #%d in job %s", fID, j.Name)
 
+	result := func(state, context, message string) {
+		c.JSON(http.StatusOK, gin.H{"state": state, "context": context, "alert": message})
+	}
 	switch c.Request.Method {
 	case http.MethodGet:
 		plots, err := collectPlots(jobGUID, fuzzerID)
-		if err != nil {
-			otherError(c, map[string]string{
-				"title":    title,
-				"alert":    err.Error(),
-				"template": "job_plot",
-			})
-			return
+		state := ""
+		if err != nil && !errors.Is(err, errPlotDataPending) {
+			log.Printf("Read plots for job %s instance %d: %v", jobGUID, fID, err)
+			state = "unavailable"
 		}
 		renderPage(c, http.StatusOK, "job_plot", gin.H{
-			"title": title,
-			"plots": plots,
-			"path":  c.Request.URL.Path,
+			"title":     title,
+			"plots":     plots,
+			"plotState": state,
+			"path":      c.Request.URL.Path,
 		})
 	case http.MethodPost:
-		// TODO: Handle errors.
-		a, _ := j.GetAgent()
-
+		a, err := j.GetAgent()
+		if err != nil {
+			result("agent_unavailable", "danger", "The job's agent is unavailable.")
+			return
+		}
 		request := gorequest.New()
 		request.Debug = false
 
 		targetURL := fmt.Sprintf("http://%s:%d/job/%s/plot?fid=%d", a.Host, a.Port, jobGUID, fID)
 		resp, bodyBytes, errs := request.Post(targetURL).Set("X-Auth-Key", a.Key).EndBytes()
-		if errs != nil {
-			otherError(c, map[string]string{"alert": errs[0].Error()})
+		if errs != nil || resp == nil {
+			result("agent_unavailable", "danger", "The agent could not be reached to refresh plot data.")
 			return
 		}
-
 		if resp.StatusCode != http.StatusOK {
-			otherError(c, map[string]string{
-				"alert":    "Job not found on the remote host!",
-				"template": "job_plot",
-			})
+			result("agent_unavailable", "danger", "The agent could not provide plot data for this instance.")
 			return
 		}
-
 		if len(bodyBytes) == 0 {
-			otherError(c, map[string]string{
-				"alert":   fmt.Sprintf("Plot data is not yet available for fuzzer instance #%d in job %s.", fID, j.Name),
-				"context": "info",
-			})
+			result("no_data", "info", "No plot data yet for this instance.")
 			return
 		}
 
-		if err := savePlotData(jobGUID, fuzzerID, bodyBytes); err != nil {
-			otherError(c, map[string]string{
-				"alert": err.Error(),
-			})
+		saveFailed := func(err error) {
+			log.Printf("Save plot data for job %s instance %d: %v", jobGUID, fID, err)
+			if errors.Is(err, os.ErrPermission) {
+				result("save_failed", "danger", "The server needs write permission for the plot data directory. An administrator can update it before you retry.")
+			} else {
+				result("save_failed", "danger", "The server received the data but could not save it. Check the server before retrying.")
+			}
+		}
+		staged, err := stagePlotData(jobGUID, fuzzerID, bodyBytes)
+		if err != nil {
+			saveFailed(err)
+			return
+		}
+		defer os.RemoveAll(staged)
+
+		if err := createPlots(c.Request.Context(), staged); err != nil {
+			log.Printf("Generate plots for job %s instance %d: %v", jobGUID, fID, err)
+			result("render_failed", "danger", "The server received the data but could not generate charts. Check the server before retrying.")
 			return
 		}
 
-		if err := createPlots(jobGUID, fuzzerID); err != nil {
-			otherError(c, map[string]string{
-				"alert": err.Error(),
-			})
+		unlock := lockJob("plots:" + jobGUID)
+		defer unlock()
+		if err := publishPlots(staged); err != nil {
+			saveFailed(err)
 			return
 		}
 
-		c.JSON(http.StatusOK, gin.H{
-			"alert":   fmt.Sprintf("Plot data available for fuzzer instance #%d in job %s.", fID, j.Name),
-			"context": "success",
-		})
-		return
+		result("ready", "success", fmt.Sprintf("Plot data available for fuzzer instance #%d in job %s.", fID, j.Name))
 	default:
 		c.JSON(http.StatusInternalServerError, gin.H{})
 	}
