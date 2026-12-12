@@ -75,8 +75,6 @@ $(function () {
             time.dateTime = completed.toISOString();
             time.textContent = "Checked at " + completed.toLocaleTimeString();
         }
-        var cards = document.getElementById("cards");
-        if (cards && card.matches(".card.agent") && cards.contains(card) && $.fn.masonry) $(cards).masonry();
     }
 
     var toggleActions = function(context) {
@@ -313,10 +311,18 @@ $(function () {
         $(cards).masonry({
             itemSelector: '.col'
         });
-        ["shown.bs.collapse", "hidden.bs.collapse"].forEach(function(name) {
-            cards.addEventListener(name, function() {
-                $(cards).masonry();
+        // Filter restoration and status updates can resize a card without a collapse event.
+        var pendingLayout = false;
+        var observer = new ResizeObserver(function() {
+            if (pendingLayout) return;
+            pendingLayout = true;
+            requestAnimationFrame(function() {
+                pendingLayout = false;
+                $(cards).masonry("layout");
             });
+        });
+        cards.querySelectorAll(":scope > .col > .card").forEach(function(card) {
+            observer.observe(card);
         });
     }
 
@@ -552,7 +558,7 @@ function clearCardFilters() {
     filterCards();
 }
 
-var filterCards = function(initial) {
+var filterCards = function() {
     var cards = document.getElementById("cards");
     if (!cards) return;
 
@@ -589,13 +595,10 @@ var filterCards = function(initial) {
 
     updateCardFoldTools();
     updateCardListToolbar();
-
-    if (initial && !filtered) return;
-    if ($.fn.masonry) $(cards).masonry();
 }
 
 $(window).on('load', function() {
-    filterCards(true);
+    filterCards();
 })
 
 $(function () {
