@@ -124,6 +124,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Require an explicit replacement when editing a job whose assigned agent is missing.
 - Save BugID and fuzzer ID changes from crash edit.
 - Report the observed state when checking the selected instance.
+- Show instance states on touch devices and label available restart actions on job cards.
 - Prevent expanded cards from overlapping and hiding controls after filtering or status updates.
 - Show job state as unconfirmed when the active instance count differs from the saved configuration.
 - Preserve crash records when verification fails.

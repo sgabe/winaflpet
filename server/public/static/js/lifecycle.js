@@ -77,8 +77,10 @@ $(function () {
                     var state = ["queued", "starting", "bootstrapping", "running", "stopping", "stop_failed", "failed", "stopped"].indexOf(i.status) >= 0 ? i.status : "unknown";
                     var detail = "Instance " + i.fid + ": " + i.status + (i.error ? " - " + i.error : "");
                     if (stale) detail += " (last known state; unconfirmed)";
-                    var indicator = $("<button type='button' class='instance-indicator'>").text(i.fid)
+                    var indicator = $("<button type='button' class='instance-indicator'>")
                         .addClass("state-" + state).toggleClass("is-stale", !!stale);
+                    $("<span class='instance-label' aria-hidden='true'>").text(i.fid)
+                        .attr("data-state", state.replace("_", " ")).appendTo(indicator);
                     if (anyActive && !active(i.status)) {
                         indicator.addClass("job-start").attr("data-fid", i.fid)
                             .prop("disabled", busy || stale || pendingStop);

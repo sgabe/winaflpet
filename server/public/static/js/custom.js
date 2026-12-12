@@ -2053,7 +2053,7 @@ $(function () {
         var tiles = Array.from(card.querySelectorAll(".instance-progress .instance-indicator"), function(indicator) {
             var tile = instanceTemplate.content.firstElementChild.cloneNode(true);
             var detail = indicator.getAttribute("aria-label").replace(/; (?:click to restart|restart unavailable)$/, "");
-            tile.firstElementChild.textContent = indicator.textContent;
+            tile.prepend(indicator.querySelector(".instance-label").cloneNode(true));
             tile.lastElementChild.textContent = detail;
             tile.title = detail;
             Array.from(indicator.classList).forEach(function(name) {
