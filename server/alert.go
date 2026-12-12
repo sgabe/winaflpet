@@ -2,73 +2,68 @@ package main
 
 import (
 	"context"
+	"database/sql"
 	"errors"
 	"fmt"
 	"log"
 	"net"
 	"net/mail"
 	"net/smtp"
-	"regexp"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/rs/xid"
 )
 
 type Alert struct {
-	Jobs []Job
+	jobs sync.Map
 }
 
-func (a *Alert) AddJob(j Job) []Job {
-	a.Jobs = append(a.Jobs, j)
-	return a.Jobs
-}
-
-func (a *Alert) RemoveJob(i int) []Job {
-	copy(a.Jobs[i:], a.Jobs[i+1:])
-
-	if len(a.Jobs) == 1 {
-		a.Jobs = nil
-	} else {
-		a.Jobs[i] = a.Jobs[len(a.Jobs)-1]
-		a.Jobs = a.Jobs[:len(a.Jobs)-1]
+func monitoredJob(guid xid.ID) (*Job, error) {
+	j := newJob()
+	j.GUID = guid
+	if err := j.LoadByGUID(); err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return nil, nil
+		}
+		return nil, err
 	}
 
-	return a.Jobs
-}
-
-func (a *Alert) GetJob(GUID xid.ID) (Job, int, error) {
-	var j Job
-
-	for index, j := range a.Jobs {
-		if j.GUID == GUID {
-			return j, index, nil
+	// The status bits count running instances only. A start or stop may still be in progress.
+	if j.Status == 0 {
+		snapshot, err := j.snapshot()
+		if err != nil && !errors.Is(err, sql.ErrNoRows) {
+			return nil, err
+		}
+		if snapshotStopped(snapshot) {
+			pending, err := j.pendingStartIDs()
+			if err != nil {
+				return nil, err
+			}
+			if len(pending) == 0 {
+				return nil, nil
+			}
 		}
 	}
-
-	return j, 0, errors.New("Job not found")
+	return j, nil
 }
 
-func (a *Alert) FindJob(GUID xid.ID) (bool, error) {
-	for _, j := range a.Jobs {
-		if j.GUID == GUID {
-			return true, nil
-		}
-	}
-
-	return false, nil
-}
-
-func (a *Alert) Monitor(j Job, m *mail.Address) {
+func (a *Alert) enable(j *Job, m *mail.Address) error {
 	settings, err := loadSettings()
 	if err != nil {
-		log.Println("Unable to load alert settings:", err)
-		if _, i, err := a.GetJob(j.GUID); err == nil {
-			a.RemoveJob(i)
-		}
-		return
+		return err
 	}
+	if _, active := a.jobs.LoadOrStore(j.GUID, true); active {
+		return fmt.Errorf("Alerts are already enabled for job %s", j.Name)
+	}
+	go a.monitor(j.GUID, m, settings)
+	return nil
+}
+
+func (a *Alert) monitor(guid xid.ID, m *mail.Address, settings Settings) {
+	defer a.jobs.Delete(guid)
 	ticker := time.NewTicker(time.Duration(settings.Interval) * time.Minute)
 	defer ticker.Stop()
 
@@ -80,66 +75,17 @@ func (a *Alert) Monitor(j Job, m *mail.Address) {
 			settings = updated
 		}
 		ticker.Reset(time.Duration(settings.Interval) * time.Minute)
-		j.Recorder.Load()
-		if j.Status == 0 {
-			ticker.Stop()
-			if _, i, err := a.GetJob(j.GUID); err == nil {
-				a.RemoveJob(i)
-			}
-			return
-		}
-
-		crashesTemp, err := j.collectCrashes(context.Background())
+		j, err := monitoredJob(guid)
 		if err != nil {
-			ticker.Stop()
-			if _, i, err := a.GetJob(j.GUID); err == nil {
-				a.RemoveJob(i)
-			}
+			log.Printf("Check alert for job %s: %v", guid, err)
+			continue
+		}
+		if j == nil {
 			return
 		}
-
-		resumedJob := false
-		if j.Input == "-" {
-			resumedJob = true
-		}
-
-		var crashes []Crash
-		for _, crash := range crashesTemp {
-			c := newCrash()
-			c.JobID = j.ID
-			c.FuzzerID = crash.FuzzerID
-
-			recentCrash := false
-			for _, i := range crashesTemp {
-				if i.FuzzerID == c.FuzzerID && strings.Contains(i.Args, "\\crashes\\") {
-					recentCrash = true
-					break
-				}
-			}
-
-			re := regexp.MustCompile(c.FuzzerID + `\\crashes_\d{14}\\`)
-			backedUpCrash := re.MatchString(crash.Args)
-
-			// Avoid duplicate crash records when resuming aborted jobs.
-			if resumedJob && !recentCrash && backedUpCrash {
-				c.Args = re.ReplaceAllString(crash.Args, c.FuzzerID+"\\crashes\\")
-				if err := c.LoadByJobIDArgs(); err == nil {
-					c.Args = crash.Args
-					if err := c.Update(); err != nil {
-						log.Println(err)
-					}
-					continue
-				}
-			}
-
-			c.Args = crash.Args
-			if err := c.LoadByJobIDArgs(); err != nil {
-				if err := c.Insert(); err != nil {
-					log.Println(err)
-					break
-				}
-				crashes = append(crashes, *c)
-			}
+		crashes, err := j.collectCrashes(context.Background())
+		if err != nil {
+			log.Printf("Collect crashes for job %s: %v", guid, err)
 		}
 
 		if len(crashes) > 0 {

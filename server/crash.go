@@ -249,7 +249,61 @@ func (j *Job) collectCrashes(ctx context.Context) ([]Crash, error) {
 			return nil, errors.New("The agent returned an incomplete crash record.")
 		}
 	}
-	return crashes, nil
+	return j.recordCrashes(crashes)
+}
+
+func (j *Job) recordCrashes(samples []Crash) ([]Crash, error) {
+	// Manual and scheduled collections can finish together. Serialize the lookup and insert per job.
+	unlock := lockJob(j.GUID.String())
+	defer unlock()
+	if err := j.LoadByGUID(); err != nil {
+		return nil, err
+	}
+
+	var added []Crash
+	for _, sample := range samples {
+		c := newCrash()
+		c.JobID = j.ID
+		c.FuzzerID = sample.FuzzerID
+		if j.Input == "-" {
+			// A resumed job may have moved an existing crash into a backup directory.
+			re := regexp.MustCompile(regexp.QuoteMeta(c.FuzzerID) + `\\crashes_\d{14}\\`)
+			if re.MatchString(sample.Args) && !hasRecentCrash(samples, c.FuzzerID) {
+				c.Args = re.ReplaceAllLiteralString(sample.Args, c.FuzzerID+`\crashes\`)
+				err := c.LoadByJobIDArgs()
+				if err == nil {
+					c.Args = sample.Args
+					if err := c.Update(); err != nil {
+						return added, err
+					}
+					continue
+				}
+				if !errors.Is(err, sql.ErrNoRows) {
+					return added, err
+				}
+			}
+		}
+		c.Args = sample.Args
+		if err := c.LoadByJobIDArgs(); err == nil {
+			continue
+		} else if !errors.Is(err, sql.ErrNoRows) {
+			return added, err
+		}
+		if err := c.Insert(); err != nil {
+			return added, err
+		}
+		added = append(added, *c)
+	}
+	return added, nil
+}
+
+func hasRecentCrash(samples []Crash, fuzzerID string) bool {
+	for _, sample := range samples {
+		if sample.FuzzerID == fuzzerID && strings.Contains(sample.Args, `\crashes\`) {
+			return true
+		}
+	}
+	return false
 }
 
 func (crash *Crash) requestAgent(ctx context.Context, action string, timeout time.Duration) ([]byte, error) {

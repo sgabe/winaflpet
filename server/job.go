@@ -13,7 +13,6 @@ import (
 	"net/http"
 	"net/mail"
 	"os"
-	"regexp"
 	"strconv"
 	"strings"
 	"time"
@@ -224,10 +223,8 @@ func (j *Job) displayAgent() *Agent {
 }
 
 func (j *Job) HasAlert() bool {
-	if ok, _ := alert.FindJob(j.GUID); ok {
-		return true
-	}
-	return false
+	_, active := alert.jobs.Load(j.GUID)
+	return active
 }
 
 const jobPageSize = 10
@@ -740,54 +737,10 @@ func collectJob(c *gin.Context) {
 		return
 	}
 
-	crashesTemp, err := j.collectCrashes(c.Request.Context())
+	crashes, err := j.collectCrashes(c.Request.Context())
 	if err != nil {
 		otherError(c, map[string]string{"alert": err.Error()})
 		return
-	}
-
-	resumedJob := false
-	if j.Input == "-" {
-		resumedJob = true
-	}
-
-	var crashes []Crash
-	for _, crash := range crashesTemp {
-		c := newCrash()
-		c.JobID = j.ID
-		c.FuzzerID = crash.FuzzerID
-
-		recentCrash := false
-		for _, i := range crashesTemp {
-			if i.FuzzerID == c.FuzzerID && strings.Contains(i.Args, "\\crashes\\") {
-				recentCrash = true
-				break
-			}
-		}
-
-		re := regexp.MustCompile(c.FuzzerID + `\\crashes_\d{14}\\`)
-		backedUpCrash := re.MatchString(crash.Args)
-
-		// Avoid duplicate crash records when resuming aborted jobs.
-		if resumedJob && !recentCrash && backedUpCrash {
-			c.Args = re.ReplaceAllString(crash.Args, c.FuzzerID+"\\crashes\\")
-			if err := c.LoadByJobIDArgs(); err == nil {
-				c.Args = crash.Args
-				if err := c.Update(); err != nil {
-					log.Println(err)
-				}
-				continue
-			}
-		}
-
-		c.Args = crash.Args
-		if err := c.LoadByJobIDArgs(); err != nil {
-			if err := c.Insert(); err != nil {
-				log.Println(err)
-				break
-			}
-			crashes = append(crashes, *c)
-		}
 	}
 
 	c.JSON(http.StatusOK, gin.H{
@@ -1057,20 +1010,14 @@ func alertJob(c *gin.Context) {
 		return
 	}
 
-	if ok, _ := alert.FindJob(j.GUID); !ok {
-		alert.AddJob(*j)
-
-		go alert.Monitor(*j, m)
-
-		c.JSON(http.StatusOK, gin.H{
-			"alert":   fmt.Sprintf("Alerts have been enabled for job %s", j.Name),
-			"context": "info",
-		})
-	} else {
-		otherError(c, map[string]string{
-			"alert": fmt.Sprintf("Alerts are already enabled for job %s", j.Name),
-		})
+	if err := alert.enable(j, m); err != nil {
+		otherError(c, map[string]string{"alert": err.Error()})
+		return
 	}
+	c.JSON(http.StatusOK, gin.H{
+		"alert":   fmt.Sprintf("Alerts have been enabled for job %s", j.Name),
+		"context": "info",
+	})
 }
 
 func inputJob(c *gin.Context) {
