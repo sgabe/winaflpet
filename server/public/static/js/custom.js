@@ -307,21 +307,29 @@ $(function () {
 
     var cards = document.getElementById("cards");
     if (cards && $.fn.masonry) {
-        $(cards).masonry({
-            itemSelector: '.col'
-        });
-        // Filter restoration and status updates can resize a card without a collapse event.
+        var coarsePointer = window.matchMedia("(pointer: coarse)").matches;
+        var options = { itemSelector: '.col' };
+        if (coarsePointer) options.transitionDuration = 0;
+        $(cards).masonry(options);
+
         var pendingLayout = false;
-        var observer = new ResizeObserver(function() {
-            if (pendingLayout) return;
-            pendingLayout = true;
-            requestAnimationFrame(function() {
-                pendingLayout = false;
-                // Masonry falls back to the full row width if its first item is hidden.
-                $(cards).masonry({
-                    columnWidth: cards.querySelector(":scope > .col:not(.d-none)")
-                });
+        function layoutCards() {
+            pendingLayout = false;
+            // Masonry falls back to the full row width if its first item is hidden.
+            $(cards).masonry({
+                columnWidth: cards.querySelector(":scope > .col:not(.d-none)")
             });
+        }
+
+        // Filter restoration and status updates can resize a card without a collapse event.
+        var observer = new ResizeObserver(function() {
+            if (coarsePointer) {
+                // Waiting another frame can leave a neighboring card over a touch target.
+                layoutCards();
+            } else if (!pendingLayout) {
+                pendingLayout = true;
+                requestAnimationFrame(layoutCards);
+            }
         });
         cards.querySelectorAll(":scope > .col > .card").forEach(function(card) {
             observer.observe(card);
