@@ -3,6 +3,7 @@ package main
 import (
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/rs/xid"
 	"github.com/sgabe/structable"
@@ -132,6 +133,13 @@ func (s *Stat) LoadJobIDFuzzerID() error {
 
 func (s *Stat) LoadJobIDProcessID() error {
 	return s.Recorder.LoadWhere("jid = ? and fuzzer_pid = ?", s.JobID, s.FuzzerProcessID)
+}
+
+func (s *Stat) LastUpdatedAt() time.Time {
+	if int64(s.LastUpdate) <= winAFLEpochOffsetSeconds {
+		return time.Time{}
+	}
+	return time.Unix(int64(s.LastUpdate)-winAFLEpochOffsetSeconds, 0).UTC()
 }
 
 func (s *Stat) GetFID(banner string) int {

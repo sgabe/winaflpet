@@ -521,6 +521,10 @@ func viewJob(c *gin.Context) {
 		data["alert"] = strings.Join(response.Missing, ", ")
 		data["context"] = "warning"
 	}
+	if !state.Known && len(stats) == 0 {
+		render("unavailable")
+		return
+	}
 	render("waiting")
 }
 

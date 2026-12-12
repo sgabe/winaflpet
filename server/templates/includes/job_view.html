@@ -39,6 +39,9 @@
   </div>
 </dl>
 {{ end }}
+{{ if and .jobState (not .jobState.Known) }}
+<p class="form-notice is-warning mb-3"><strong>Job state unconfirmed.</strong>{{ if .stats }} Showing the latest data from the agent’s statistics files.{{ end }}</p>
+{{ end }}
 <div id="content" class="stats job-stats">
   <div id="accordion" class="accordion">
   {{ range $i, $s := .stats }}
@@ -65,6 +68,11 @@
                 <li class="list-group-item">
                   <span data-toggle="tooltip" title="Time since this instance started.">Run time:</span>
                   <pre>{{ formatDuration .StartTime }}</pre></li>
+                <li class="list-group-item">
+                  <span>Last update (UTC):</span>
+                  {{ $updated := .LastUpdatedAt }}
+                  <pre>{{ if $updated.IsZero }}N/A{{ else }}<time datetime="{{ $updated.Format "2006-01-02T15:04:05Z" }}">{{ $updated.Format "2006-01-02 15:04:05" }}</time>{{ end }}</pre>
+                </li>
                 <li class="list-group-item">
                   <span data-toggle="tooltip" title="Time since a new path was found.">Last new path:</span>
                   <pre>{{ formatDuration .LastPath }}</pre></li>

@@ -40,12 +40,14 @@ func fileExists(filename string) bool {
 	return !info.IsDir()
 }
 
+const winAFLEpochOffsetSeconds = 11644473600
+
 func formatDuration(timestamp int) string {
 	if timestamp == 0 {
 		return "N/A"
 	}
 
-	t := time.Unix(int64(timestamp-11644473600), 0)
+	t := time.Unix(int64(timestamp)-winAFLEpochOffsetSeconds, 0)
 	e := time.Since(t)
 
 	d := int(e.Hours()) / 24
