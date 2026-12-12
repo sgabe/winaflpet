@@ -1492,6 +1492,10 @@ div:has(> .card.stat) {
   color: #991b1b;
 }
 
+#cards .card > .collapse.show:has(.wp-menu.show) {
+  overflow: visible;
+}
+
 .card:has([aria-expanded="true"] + .wp-menu) {
   z-index: 20;
 }
@@ -1538,25 +1542,6 @@ div:has(> .card.stat) {
 .wp-menu .menu-divider:has(+ .menu-item.d-none),
 .wp-menu .menu-divider:has(+ .menu-item.disabled) {
   display: none;
-}
-
-.wp-menu .job-stop-first {
-  color: #64748b;
-  white-space: normal;
-}
-
-.wp-menu .menu-item:not(.d-none) + .job-stop-first {
-  display: none;
-}
-
-.wp-menu .job-action-hint {
-  flex: 0 0 auto;
-  margin-inline-start: auto;
-  font-size: .75rem;
-}
-
-.wp-menu .menu-divider:has(+ .menu-item.d-none + .job-stop-first) {
-  display: block;
 }
 
 @media (max-width: 767.98px) {
@@ -3687,6 +3672,11 @@ footer .version:before {
   min-width: 44px;
   min-height: 44px;
 }
+
+#alert:not(.alert-empty):has(~ .card-list-toolbar) {
+  margin-bottom: 1rem;
+}
+
 
 .card-list-toolbar {
   display: flex;

@@ -111,6 +111,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Keep job run statistics in two columns at intermediate widths.
 - Default new agents to enabled, save the selected state, and validate both agent forms.
 - Distinguish empty plots from refresh errors and report success only after all charts are generated.
+- Keep card menus visible, hide unavailable job actions and separate alerts from list toolbars.
 
 ## [2.1.0] - 2026-09-12
 ### Added
