@@ -98,7 +98,7 @@ func editSettings(c *gin.Context) {
 	render := func(code int, message, context string) {
 		// Never put the stored or submitted password into the rendered page.
 		settings.Password = ""
-		c.HTML(code, "settings_edit", gin.H{"settings": settings, "title": "Settings", "path": c.Request.URL.Path, "alert": message, "context": context})
+		renderPage(c, code, "settings_edit", gin.H{"settings": settings, "title": "Settings", "path": c.Request.URL.Path, "alert": message, "context": context})
 	}
 	if err != nil {
 		render(http.StatusInternalServerError, "Unable to load settings.", "danger")

@@ -31,6 +31,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Observed job and instance status in the configuration dialog.
 - Description label on expanded crash cards.
 - Server icon beside agent addresses.
+- Show the signed-in username in the desktop account menu.
 
 ### Changed
 - Upgrade to Bootstrap 6.0.0-alpha.1 and jQuery 4.0.0.

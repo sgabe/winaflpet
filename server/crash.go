@@ -145,7 +145,7 @@ func viewCrashes(c *gin.Context) {
 		return
 	}
 
-	c.HTML(http.StatusOK, "crashes_view", gin.H{
+	renderPage(c, http.StatusOK, "crashes_view", gin.H{
 		"title":       title,
 		"crashes":     crashes,
 		"currentPage": currentPage,
@@ -260,7 +260,7 @@ func editCrash(c *gin.Context) {
 			})
 			return
 		}
-		c.HTML(http.StatusOK, "crash_edit", gin.H{
+		renderPage(c, http.StatusOK, "crash_edit", gin.H{
 			"title": title,
 			"crash": crash,
 			"path":  c.Request.URL.Path,

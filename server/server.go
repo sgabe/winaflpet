@@ -57,8 +57,14 @@ func customHTMLRender() multitemplate.Renderer {
 	return r
 }
 
+func renderPage(c *gin.Context, status int, name string, data gin.H) {
+	username, _ := jwt.ExtractClaims(c)[identityKey].(string)
+	data["layoutUsername"] = username
+	c.HTML(status, name, data)
+}
+
 func home(c *gin.Context) {
-	c.HTML(http.StatusOK, "home", gin.H{
+	renderPage(c, http.StatusOK, "home", gin.H{
 		"path": c.Request.URL.Path,
 	})
 }
@@ -109,7 +115,7 @@ func otherError(c *gin.Context, p map[string]string) {
 		return
 	}
 
-	c.HTML(http.StatusOK, template, gin.H{
+	renderPage(c, http.StatusOK, template, gin.H{
 		"title":   title,
 		"alert":   alert,
 		"context": context,

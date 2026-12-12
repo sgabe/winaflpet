@@ -79,7 +79,7 @@ func editUser(c *gin.Context) {
 
 	switch c.Request.Method {
 	case http.MethodGet:
-		c.HTML(http.StatusOK, "user_edit", gin.H{
+		renderPage(c, http.StatusOK, "user_edit", gin.H{
 			"title": title,
 			"user":  user,
 			"path":  c.Request.URL.Path,
@@ -87,7 +87,7 @@ func editUser(c *gin.Context) {
 		return
 	case http.MethodPost:
 		if ok, err := comparePassword(c.PostForm("password"), user.Password); !ok || err != nil {
-			c.HTML(http.StatusOK, "user_edit", gin.H{
+			renderPage(c, http.StatusOK, "user_edit", gin.H{
 				"title":   title,
 				"alert":   "Password invalid!",
 				"user":    user,
@@ -110,7 +110,7 @@ func editUser(c *gin.Context) {
 
 		if user.NewPassword != "" {
 			if user.NewPassword != user.NewPasswordConfirmation {
-				c.HTML(http.StatusOK, "user_edit", gin.H{
+				renderPage(c, http.StatusOK, "user_edit", gin.H{
 					"title":   title,
 					"alert":   "The password confirmation does not match.",
 					"user":    user,
@@ -123,7 +123,7 @@ func editUser(c *gin.Context) {
 		}
 
 		if err := user.Update(); err != nil {
-			c.HTML(http.StatusOK, "user_edit", gin.H{
+			renderPage(c, http.StatusOK, "user_edit", gin.H{
 				"title":   title,
 				"alert":   err.Error(),
 				"user":    user,
@@ -133,7 +133,7 @@ func editUser(c *gin.Context) {
 			return
 		}
 
-		c.HTML(http.StatusOK, "user_edit", gin.H{
+		renderPage(c, http.StatusOK, "user_edit", gin.H{
 			"title":   title,
 			"alert":   "User profile successfully updated.",
 			"user":    user,

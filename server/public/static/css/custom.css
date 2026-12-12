@@ -473,6 +473,12 @@ body.login main {
   white-space: nowrap;
 }
 
+.navbar-account-name {
+  max-width: 12rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .navbar-account .navbar-account-caret {
   font-size: .75em;
 }

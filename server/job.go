@@ -506,7 +506,7 @@ func viewJob(c *gin.Context) {
 		context = "warning"
 	}
 
-	c.HTML(http.StatusOK, "job_view", gin.H{
+	renderPage(c, http.StatusOK, "job_view", gin.H{
 		"title":   title,
 		"stats":   stats,
 		"alert":   alert,
@@ -519,7 +519,7 @@ func plotJob(c *gin.Context) {
 	j := newJob()
 	j.GUID, _ = xid.FromString(c.Param("guid"))
 	if err := j.LoadByGUID(); err != nil {
-		c.HTML(http.StatusOK, "job_plot", gin.H{
+		renderPage(c, http.StatusOK, "job_plot", gin.H{
 			"alert":   err.Error(),
 			"context": "danger",
 		})
@@ -528,7 +528,7 @@ func plotJob(c *gin.Context) {
 
 	fID, err := strconv.Atoi(c.Query("fid"))
 	if err != nil {
-		c.HTML(http.StatusOK, "job_plot", gin.H{
+		renderPage(c, http.StatusOK, "job_plot", gin.H{
 			"alert":   err.Error(),
 			"context": "danger",
 		})
@@ -550,7 +550,7 @@ func plotJob(c *gin.Context) {
 			})
 			return
 		}
-		c.HTML(http.StatusOK, "job_plot", gin.H{
+		renderPage(c, http.StatusOK, "job_plot", gin.H{
 			"title": title,
 			"plots": plots,
 			"path":  c.Request.URL.Path,
@@ -748,7 +748,7 @@ func createJobs(c *gin.Context) {
 	case http.MethodGet:
 		// TODO: Handle errors.
 		agents, _ := loadAgents()
-		c.HTML(http.StatusOK, "jobs_create", gin.H{
+		renderPage(c, http.StatusOK, "jobs_create", gin.H{
 			"title":  "Create job",
 			"agents": agents,
 			"path":   c.Request.URL.Path,
@@ -788,7 +788,7 @@ func uploadJobs(c *gin.Context) {
 
 	switch c.Request.Method {
 	case http.MethodGet:
-		c.HTML(http.StatusOK, "jobs_upload", gin.H{
+		renderPage(c, http.StatusOK, "jobs_upload", gin.H{
 			"title": title,
 			"path":  c.Request.URL.Path,
 		})
@@ -819,14 +819,14 @@ func uploadJobs(c *gin.Context) {
 	}
 
 	if err != nil {
-		c.HTML(http.StatusOK, "jobs_upload", gin.H{
+		renderPage(c, http.StatusOK, "jobs_upload", gin.H{
 			"title":   title,
 			"alert":   err.Error(),
 			"context": "danger",
 			"path":    c.Request.URL.Path,
 		})
 	} else {
-		c.HTML(http.StatusOK, "jobs_upload", gin.H{
+		renderPage(c, http.StatusOK, "jobs_upload", gin.H{
 			"title":   title,
 			"alert":   fmt.Sprintf("Job %s has been successfully uploaded!", j.Name),
 			"context": "success",
@@ -854,7 +854,7 @@ func editJob(c *gin.Context) {
 		}
 		// TODO: Handle errors.
 		agents, _ := loadAgents()
-		c.HTML(http.StatusOK, "job_edit", gin.H{
+		renderPage(c, http.StatusOK, "job_edit", gin.H{
 			"title":  title,
 			"job":    j,
 			"agents": agents,
@@ -917,7 +917,7 @@ func viewJobs(c *gin.Context) {
 		return
 	}
 
-	c.HTML(http.StatusOK, "jobs_view", gin.H{
+	renderPage(c, http.StatusOK, "jobs_view", gin.H{
 		"title": title,
 		"jobs":  jobs,
 		"path":  c.Request.URL.Path,
@@ -997,7 +997,7 @@ func inputJob(c *gin.Context) {
 	}
 	canUpload := false
 	render := func(code int, message, context string) {
-		c.HTML(code, "job_input", gin.H{"job": j, "can_upload": canUpload, "title": "Upload input files", "path": c.Request.URL.Path, "alert": message, "context": context})
+		renderPage(c, code, "job_input", gin.H{"job": j, "can_upload": canUpload, "title": "Upload input files", "path": c.Request.URL.Path, "alert": message, "context": context})
 	}
 	if err = j.confirmInputUpload(); err != nil {
 		render(http.StatusConflict, err.Error(), "danger")

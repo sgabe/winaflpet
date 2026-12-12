@@ -79,7 +79,7 @@ func loadAgents() ([]*Agent, error) {
 func createAgents(c *gin.Context) {
 	switch c.Request.Method {
 	case http.MethodGet:
-		c.HTML(http.StatusOK, "agents_create", gin.H{
+		renderPage(c, http.StatusOK, "agents_create", gin.H{
 			"title": "Create agent",
 			"path":  c.Request.URL.Path,
 		})
@@ -120,7 +120,7 @@ func viewAgents(c *gin.Context) {
 		return
 	}
 
-	c.HTML(http.StatusOK, "agents_view", gin.H{
+	renderPage(c, http.StatusOK, "agents_view", gin.H{
 		"title":  title,
 		"agents": agents,
 		"path":   c.Request.URL.Path,
@@ -222,7 +222,7 @@ func editAgent(c *gin.Context) {
 			})
 			return
 		}
-		c.HTML(http.StatusOK, "agent_edit", gin.H{
+		renderPage(c, http.StatusOK, "agent_edit", gin.H{
 			"title": title,
 			"agent": a,
 			"path":  c.Request.URL.Path,

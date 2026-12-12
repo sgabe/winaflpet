@@ -52,7 +52,7 @@
             <div class="navbar-account">
                 <button type="button" class="nav-link {{ if isActive $currentPath "/user/edit" }}active{{ end }}" id="account-menu" data-bs-toggle="menu" aria-expanded="false">
                     <i class="fas fa-user" aria-hidden="true"></i>
-                    Account
+                    <span class="navbar-account-name" title="{{or .layoutUsername "Account"}}">{{or .layoutUsername "Account"}}</span>
                     <i class="fas fa-chevron-down navbar-account-caret" aria-hidden="true"></i>
                 </button>
                 <div class="menu" aria-labelledby="account-menu">
