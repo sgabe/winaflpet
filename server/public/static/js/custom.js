@@ -318,7 +318,10 @@ $(function () {
             pendingLayout = true;
             requestAnimationFrame(function() {
                 pendingLayout = false;
-                $(cards).masonry("layout");
+                // Masonry falls back to the full row width if its first item is hidden.
+                $(cards).masonry({
+                    columnWidth: cards.querySelector(":scope > .col:not(.d-none)")
+                });
             });
         });
         cards.querySelectorAll(":scope > .col > .card").forEach(function(card) {
