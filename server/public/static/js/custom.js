@@ -1787,7 +1787,6 @@ function initPlotRefresh() {
         return source && source.content ? source.content.firstElementChild : null;
     };
     var crumbSource = template("tpl-plot-breadcrumb-job");
-    var instanceSource = template("tpl-plot-instance");
     var headingSource = document.getElementById("tpl-plot-figure-heading");
     var errorSource = template("tpl-plot-image-error");
     var noteSource = template("tpl-plot-chart-note");
@@ -1807,13 +1806,9 @@ function initPlotRefresh() {
         emptyBack.textContent = "Back to run";
     }
 
-    var toolbar = button && button.parentNode && button.parentNode.classList.contains("plot-toolbar") ? button.parentNode : document.querySelector(".plot-toolbar");
-    var staticInstance = toolbar ? toolbar.querySelector(".plot-instance") : null;
-    var staticSelect = staticInstance ? staticInstance.querySelector("select") : null;
-    var instanceEmpty = function() {
-        return !!staticSelect && staticInstance.isConnected && staticInstance.hidden && !staticSelect.options.length;
-    };
-    if (plotPath && Number.isSafeInteger(currentFID) && currentFID > 0 && toolbar && (!staticInstance || instanceEmpty()) && typeof fetch === "function" && typeof URL === "function") {
+    var group = document.querySelector(".plot-toolbar .plot-instance");
+    var select = group && group.querySelector("select");
+    if (plotPath && Number.isSafeInteger(currentFID) && currentFID > 0 && select && typeof fetch === "function" && typeof URL === "function") {
         var jobPath = plotPath.replace(/\/plot$/, "");
         fetch(jobPath + "/export", { method: "GET", cache: "no-store", credentials: "same-origin", headers: { Accept: "application/json" } }).then(function(response) {
             var type = response.headers.get("Content-Type") || "";
@@ -1823,7 +1818,7 @@ function initPlotRefresh() {
             if (data === null || typeof data !== "object" || Array.isArray(data)) return;
             if (typeof data.cores !== "number" || !Number.isSafeInteger(data.cores) || data.cores < 1 || data.cores > 4096) return;
             if (typeof data.banner !== "string" || typeof data.name !== "string") return;
-            if (!toolbar.isConnected || (staticInstance ? !instanceEmpty() : toolbar.querySelector(".plot-instance"))) return;
+            if (!select.isConnected || select.options.length) return;
             var banner = data.banner.replace(/\s+/g, " ").trim();
             var name = data.name.replace(/\s+/g, " ").trim();
 
@@ -1836,22 +1831,6 @@ function initPlotRefresh() {
                 current.parentNode.insertBefore(crumb, current);
             }
 
-            var group = staticInstance;
-            var select = staticSelect;
-            if (!group) {
-                if (!instanceSource) return;
-                var controlId = "plot-instance-select";
-                for (var n = 2; document.getElementById(controlId); n++) {
-                    controlId = "plot-instance-select-" + n;
-                }
-                group = instanceSource.cloneNode(true);
-                group.querySelector("label").setAttribute("for", controlId);
-                select = group.querySelector("select");
-                select.id = controlId;
-                var help = group.querySelector(".plot-instance-help");
-                help.id = controlId + "-help";
-                select.setAttribute("aria-describedby", help.id);
-            }
             var option = function(fid) {
                 var item = new Option((banner || "Instance ") + fid, String(fid));
                 if (fid === currentFID) {
@@ -1869,8 +1848,7 @@ function initPlotRefresh() {
                 target.searchParams.set("fid", value);
                 window.location.assign(target.pathname + target.search);
             });
-            if (group === staticInstance) group.hidden = false;
-            else toolbar.insertBefore(group, button && button.parentNode === toolbar ? button : null);
+            group.hidden = false;
         }).catch(function() {});
     }
 

@@ -17,10 +17,6 @@
   main h1 {
     margin-top:1.5rem;
   }
-  .form-inline {
-    width: 100%;
-    margin-top: 6px;
-  }
   .card {
     display: inherit;
   }
@@ -44,14 +40,6 @@
     max-height: calc(100dvh - 4.5rem);
     padding: .5rem .75rem .75rem;
     overflow-y: auto;
-  }
-  .navbar .form-inline {
-    flex: 1 1 10rem;
-    min-width: 0;
-    margin-top: 0;
-  }
-  .navbar form.form-inline .form-control {
-    max-width: none;
   }
   .navbar-dark .nav-link,
   .navbar .menu-item {
@@ -123,15 +111,6 @@
   .form-control.font-monospace,
   .form-select.font-monospace {
     font-size: 13px;
-  }
-}
-
-@media (min-width: 768px) and (max-width: 1023.98px) {
-  .navbar .form-inline {
-    flex: 1 1 100%;
-  }
-  .navbar form.form-inline .form-control {
-    max-width: none;
   }
 }
 
@@ -492,23 +471,6 @@ body.login main {
   display: flex;
   align-items: center;
   gap: .5rem;
-}
-
-.navbar .form-inline .form-control {
-  max-width: 220px;
-}
-
-.form-inline {
-  display: flex;
-  align-items: center;
-}
-
-.mr-auto {
-  margin-right: auto !important;
-}
-
-.ml-auto {
-  margin-left: auto !important;
 }
 
 .form-control,
@@ -2826,14 +2788,6 @@ footer .version:before {
 .job-overview dd a:focus-visible {
   outline: 2px solid #c2410c;
   outline-offset: 2px;
-}
-
-.job-stats-empty {
-  padding: 1rem;
-  border: 1px solid #e2e8f0;
-  border-radius: 10px;
-  background-color: #fff;
-  color: #475569;
 }
 
 #plots .plot-figure {
