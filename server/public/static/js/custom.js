@@ -1778,13 +1778,13 @@ function initPlotRefresh() {
 
     var button = document.getElementById("plot-refresh");
     var status = document.getElementById("plot-refresh-status");
-    var errorPanel = document.getElementById("plot-error");
     var back = document.getElementById("plot-back-link");
     var emptyButton = document.getElementById("plot-empty-refresh");
     var emptyBack = document.getElementById("plot-empty-back-link");
     var refreshButtons = [button, emptyButton].filter(Boolean);
     var busy = false;
-    var outdated = " Displayed plots may be out of date.";
+    var reloadReady = false;
+    var outdated = plots.querySelector("figure") ? " Displayed plots may be out of date." : "";
     var template = function(id) {
         var source = document.getElementById(id);
         return source && source.content ? source.content.firstElementChild : null;
@@ -1966,6 +1966,7 @@ function initPlotRefresh() {
     var refresh = function(manual) {
         if (busy) return;
         busy = true;
+        reloadReady = false;
         if (manual && status) {
             status.hidden = true;
             status.textContent = "";
@@ -1980,18 +1981,15 @@ function initPlotRefresh() {
             method: "POST"
         }).done(function(data) {
             var json = data !== null && typeof data === "object" && typeof data.alert === "string";
-            if (json && data.context === "success") {
+            if (json && data.context === "success" && data.state === "ready") {
+                reloadReady = true;
                 show("New plot data is available. This page will reload automatically.", "");
                 if (manual) location.reload();
-            } else if (json && errorPanel && (data.state === "save_failed" || data.state === "render_failed")) {
+            } else if (json && (data.state === "save_failed" || data.state === "render_failed")) {
                 var heading = data.state === "save_failed" ? "Can't save plot data" : "Can't generate plots";
-                errorPanel.querySelector("#plot-error-title").textContent = heading;
-                errorPanel.querySelector(".plot-error-detail").textContent = data.alert;
-                plots.hidden = true;
-                errorPanel.hidden = false;
-                show(heading + ". " + data.alert, "error");
+                show(heading + ". " + data.alert + outdated, "error");
             } else if (json && (data.context === "info" || data.context === "danger")) {
-                show(data.alert + (!plots.hidden && plots.querySelector("figure") ? outdated : ""), data.context === "info" ? "info" : "error");
+                show(data.alert + outdated, data.context === "info" ? "info" : "error");
             } else {
                 show("The server returned an unexpected response while refreshing plot data." + outdated, "error");
             }
@@ -2023,7 +2021,7 @@ function initPlotRefresh() {
         refresh(false);
     }, 1000*30);
     setInterval(function() {
-        location.reload();
+        if (reloadReady) location.reload();
     }, 1000*100);
 }
 
