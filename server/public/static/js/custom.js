@@ -1789,9 +1789,7 @@ function initPlotRefresh() {
     var button = document.getElementById("plot-refresh");
     var status = document.getElementById("plot-refresh-status");
     var back = document.getElementById("plot-back-link");
-    var emptyButton = document.getElementById("plot-empty-refresh");
-    var emptyBack = document.getElementById("plot-empty-back-link");
-    var refreshButtons = [button, emptyButton].filter(Boolean);
+    var refreshLabel = button.querySelector(".plot-refresh-label");
     var busy = false;
     var reloadReady = false;
     var outdated = plots.querySelector("figure") ? " Displayed plots may be out of date." : "";
@@ -1813,10 +1811,6 @@ function initPlotRefresh() {
     if (back && plotPath) {
         back.setAttribute("href", viewHref);
         back.textContent = "Back to run";
-    }
-    if (emptyBack && plotPath) {
-        emptyBack.setAttribute("href", viewHref);
-        emptyBack.textContent = "Back to run";
     }
 
     var group = document.querySelector(".plot-toolbar .plot-instance");
@@ -1945,12 +1939,6 @@ function initPlotRefresh() {
         status.hidden = false;
     };
 
-    var label = function(item, text) {
-        var span = item.querySelector(".plot-refresh-label");
-        if (span) span.textContent = text;
-        else item.textContent = text;
-    };
-
     var refresh = function(manual) {
         if (busy) return;
         busy = true;
@@ -1959,11 +1947,9 @@ function initPlotRefresh() {
             status.hidden = true;
             status.textContent = "";
         }
-        refreshButtons.forEach(function(item) {
-            item.disabled = true;
-            label(item, "Refreshing…");
-            item.setAttribute("aria-busy", "true");
-        });
+        button.disabled = true;
+        refreshLabel.textContent = "Refreshing…";
+        button.setAttribute("aria-busy", "true");
         $.ajax({
             url: window.location.href,
             method: "POST"
@@ -1992,18 +1978,14 @@ function initPlotRefresh() {
             }
         }).always(function() {
             busy = false;
-            refreshButtons.forEach(function(item) {
-                item.disabled = false;
-                label(item, "Refresh plot data");
-                item.removeAttribute("aria-busy");
-            });
+            button.disabled = false;
+            refreshLabel.textContent = "Refresh plot data";
+            button.removeAttribute("aria-busy");
         });
     };
 
-    refreshButtons.forEach(function(item) {
-        item.addEventListener("click", function() {
-            refresh(true);
-        });
+    button.addEventListener("click", function() {
+        refresh(true);
     });
     setInterval(function() {
         refresh(false);

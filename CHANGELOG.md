@@ -110,6 +110,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Keep the initially displayed instance selected when statistics arrive for other instances.
 - Match numeric job field hints to the other form hints.
 - Keep plot controls full width and touch friendly across mobile sizes.
+- Keep one set of plot actions and shorten the final breadcrumb to plots.
 - Place action bars below the short form panels.
 - Keep a delayed plot response from overriding a newer instance selection.
 - Align tablet form sections and job section navigation with the draft.

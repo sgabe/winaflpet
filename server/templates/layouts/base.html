@@ -74,7 +74,7 @@
         <ol>
             <li><a class="page-breadcrumb-parent" href="{{$parenthref}}">{{$parentlabel}}</a></li>
             {{if $contextlabel}}<li>{{$contextlabel}}</li>
-            {{end}}<li class="page-breadcrumb-current" aria-current="page">{{$currentlabel}}</li>
+            {{end}}<li class="page-breadcrumb-current" aria-current="page">{{if hasSuffix "/plot" $currentPath}}Plots{{else}}{{$currentlabel}}{{end}}</li>
         </ol>
     </nav>
     {{end}}{{end}}
