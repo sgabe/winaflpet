@@ -540,10 +540,14 @@ var filterCards = function() {
         filterCardsEmpty = document.getElementById("tpl-card-list-empty").content.firstElementChild.cloneNode(true);
         filterCardsEmpty.querySelector("h2").textContent = "No matching " + noun;
         filterCardsEmpty.querySelector("p").textContent = "No " + noun + " on this page match the current search and filters.";
-        filterCardsEmpty.querySelector("button").addEventListener("click", clearCardFilters);
         cards.parentNode.insertBefore(filterCardsEmpty, cards.nextSibling);
     }
     var filtered = cardListFiltered();
+    var results = document.querySelector(".card-list-results");
+    var count = results.querySelector('[role="status"]');
+    var text = (filtered ? visible + " of " : "") + columns.length + " on this page";
+    if (count.textContent !== text) count.textContent = text;
+    results.querySelector("button").hidden = !filtered;
     if (filterCardsEmpty) {
         filterCardsEmpty.hidden = !(filtered && columns.length && visible === 0);
     }
@@ -1035,8 +1039,9 @@ $(function () {
     });
     if (!columns.length) return;
 
-    var rendered = cards.previousElementSibling;
-    if (!rendered || !rendered.matches(".card-list-toolbar")) return;
+    var rendered = cards.parentNode.querySelector(".card-list-toolbar");
+    if (!rendered) return;
+    cards.parentNode.querySelector(".card-list-results button").addEventListener("click", clearCardFilters);
     var renderedSearch = rendered.querySelector(".card-list-search input");
     if (renderedSearch) renderedSearch.addEventListener("input", function() { filterCards(); });
     var renderedSelector = rendered.matches(".agent-list-toolbar") ? ".card.agent" : rendered.matches(".job-list-toolbar") ? ".card.job" : ".card.crash";

@@ -153,7 +153,6 @@
         <div class="empty-state card-list-empty" role="status" hidden>
             <span class="empty-icon" aria-hidden="true"><i class="fas fa-search"></i></span>
             <h2></h2><p></p>
-            <div class="empty-state-actions"><button type="button" class="btn btn-outline theme-secondary">Clear filters</button></div>
         </div>
     </template>
     {{end}}
@@ -188,6 +187,12 @@
     <script src="/static/js/lifecycle.js"></script>
 </body>
 </html>
+{{define "cardListResults"}}
+  <div class="card-list-results">
+    <span role="status" aria-live="polite">{{.}} on this page</span>
+    <button type="button" class="btn btn-outline theme-secondary" hidden>Clear filters</button>
+  </div>
+{{end}}
 {{define "editUnavailable"}}
 <section class="empty-state" aria-labelledby="edit-unavailable-title">
   <span class="empty-icon" aria-hidden="true"><i class="fas {{.icon}}"></i></span>

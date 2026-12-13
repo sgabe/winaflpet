@@ -66,6 +66,7 @@
     </div>
     <div class="card-fold-tools"><button type="button" class="btn btn-outline theme-secondary" aria-controls="cards" aria-pressed="false">Expand all</button></div>
   </div>
+  {{template "cardListResults" (len .crashes)}}
   <div id="cards" class="row row-cols-3">
 
   {{range .crashes}}
@@ -150,7 +151,7 @@
     {{end}}
   </div>
   {{template "listPagination" (dict "page" .page "pages" .pages "path" "/crashes/view" "label" "Crash pages")}}
-  <p id="crash-list-guidance" class="crash-list-guidance form-text text-muted">Up to {{.pageSize}} crash records per page, newest first. Search and filters apply to this page.</p>
+  <p id="crash-list-guidance" class="crash-list-guidance form-text text-muted">Up to {{.pageSize}} crash records per page, newest first.</p>
 {{end}}
 {{end}}
 

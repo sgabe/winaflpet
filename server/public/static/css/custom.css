@@ -3702,6 +3702,22 @@ footer .version:before {
   min-height: 44px;
 }
 
+.card-list-results {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .25rem .75rem;
+  margin: -.5rem 0 .75rem;
+  color: #475569;
+  font-size: .875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.card-list-results .btn {
+  min-height: 44px;
+  font-size: inherit;
+}
+
 .card-list-empty {
   margin-bottom: 1rem;
 }

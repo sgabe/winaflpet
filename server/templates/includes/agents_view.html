@@ -24,6 +24,7 @@
     </div>
     <div class="card-fold-tools"><button type="button" class="btn btn-outline theme-secondary" aria-controls="cards" aria-pressed="false">Expand all</button></div>
   </div>
+  {{template "cardListResults" (len .agents)}}
   <div id="cards" class="row row-cols-3">
     {{range .agents}}
     <div class="col sm:col-6 lg:col-4 mb-3">

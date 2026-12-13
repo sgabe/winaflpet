@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Setup guidance and saved connection context to agent forms.
 - Responsive section sidebar to job configuration forms.
 - Clear filters actions and page-specific no-match messages to agent, job and crash lists.
+- Show how many cards match on the current page and offer clear filters beside the count.
 - Read-only saved configuration dialog to job cards.
 - Confirmation dialogs before deleting agents, jobs, crash records or all crashes.
 - Recovery guidance for missing job statistics and plot images, and per-image load failure messages.
