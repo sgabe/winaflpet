@@ -462,7 +462,7 @@ function cardListConfig(column) {
     var job = column.querySelector(".card.job");
     if (job) {
         var status = job.getAttribute("data-list-status");
-        return ["running", "starting", "stopped"].indexOf(status) >= 0 ? status : "unknown";
+        return ["running", "starting", "failed", "stopped"].indexOf(status) >= 0 ? status : "unknown";
     }
     return "";
 }

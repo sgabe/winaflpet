@@ -24,36 +24,57 @@ $(function () {
             // while no instance is active, and hidden as soon as a run starts.
             card.find(".edit,.delete,.upload,.export").toggleClass("d-none", anyActive).toggleClass("disabled", blocked).prop("disabled", blocked);
         }
-        function listStatus(snapshot, stale) {
-            var list = !stale && snapshot && Array.isArray(snapshot.instances) ? snapshot.instances : [];
-            if (!list.length) return "unknown";
-            for (var n = 0; n < list.length; n++) {
-                if (!list[n] || typeof list[n].status !== "string") return "unknown";
-            }
-            var has = function (names) { return list.some(function (i) { return names.indexOf(i.status) >= 0; }); };
-            if (has(["running"])) return "running";
-            if (has(["queued", "starting", "bootstrapping"])) return "starting";
-            return list.every(function (i) { return i.status === "stopped"; }) ? "stopped" : "unknown";
-        }
         function summarize(snapshot, stale) {
+            var source = stale ? lastSnapshot : snapshot;
+            var list = source && Array.isArray(source.instances) ? source.instances : [];
+            var counts = { running: 0, queued: 0, bootstrapping: 0, starting: 0, stopping: 0, stopped: 0, failed: 0, stop_failed: 0 };
+            list.forEach(function (instance) {
+                if (Object.hasOwn(counts, instance.status)) counts[instance.status]++;
+            });
+
             var text = "Status unknown", detail = "Running instances have not been observed yet.";
-            var source = stale ? lastSnapshot : (snapshot && Array.isArray(snapshot.instances) ? snapshot : null);
-            if (!stale && !source && lastSnapshot) detail = "Current state is unconfirmed.";
-            if (source && Array.isArray(source.instances)) {
-                var count = source.instances.filter(function (i) { return i.status === "running"; }).length;
-                text = count + "/" + source.instances.length + " running";
+            if (list.length) {
+                text = counts.running + "/" + list.length + " running";
                 detail = text;
                 if (stale) {
                     text = "Last known: " + text;
                     detail = "Last known state; current state is unconfirmed. " + detail;
                 }
+            } else if (lastSnapshot) {
+                detail = "Current state is unconfirmed.";
             }
-            running.text(text).attr("title", detail).toggleClass("is-stale", !!stale && !!source);
-            var listState = listStatus(snapshot, stale);
-            if (card.attr("data-list-status") !== listState) {
-                card.attr("data-list-status", listState);
-                card.find(".job-state").text({running: "Running", starting: "Starting", stopped: "Stopped"}[listState] || "Status unknown").attr("data-state", listState);
-                card[0].dispatchEvent(new CustomEvent("job-list-status-change", {bubbles: true, detail: {status: listState}}));
+            running.text(text).attr("title", detail).toggleClass("is-stale", !!stale && list.length > 0);
+
+            var state = "unknown", label = "Status unknown";
+            var failed = counts.failed + counts.stop_failed;
+            var starting = counts.queued + counts.bootstrapping + counts.starting;
+            if (!stale && list.length) {
+                if (failed) {
+                    state = "failed";
+                    label = failed === list.length ? "Failed" : failed + " failed";
+                } else if (starting) {
+                    state = "starting";
+                    label = starting === list.length ? "Starting" : starting + " starting";
+                } else if (counts.running) {
+                    state = "running";
+                    label = "Running";
+                } else if (counts.stopped === list.length) {
+                    state = "stopped";
+                    label = "Stopped";
+                }
+            }
+
+            var parts = Object.keys(counts).filter(function (key) { return counts[key]; }).map(function (key) {
+                return counts[key] + " " + key.replace("_", " ");
+            });
+            var breakdown = parts.length > 1 ? parts.join(" · ") : "";
+            if (!stale && progress.text() !== breakdown) progress.attr("title", "").text(breakdown);
+
+            var badge = card.find(".job-state");
+            if (card.attr("data-list-status") !== state || badge.text() !== label) {
+                card.attr("data-list-status", state);
+                badge.text(label).attr("data-state", state);
+                card[0].dispatchEvent(new CustomEvent("job-list-status-change", {bubbles: true, detail: {status: state}}));
             }
         }
         function render(snapshot, stale) {
@@ -100,9 +121,6 @@ $(function () {
                 .done(function (data) {
                     if (observedEpoch !== epoch) return;
                     render(data.snapshot, false);
-                    // The indicators communicate normal states without duplicating
-                    // the agent's aggregate counts in the card.
-                    progress.attr("title", "").text("");
                     if (!commandUnconfirmed && !pendingStop) command.text("");
                 })
                 .fail(function (xhr) {
