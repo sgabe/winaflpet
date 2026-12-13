@@ -99,6 +99,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Refine job and crash action menus and buttons.
 - Add numbered sections to both job forms.
 - Simplify the profile summary and actions.
+- Use consistent title for the account menu, page title and heading.
 - Align agent card actions, show assigned job totals, and place agent and job IDs before titles.
 - Show confirmed state on job run and edit pages and time out run statistics and plot requests.
 

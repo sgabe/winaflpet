@@ -70,7 +70,7 @@ func initUser() {
 }
 
 func editUser(c *gin.Context) {
-	title := "Edit user"
+	title := "Profile"
 
 	claims := jwt.ExtractClaims(c)
 	user := newUser()
