@@ -752,12 +752,17 @@ func collectJob(c *gin.Context) {
 func createJobs(c *gin.Context) {
 	switch c.Request.Method {
 	case http.MethodGet:
-		// TODO: Handle errors.
-		agents, _ := loadAgents()
-		renderPage(c, http.StatusOK, "jobs_create", gin.H{
-			"title":  "Create job",
-			"agents": agents,
-			"path":   c.Request.URL.Path,
+		agents, err := loadAgents()
+		status := http.StatusOK
+		if err != nil {
+			log.Printf("Load agents for new job: %v", err)
+			status = http.StatusInternalServerError
+		}
+		renderPage(c, status, "jobs_create", gin.H{
+			"title":           "Create job",
+			"agents":          agents,
+			"agentLoadFailed": err != nil,
+			"path":            c.Request.URL.Path,
 		})
 		return
 	case http.MethodPut:

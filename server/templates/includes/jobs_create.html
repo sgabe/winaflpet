@@ -1,8 +1,27 @@
 {{define "content"}}
+{{if not .agents}}
+<section class="empty-state" aria-labelledby="job-agent-title">
+  {{if .agentLoadFailed}}
+  <h2 id="job-agent-title">Could not load agents</h2>
+  <p>Try loading the agent list again before creating a job.</p>
+  {{else}}
+  <h2 id="job-agent-title">Register an agent first</h2>
+  <p>You need a registered agent to create a job.</p>
+  {{end}}
+  <div class="empty-state-actions">
+    {{if .agentLoadFailed}}
+    <a class="btn theme-primary" href="/jobs/create">Retry</a>
+    {{else}}
+    <a class="btn theme-primary" href="/agents/create"><i class="fas fa-plus" aria-hidden="true"></i> New agent</a>
+    {{end}}
+    <a class="btn btn-outline theme-secondary" href="/jobs/view">Back to jobs</a>
+  </div>
+</section>
+{{else}}
 <div class="settings-form-layout">
 <form id="createJob" class="create job settings-panel" method="PUT" enctype="multipart/form-data" action="/jobs/create" data-validation-summary aria-label="New job">
 
-  <p class="form-notice job-form-intro"><strong>Create defaults:</strong> first Agent entry, 1 CPU core, DynamoRIO, Basic block coverage, File delivery, x86; Advanced options off. Paths refer to the selected agent machine. Placeholder examples are hints, not saved values.</p>
+  <p class="form-notice job-form-intro">Examples in empty fields are hints and won’t be saved.</p>
 
   <fieldset class="settings-section" data-section-name="General">
     <legend><i class="fas fa-info-circle settings-section-icon" aria-hidden="true"></i><span><span class="settings-section-number">1.</span> General</span></legend>
@@ -12,12 +31,8 @@
       <div class="settings-field settings-field-half">
         <label for="aid" class="form-label">Agent</label>
         <select class="form-control" id="aid" name="aid" aria-describedby="agentHelp" required>
-          {{if not .agents}}
-          <option value="1">Default</option>
-          {{else}}
-            {{range .agents}}
-              <option value="{{ .ID }}">{{if trim .Name}}{{.Name}}{{else}}Agent #{{.ID}}{{end}}{{if not .Status}} (disabled){{end}}</option>
-            {{end}}
+          {{range .agents}}
+            <option value="{{ .ID }}">{{if trim .Name}}{{.Name}}{{else}}Agent #{{.ID}}{{end}}{{if not .Status}} (disabled){{end}}</option>
           {{end}}
         </select>
         <small id="agentHelp" class="form-text text-muted">Specify the remote agent. (disabled) reflects the saved agent configuration, not its current connection status.</small>
@@ -361,4 +376,5 @@
 <template id="tpl-job-create-navigation-note">
   <p class="settings-navigation-note">Fields marked * are required. Options in Advanced are off unless switched on.</p>
 </template>
+{{end}}
 {{end}}
