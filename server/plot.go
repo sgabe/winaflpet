@@ -10,6 +10,8 @@ import (
 	"path/filepath"
 	"strings"
 	"time"
+
+	"github.com/spf13/viper"
 )
 
 const (
@@ -97,12 +99,26 @@ func createPlots(ctx context.Context, dir string) error {
 
 var errPlotDataPending = errors.New("plot data is not yet available")
 
-func collectPlots(jGUID string, fuzzerID string) ([]string, error) {
-	var plots []string
+func plotRoot() string {
+	return filepath.Join(viper.GetString("data.dir"), "plots")
+}
 
+func plotDirectory(jGUID, fuzzerID string) (string, error) {
+	if !filepath.IsLocal(fuzzerID) || strings.ContainsAny(fuzzerID, "/\\") {
+		return "", fmt.Errorf("invalid plot instance name %q", fuzzerID)
+	}
+	return filepath.Join(plotRoot(), jGUID, fuzzerID), nil
+}
+
+func collectPlots(jGUID string, fuzzerID string) ([]string, error) {
+	dir, err := plotDirectory(jGUID, fuzzerID)
+	if err != nil {
+		return nil, err
+	}
+
+	var plots []string
 	for _, img := range plotImages {
-		plot := fmt.Sprintf("/plots/%s/%s/%s", jGUID, fuzzerID, img)
-		info, err := os.Stat(filepath.Join("public", plot))
+		info, err := os.Stat(filepath.Join(dir, img))
 		if errors.Is(err, os.ErrNotExist) {
 			return nil, errPlotDataPending
 		}
@@ -112,14 +128,17 @@ func collectPlots(jGUID string, fuzzerID string) ([]string, error) {
 		if !info.Mode().IsRegular() || info.Size() == 0 {
 			return nil, errPlotDataPending
 		}
-		plots = append(plots, plot)
+		plots = append(plots, fmt.Sprintf("/plots/%s/%s/%s", jGUID, fuzzerID, img))
 	}
 
 	return plots, nil
 }
 
 func stagePlotData(jGUID string, fuzzerID string, data []byte) (string, error) {
-	dirPath := filepath.Join("public", "plots", jGUID, fuzzerID)
+	dirPath, err := plotDirectory(jGUID, fuzzerID)
+	if err != nil {
+		return "", err
+	}
 	if err := os.MkdirAll(dirPath, os.ModePerm); err != nil {
 		return "", err
 	}

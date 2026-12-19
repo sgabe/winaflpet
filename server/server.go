@@ -134,7 +134,7 @@ func setupRouter() *gin.Engine {
 	e.HTMLRender = customHTMLRender()
 
 	e.Static("/static", "./public/static")
-	e.Static("/plots", "./public/plots")
+	e.Static("/plots", plotRoot())
 	e.StaticFile("/favicon.ico", "./public/static/svg/carrot-solid.svg")
 
 	e.POST("/ping", func(c *gin.Context) {
