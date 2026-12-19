@@ -32,12 +32,18 @@ type passwordConfig struct {
 	keyLen  uint32
 }
 
-func fileExists(filename string) bool {
+func fileExists(filename string) (bool, error) {
 	info, err := os.Stat(filename)
-	if os.IsNotExist(err) {
-		return false
+	if errors.Is(err, os.ErrNotExist) {
+		return false, nil
 	}
-	return !info.IsDir()
+	if err != nil {
+		return false, err
+	}
+	if !info.Mode().IsRegular() {
+		return false, fmt.Errorf("%q is not a regular file", filename)
+	}
+	return true, nil
 }
 
 const winAFLEpochOffsetSeconds = 11644473600

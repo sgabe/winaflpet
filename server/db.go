@@ -61,7 +61,11 @@ func getDB() squirrel.DBProxyBeginner {
 	dataDir := viper.GetString("data.dir")
 	dataSrc := filepath.Join(dataDir, DB_SOURCE)
 
-	if !fileExists(dataSrc) {
+	exists, err := fileExists(dataSrc)
+	if err != nil {
+		log.Fatalf("Cannot check database: %v", err)
+	}
+	if !exists {
 		createDB(dataDir, dataSrc)
 		initDB(dataType, dataSrc)
 		initUser()
