@@ -654,6 +654,7 @@ $(function () {
     var sources = {
         toolbar: template("tpl-job-stats-toolbar"),
         actions: template("tpl-job-instance-actions"),
+        toggle: template("tpl-job-definitions-toggle"),
         definition: template("tpl-job-stat-definition"),
         picker: template("tpl-job-instance-picker"),
         tile: template("tpl-job-instance-tile")
@@ -677,17 +678,15 @@ $(function () {
     });
     var total = configured ? cores : panels.length;
 
+    var definitionsToggle = sources.toggle.cloneNode(true);
     if (panels.length) {
         var definitions = [];
-        var checkboxes = [];
-        var showDefinitions = function(show) {
+        var checkbox = definitionsToggle.querySelector("input");
+        checkbox.addEventListener("change", function() {
             definitions.forEach(function(definition) {
-                definition.hidden = !show;
+                definition.hidden = !checkbox.checked;
             });
-            checkboxes.forEach(function(checkbox) {
-                checkbox.checked = show;
-            });
-        };
+        });
         panels.forEach(function(panel) {
             panel.querySelectorAll(".job-stat-count").forEach(function(count) {
                 var text = String(count.textContent).trim();
@@ -699,7 +698,7 @@ $(function () {
                 var text = (label.getAttribute("title") || label.getAttribute("data-bs-original-title") || "").replace(/\s+/g, " ").trim();
                 if (!text || label.jobStatDefinition) return;
                 var definition = sources.definition.cloneNode(true);
-                definition.hidden = false;
+                definition.hidden = !checkbox.checked;
                 definition.textContent = text;
                 label.jobStatDefinition = definition;
                 item.appendChild(definition);
@@ -709,12 +708,6 @@ $(function () {
             var header = panel.querySelector(":scope > .card-header");
             if (!header) return;
             var group = sources.actions.cloneNode(true);
-            var checkbox = group.querySelector(".job-definitions-toggle input");
-            checkbox.checked = true;
-            checkbox.addEventListener("change", function() {
-                showDefinitions(checkbox.checked);
-            });
-            checkboxes.push(checkbox);
             var footer = panel.querySelector(":scope > .card-footer");
             var actions = footer ? footer.querySelector(".card-actions") : null;
             if (actions) {
@@ -779,6 +772,8 @@ $(function () {
 
     var select = function(target) {
         remember(target);
+        var group = target.querySelector(".job-instance-actions");
+        if (group) group.prepend(definitionsToggle);
         panels.forEach(function(panel) {
             panel.hidden = panel !== target;
         });

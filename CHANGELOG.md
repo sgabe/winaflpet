@@ -20,6 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Match the Agent selector to Status and stack both below Search and Expand all on phones.
 - Show equal-sized status marks on folded job cards and numbered tiles on expanded cards.
 - Replace the More menu on job cards with right-aligned icons for available actions.
+- Use one Show definitions switch that starts off and keeps its setting when switching instances.
 
 ### Fixed
 - Report database file access errors at startup instead of panicking.
