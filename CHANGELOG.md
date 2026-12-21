@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - Store plots under the configured data directory.
 - Open a compact, right-aligned navigation menu on smaller screens.
+- Adjust the sign-in form for narrow screens and landscape displays.
 
 ### Fixed
 - Report database file access errors at startup instead of panicking.
