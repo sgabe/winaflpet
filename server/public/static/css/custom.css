@@ -1136,6 +1136,50 @@ div:has(> .card.stat) {
   color: #b91c1c;
 }
 
+.card.job .card-footer {
+  container-type: inline-size;
+}
+
+.card-actions.job-card-actions {
+  gap: 2px 0;
+}
+
+.job-card-actions .action-icon {
+  padding: 0;
+  cursor: pointer;
+}
+
+.job-card-actions .action-icon.d-none {
+  display: none;
+}
+
+.job-card-actions .action-icon i {
+  color: inherit;
+}
+
+.job-card-actions .action-icon:disabled {
+  color: #94a3b8;
+  background-color: #f1f5f9;
+  cursor: default;
+}
+
+.job-card-actions .view { color: #1d4ed8; }
+.job-card-actions .job-start,
+.job-card-actions .alarm { color: #008000; }
+.job-card-actions .job-stop { color: #cb3c0c; }
+.job-card-actions .job-config { color: #64748b; }
+.job-card-actions .upload { color: #007c7c; }
+.job-card-actions .collect { color: #800080; }
+.job-card-actions .download,
+.job-card-actions .export { color: #b85909; }
+
+@container (width < 264px) {
+  .job-card-actions {
+    max-width: 132px;
+    margin-left: auto;
+  }
+}
+
 .card-actions-more {
   position: relative;
 }

@@ -82,86 +82,42 @@
           </div>
 
         <div class="card-footer">
-          <div class="card-actions">
-            <button type="button" class="btn btn-outline theme-secondary job-start" data-fid="0">
-              <svg class="bi play-fill" width="20" height="20" fill="currentColor" color="green" viewBox="0 0 20 20" aria-hidden="true">
-                <use xlink:href="/static/svg/bootstrap-icons.svg#play-fill"/>
-              </svg>
-              <span>Start<span class="sr-only">: {{$jobLabel}}</span></span>
-            </button>
-            <button type="button" class="btn btn-outline theme-secondary job-stop d-none">
-              <svg class="bi stop-fill" width="20" height="20" fill="currentColor" color="orangered" viewBox="0 0 20 20" aria-hidden="true">
-                <use xlink:href="/static/svg/bootstrap-icons.svg#stop-fill"/>
-              </svg>
-              <span>Stop<span class="sr-only">: {{$jobLabel}}</span></span>
-            </button>
-            <a href="/job/{{.GUID}}/view" class="btn btn-outline theme-secondary action view d-none">
-              <svg class="bi eye-fill" width="20" height="20" fill="currentColor" color="blue" viewBox="0 0 20 20" aria-hidden="true">
-                <use xlink:href="/static/svg/bootstrap-icons.svg#eye-fill"/>
-              </svg>
-              <span>View run<span class="sr-only">: {{$jobLabel}}</span></span>
+          <div class="card-actions job-card-actions">
+            <a href="/job/{{.GUID}}/view" class="action-icon action view d-none" title="View run" aria-label="View run: {{$jobLabel}}">
+              <i class="fas fa-eye" aria-hidden="true"></i>
             </a>
-            <div class="card-actions-more">
-              <button type="button" class="btn btn-outline theme-secondary" id="job-actions-{{.ID}}" data-bs-toggle="menu" data-bs-placement="bottom-end" aria-haspopup="menu" aria-expanded="false" aria-controls="job-actions-menu-{{.ID}}" aria-label="More actions for {{$jobLabel}}">
-                <svg class="bi bi-three-dots" width="20" height="20" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
-                  <use xlink:href="/static/svg/bootstrap-icons.svg#three-dots"/>
-                </svg>
-                <span>More</span>
-              </button>
-              <div class="menu wp-menu" id="job-actions-menu-{{.ID}}" role="menu" aria-labelledby="job-actions-{{.ID}}">
-                <a href="/job/{{.GUID}}/collect" class="menu-item action collect d-none" role="menuitem" data-method="POST">
-                  <svg class="bi cloud-arrow-down-fill" width="20" height="20" fill="currentColor" color="purple" viewBox="0 0 20 20" aria-hidden="true">
-                    <use xlink:href="/static/svg/bootstrap-icons.svg#cloud-arrow-down-fill"/>
-                  </svg>
-                  <span>Collect crashes<span class="sr-only">: {{$jobLabel}}</span></span>
-                </a>
-                {{if not (.HasAlert) }}
-                <a href="/job/{{.GUID}}/alert" class="menu-item action alarm d-none" role="menuitem" data-method="POST">
-                  <svg class="bi alarm-fill" width="20" height="20" fill="currentColor" color="green" viewBox="0 0 20 20" aria-hidden="true">
-                    <use xlink:href="/static/svg/bootstrap-icons.svg#alarm-fill"/>
-                  </svg>
-                  <span>Enable email alert<span class="sr-only">: {{$jobLabel}}</span></span>
-                </a>
-                {{end}}
-                <a href="/job/{{.GUID}}/input" class="menu-item action upload" role="menuitem">
-                  <svg class="bi bi-upload" width="20" height="20" fill="currentColor" color="teal" viewBox="0 0 20 20" aria-hidden="true">
-                    <use xlink:href="/static/svg/bootstrap-icons.svg#upload"/>
-                  </svg>
-                  <span>Upload seeds<span class="sr-only">: {{$jobLabel}}</span></span>
-                </a>
-                <a href="/job/{{.GUID}}/download" class="menu-item job-download download d-none" role="menuitem">
-                  <svg class="bi bi-download" width="20" height="20" fill="currentColor" color="#e67e22" viewBox="0 0 20 20" aria-hidden="true">
-                    <use xlink:href="/static/svg/bootstrap-icons.svg#download"/>
-                  </svg>
-                  <span>Download crash samples<span class="sr-only">: {{$jobLabel}}</span></span>
-                </a>
-                <button type="button" class="menu-item job-config" role="menuitem" aria-haspopup="dialog" aria-controls="job-config-dialog" aria-label="Configuration: {{$jobLabel}}">
-                  <svg class="bi bi-sliders" width="20" height="20" fill="currentColor" color="slategray" viewBox="0 0 20 20" aria-hidden="true">
-                    <use xlink:href="/static/svg/bootstrap-icons.svg#sliders"/>
-                  </svg>
-                  <span>Configuration</span>
-                </button>
-                <a href="/job/{{.GUID}}/export" class="menu-item action export" role="menuitem">
-                  <svg class="bi bi-box-arrow-right" width="20" height="20" fill="currentColor" color="#e67e22" viewBox="0 0 20 20" aria-hidden="true">
-                    <use xlink:href="/static/svg/bootstrap-icons.svg#box-arrow-right"/>
-                  </svg>
-                  <span>Export configuration<span class="sr-only">: {{$jobLabel}}</span></span>
-                </a>
-                <a href="/job/{{.GUID}}/edit" class="menu-item action edit" role="menuitem">
-                  <svg class="bi bi-pencil" width="20" height="20" fill="currentColor" color="brown" viewBox="0 0 20 20" aria-hidden="true">
-                    <use xlink:href="/static/svg/bootstrap-icons.svg#pencil"/>
-                  </svg>
-                  <span>Edit<span class="sr-only">: {{$jobLabel}}</span></span>
-                </a>
-                <hr class="menu-divider">
-                <a href="/job/{{.GUID}}" class="menu-item action delete" role="menuitem" data-method="DELETE" data-confirm-title="Delete job?" data-confirm-message="Delete job “{{.Name}}” (#{{.ID}}) from WinAFL Pet? This can't be undone.">
-                  <svg class="bi bi-trash-fill" width="20" height="20" fill="currentColor" color="red" viewBox="0 0 20 20" aria-hidden="true">
-                    <use xlink:href="/static/svg/bootstrap-icons.svg#trash-fill"/>
-                  </svg>
-                  <span>Delete<span class="sr-only">: {{$jobLabel}}</span></span>
-                </a>
-              </div>
-            </div>
+            <button type="button" class="action-icon job-start" data-fid="0" title="Start" aria-label="Start: {{$jobLabel}}">
+              <i class="fas fa-play" aria-hidden="true"></i>
+            </button>
+            <button type="button" class="action-icon job-stop d-none" title="Stop" aria-label="Stop: {{$jobLabel}}">
+              <i class="fas fa-stop" aria-hidden="true"></i>
+            </button>
+            <button type="button" class="action-icon job-config" aria-haspopup="dialog" aria-controls="job-config-dialog" aria-label="Configuration: {{$jobLabel}}" title="Configuration">
+              <i class="fas fa-sliders-h" aria-hidden="true"></i>
+            </button>
+            <a href="/job/{{.GUID}}/collect" class="action-icon action collect d-none" data-method="POST" title="Collect crashes" aria-label="Collect crashes: {{$jobLabel}}">
+              <i class="fas fa-cloud-download-alt" aria-hidden="true"></i>
+            </a>
+            <a href="/job/{{.GUID}}/download" class="action-icon job-download download d-none" title="Download crash samples" aria-label="Download crash samples: {{$jobLabel}}">
+              <i class="fas fa-download" aria-hidden="true"></i>
+            </a>
+            {{if not (.HasAlert) }}
+            <a href="/job/{{.GUID}}/alert" class="action-icon action alarm d-none" data-method="POST" title="Enable email alert" aria-label="Enable email alert: {{$jobLabel}}">
+              <i class="fas fa-bell" aria-hidden="true"></i>
+            </a>
+            {{end}}
+            <a href="/job/{{.GUID}}/input" class="action-icon action upload" title="Upload seeds" aria-label="Upload seeds: {{$jobLabel}}">
+              <i class="fas fa-upload" aria-hidden="true"></i>
+            </a>
+            <a href="/job/{{.GUID}}/export" class="action-icon action export" title="Export configuration" aria-label="Export configuration: {{$jobLabel}}">
+              <i class="fas fa-file-export" aria-hidden="true"></i>
+            </a>
+            <a href="/job/{{.GUID}}/edit" class="action-icon action edit" title="Edit" aria-label="Edit: {{$jobLabel}}">
+              <i class="fas fa-pen" aria-hidden="true"></i>
+            </a>
+            <a href="/job/{{.GUID}}" class="action-icon action delete" data-method="DELETE" data-confirm-title="Delete job?" data-confirm-message="Delete job “{{.Name}}” (#{{.ID}}) from WinAFL Pet? This can't be undone." title="Delete" aria-label="Delete: {{$jobLabel}}">
+              <i class="fas fa-trash-alt" aria-hidden="true"></i>
+            </a>
           </div>
         </div>
         </div>
