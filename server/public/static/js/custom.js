@@ -5,12 +5,27 @@ $(function () {
     var nav = document.getElementById("navbar");
     var navToggle = document.querySelector('.navbar-toggler[aria-controls="navbar"]');
     if (nav && navToggle) {
-        navToggle.parentElement.addEventListener("keydown", function(event) {
-            if (event.key !== "Escape" || navToggle.getAttribute("aria-expanded") !== "true" ||
-                !navToggle.getClientRects().length) return;
-            event.preventDefault();
+        var bar = nav.closest(".navbar");
+        var compact = window.matchMedia("(max-width: 980px)");
+        var closeMenu = function(restoreFocus) {
+            if (navToggle.getAttribute("aria-expanded") !== "true") return;
             Collapse.getOrCreateInstance(nav, { toggle: false }).hide();
-            navToggle.focus();
+            if (restoreFocus) navToggle.focus({ preventScroll: true });
+        };
+
+        bar.addEventListener("keydown", function(event) {
+            if (event.key !== "Escape" || navToggle.getAttribute("aria-expanded") !== "true") return;
+            event.preventDefault();
+            closeMenu(true);
+        });
+        bar.addEventListener("click", function(event) {
+            if (event.target === bar) closeMenu(true);
+        });
+        document.addEventListener("focusin", function(event) {
+            if (!bar.contains(event.target)) closeMenu(false);
+        });
+        compact.addEventListener("change", function() {
+            if (!compact.matches) closeMenu(false);
         });
     }
 
