@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Keep Search and Expand all together on the Agents, Jobs and Crashes pages.
 - Group agent actions on the right of each card using compact, color-coded icons.
 - Show Status, Job, Risk and Function as four visible dropdowns on the Crashes page.
+- Show available crash actions directly on each card as color-coded icons.
 
 ### Fixed
 - Report database file access errors at startup instead of panicking.

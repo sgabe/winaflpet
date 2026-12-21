@@ -722,6 +722,22 @@ a.navbar-brand i.fas {
 }
 
 
+.card-actions.crash-card-actions {
+  gap: 0;
+}
+
+.crash-card-actions .verify {
+  color: #008000;
+}
+
+.crash-card-actions .download {
+  color: #b85909;
+}
+
+.crash-card-actions .crash-report {
+  color: #800080;
+}
+
 .card.crash a.action.float-right {
   margin-top: -2px;
   margin-left: 0.2em;

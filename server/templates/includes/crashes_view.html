@@ -1,36 +1,24 @@
 {{define "verifyCrash"}}
-<a href="/crash/{{.GUID}}/verify" class="btn btn-outline theme-secondary action verify" data-method="POST">
-  <svg class="bi" width="20" height="20" fill="currentColor" color="orangered" viewBox="0 0 20 20" aria-hidden="true">
-    <use xlink:href="/static/svg/bootstrap-icons.svg#check-square-fill"/>
-  </svg>
-  <span>Verify<span class="sr-only"> crash #{{.ID}}</span></span>
+<a href="/crash/{{.GUID}}/verify" class="action-icon action verify" data-method="POST" title="Verify" aria-label="Verify crash #{{.ID}}">
+  <i class="fas fa-check-circle" aria-hidden="true"></i>
 </a>
 {{end}}
 
 {{define "deleteCrash"}}
-<a href="/crash/{{.GUID}}" class="menu-item action delete" role="menuitem" data-method="DELETE" data-confirm-title="Delete crash?" data-confirm-message="Delete crash record #{{.ID}} from WinAFL Pet? This can't be undone.">
-  <svg class="bi" width="20" height="20" fill="currentColor" color="red" viewBox="0 0 20 20" aria-hidden="true">
-    <use xlink:href="/static/svg/bootstrap-icons.svg#x-square-fill"/>
-  </svg>
-  <span>Delete<span class="sr-only"> crash #{{.ID}}</span></span>
+<a href="/crash/{{.GUID}}" class="action-icon action delete" data-method="DELETE" data-confirm-title="Delete crash?" data-confirm-message="Delete crash record #{{.ID}} from WinAFL Pet? This can't be undone." title="Delete" aria-label="Delete crash #{{.ID}}">
+  <i class="fas fa-trash-alt" aria-hidden="true"></i>
 </a>
 {{end}}
 
 {{define "downloadCrash"}}
-<a href="/crash/{{.GUID}}/download" class="btn btn-outline theme-secondary action download" data-type="binary" data-method="POST">
-  <svg class="bi" width="20" height="20" fill="currentColor" color="#0074D9" viewBox="0 0 20 20" aria-hidden="true">
-    <use xlink:href="/static/svg/bootstrap-icons.svg#arrow-down-square-fill"/>
-  </svg>
-  <span>Sample<span class="sr-only"> file download for crash #{{.ID}}</span></span>
+<a href="/crash/{{.GUID}}/download" class="action-icon action download" data-type="binary" data-method="POST" title="Sample" aria-label="Sample file download for crash #{{.ID}}">
+  <i class="fas fa-download" aria-hidden="true"></i>
 </a>
 {{end}}
 
 {{define "editCrash"}}
-<a href="/crash/{{.GUID}}/edit" class="menu-item action edit" role="menuitem">
-  <svg class="bi" width="20" height="20" fill="currentColor" color="brown" viewBox="0 0 20 20" aria-hidden="true">
-    <use xlink:href="/static/svg/bootstrap-icons.svg#pencil"/>
-  </svg>
-  <span>Edit<span class="sr-only"> crash #{{.ID}}</span></span>
+<a href="/crash/{{.GUID}}/edit" class="action-icon action edit" title="Edit" aria-label="Edit crash #{{.ID}}">
+  <i class="fas fa-pen" aria-hidden="true"></i>
 </a>
 {{end}}
 
@@ -119,7 +107,7 @@
       <div id="collapse-{{ .ID }}" class="collapse collapsed">
         {{template "crashContext" (dict "crash" . "jobLabel" $jobDetail)}}
         <div class="card-footer">
-          <div class="card-actions">
+          <div class="card-actions crash-card-actions">
             {{- if and $job (not .Verified) }}
             {{template "verifyCrash" .}}
             {{- end}}
@@ -127,21 +115,10 @@
             {{- if and $job .Verified .Function }}
             {{template "reportCrash" .}}
             {{- end}}
-            <div class="card-actions-more">
-              <button type="button" class="btn btn-outline theme-secondary" id="crash-actions-{{.ID}}" data-bs-toggle="menu" data-bs-placement="bottom-end" aria-haspopup="menu" aria-expanded="false" aria-controls="crash-actions-menu-{{.ID}}" aria-label="More actions for crash #{{.ID}}">
-                <svg class="bi bi-three-dots" width="20" height="20" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
-                  <use xlink:href="/static/svg/bootstrap-icons.svg#three-dots"/>
-                </svg>
-                <span>More</span>
-              </button>
-              <div class="menu wp-menu" id="crash-actions-menu-{{.ID}}" role="menu" aria-labelledby="crash-actions-{{.ID}}">
-                {{- if and .Verified .Function }}
-                {{template "editCrash" .}}
-                <hr class="menu-divider">
-                {{- end}}
-                {{template "deleteCrash" .}}
-              </div>
-            </div>
+            {{- if and .Verified .Function }}
+            {{template "editCrash" .}}
+            {{- end}}
+            {{template "deleteCrash" .}}
           </div>
         </div>
       </div>
@@ -180,10 +157,7 @@
 {{end}}
 
 {{define "reportCrash"}}
-<a href="/crash/{{.GUID}}/report" class="btn btn-outline theme-secondary crash-report" title="Report" data-method="POST">
-  <svg class="bi" width="20" height="20" fill="currentColor" color="purple" viewBox="0 0 20 20" aria-hidden="true">
-    <use xlink:href="/static/svg/bootstrap-icons.svg#file-earmark-text"/>
-  </svg>
-  <span>Report<span class="sr-only"> crash #{{.ID}}</span></span>
+<a href="/crash/{{.GUID}}/report" class="action-icon crash-report" data-method="POST" title="Report" aria-label="Report crash #{{.ID}}">
+  <i class="fas fa-file-alt" aria-hidden="true"></i>
 </a>
 {{end}}
