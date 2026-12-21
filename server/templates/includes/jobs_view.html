@@ -247,6 +247,25 @@
       <a class="btn theme-primary job-config-edit" hidden>Edit configuration</a>
     </div>
   </dialog>
+  <template id="tpl-job-filter">
+    <div class="job-filter">
+      <button type="button" class="job-filter-trigger" aria-haspopup="dialog" aria-expanded="false">
+        <span class="job-filter-prefix"></span>
+        <span class="card-list-filter-dot" aria-hidden="true"></span>
+        <span class="job-filter-label"></span>
+        <span class="job-filter-count"></span>
+        <i class="fas fa-chevron-down" aria-hidden="true"></i>
+      </button>
+      <dialog class="job-filter-dialog">
+        <div class="job-filter-heading">
+          <h2></h2>
+          <button type="button" class="btn btn-outline theme-secondary" aria-label="Close"><i class="fas fa-times" aria-hidden="true"></i></button>
+        </div>
+        <div class="job-filter-choices"></div>
+      </dialog>
+    </div>
+  </template>
+
   <template id="tpl-job-config-instance">
     <li class="instance-indicator"><span class="sr-only"></span></li>
   </template>

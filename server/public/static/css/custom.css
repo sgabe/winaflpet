@@ -3929,6 +3929,170 @@ footer .version:before {
   display: none !important;
 }
 
+.job-filter {
+  flex: 1 1 210px;
+  min-width: 0;
+}
+
+.job-filter-trigger,
+.job-filter-heading,
+.job-filter-choices .btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.job-filter-trigger {
+  width: 100%;
+  min-height: 44px;
+  padding: 6px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  background: #fff;
+  color: #0f172a;
+  font: inherit;
+  cursor: pointer;
+}
+
+.job-filter-trigger:is(:hover, .is-filtered) {
+  border-color: #c2410c;
+}
+
+.job-filter-trigger:focus-visible {
+  outline: 2px solid #c2410c;
+  outline-offset: 2px;
+}
+
+.job-filter-prefix {
+  padding-right: 12px;
+  border-right: 1px solid #cbd5e1;
+  color: #475569;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.job-filter-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.job-filter-count {
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: #f1f5f9;
+  font-size: 13px;
+}
+
+.job-filter-trigger .fa-chevron-down {
+  margin-left: auto;
+  font-size: 12px;
+}
+
+.job-filter-dialog {
+  position: fixed;
+  inset: auto 0 0;
+  width: 100%;
+  max-width: 100%;
+  max-height: calc(100dvh - 16px);
+  margin: 0 auto;
+  padding: 10px 14px max(16px, env(safe-area-inset-bottom, 0px));
+  border: 1px solid #cbd5e1;
+  border-radius: 16px 16px 0 0;
+  background: #fff;
+  color: #0f172a;
+  box-shadow: 0 8px 24px rgb(15 23 42 / .15);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.job-filter-dialog::backdrop {
+  background: rgb(7 18 37 / .5);
+}
+
+.job-filter-heading {
+  justify-content: space-between;
+  padding: 0 0 6px 8px;
+}
+
+.job-filter-heading h2 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.job-filter-heading .btn {
+  width: 44px;
+  height: 44px;
+}
+
+.job-filter-choices {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 3px;
+}
+
+.job-filter-choices .btn {
+  justify-content: flex-start;
+  min-width: 0;
+  min-height: 44px;
+  margin: 0;
+  border: 1px solid transparent;
+  background: #fff;
+  color: #0f172a;
+  text-align: left;
+}
+
+.job-filter-choices .card-list-filter-label {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.job-filter-choices .card-list-filter-count {
+  margin-left: auto;
+}
+
+.job-filter-choices .btn:hover {
+  background: #f1f5f9;
+}
+
+.job-filter-choices .btn[aria-pressed="true"] {
+  border-color: #c2410c;
+  background: #fff4ed;
+}
+
+.job-filter-choices .btn::after {
+  content: "";
+  flex: 0 0 8px;
+  height: 13px;
+  margin: 0 4px 3px;
+}
+
+.job-filter-choices .btn[aria-pressed="true"]::after {
+  border: solid #9a3412;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+@media (min-width: 768px) {
+  .job-filter-dialog {
+    inset: min(var(--filter-top), max(8px, 100dvh - 390px)) auto auto clamp(8px, var(--filter-left), 100vw - 324px);
+    width: 316px;
+    max-height: min(374px, 100dvh - 16px);
+    margin: 0;
+    border-radius: 12px;
+    padding: 10px;
+  }
+  .job-filter-dialog::backdrop {
+    background: rgb(7 18 37 / .15);
+  }
+}
+
+@media (max-width: 767.98px) {
+  .job-filter {
+    flex-basis: 100%;
+  }
+}
+
 .card-list-filter {
   display: flex;
   flex: 0 0 auto;

@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Group agent actions on the right of each card using compact, color-coded icons.
 - Show Status, Job, Risk and Function as four visible dropdowns on the Crashes page.
 - Show available crash actions directly on each card as color-coded icons.
+- Replace the Jobs status buttons with a single selector showing counts for the current page.
 
 ### Fixed
 - Report database file access errors at startup instead of panicking.

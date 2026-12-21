@@ -402,6 +402,71 @@ function cardListBindSelect(select, items, change) {
     });
 }
 
+function bindJobPicker(source, label, buttons, selected) {
+    var picker = document.getElementById("tpl-job-filter").content.firstElementChild.cloneNode(true);
+    var trigger = picker.querySelector(".job-filter-trigger");
+    var dialog = picker.querySelector("dialog");
+    var choices = picker.querySelector(".job-filter-choices");
+    picker.querySelector(".job-filter-prefix").textContent = label;
+    dialog.querySelector("h2").textContent = label;
+    dialog.setAttribute("aria-label", label);
+    source.replaceWith(picker);
+    buttons.forEach(function(button) { choices.appendChild(button); });
+
+    picker.refresh = function() {
+        var current = buttons.find(selected);
+        buttons.forEach(function(button) {
+            button.setAttribute("aria-pressed", String(button === current));
+        });
+        var text = current.querySelector(".card-list-filter-label").textContent;
+        trigger.querySelector(".job-filter-label").textContent = text;
+        trigger.querySelector(".job-filter-count").textContent = current.querySelector(".card-list-filter-count").textContent;
+        trigger.classList.toggle("is-filtered", current !== buttons[0]);
+        trigger.dataset.status = current.dataset.status || "all";
+        trigger.title = text;
+    };
+
+    picker.refresh();
+
+    function placeDialog() {
+        var box = trigger.getBoundingClientRect();
+        dialog.style.setProperty("--filter-left", box.left + "px");
+        dialog.style.setProperty("--filter-top", box.bottom + 6 + "px");
+    }
+
+    trigger.addEventListener("click", function() {
+        placeDialog();
+        trigger.setAttribute("aria-expanded", "true");
+        dialog.showModal();
+        window.addEventListener("resize", placeDialog);
+        buttons.find(selected).focus();
+    });
+    dialog.addEventListener("close", function() {
+        window.removeEventListener("resize", placeDialog);
+        trigger.setAttribute("aria-expanded", "false");
+        trigger.focus({ preventScroll: true });
+    });
+    dialog.querySelector(".job-filter-heading button").addEventListener("click", function() { dialog.close(); });
+    dialog.addEventListener("click", function(event) {
+        if (event.target !== dialog) return;
+        var box = dialog.getBoundingClientRect();
+        if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) dialog.close();
+    });
+    choices.addEventListener("click", function(event) {
+        if (event.target.closest("button")) dialog.close();
+    });
+    choices.addEventListener("keydown", function(event) {
+        var index = buttons.indexOf(event.target);
+        if (event.key === "ArrowDown") index = (index + 1) % buttons.length;
+        else if (event.key === "ArrowUp") index = (index + buttons.length - 1) % buttons.length;
+        else if (event.key === "Home") index = 0;
+        else if (event.key === "End") index = buttons.length - 1;
+        else return;
+        event.preventDefault();
+        buttons[index].focus();
+    });
+}
+
 function cardListBindStatus(button, value, selector) {
     button.filterValue = value;
     button.filterSelector = selector;
@@ -504,6 +569,9 @@ function updateCardListToolbar() {
         if (!counts[button.filterSelector]) counts[button.filterSelector] = cardListCounts(button.filterSelector);
         var value = String(counts[button.filterSelector][button.filterValue === "all" ? "total" : button.filterValue] || 0);
         if (button.filterCount.textContent !== value) button.filterCount.textContent = value;
+    });
+    filterCardsToolbar.querySelectorAll(".job-filter").forEach(function(picker) {
+        picker.refresh();
     });
 }
 
@@ -1098,6 +1166,11 @@ $(function () {
         cardListBindSelect(functionSelect, cardListFunctionItems(columns), function(value) {
             filterCardsFunction = value;
             filterCards();
+        });
+    }
+    if (rendered.matches(".job-list-toolbar")) {
+        bindJobPicker(rendered.querySelector(".card-list-filter"), "Status", rendered.buttons, function(button) {
+            return button.filterValue === filterCardsConfig;
         });
     }
     filterCardsToolbar = rendered;
