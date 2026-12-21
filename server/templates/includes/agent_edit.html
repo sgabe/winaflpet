@@ -1,6 +1,6 @@
 {{define "content"}}
 {{if .agent}}
-<div class="settings-layout"><div class="settings-main">
+<div class="settings-main">
 <form id="editAgent" class="edit agent settings-panel" method="POST" enctype="multipart/form-data" data-validation-summary aria-label="Edit agent">
 
   <p class="form-notice">Editing <strong>{{if trim .agent.Name}}{{.agent.Name}}{{else}}Agent #{{.agent.ID}}{{end}}</strong>. The Secret key field is prefilled with the saved key. Changing it here doesn't change the key on the agent.</p>
@@ -64,38 +64,11 @@
       <small id="statusHelp" class="form-text text-muted">Setting, not connection status</small>
     </div>
     <div class="form-actions-buttons">
-      <a href="/agents/view" class="btn">Cancel</a>
+      <a href="/agents/view#agent-{{.agent.ID}}" class="btn">Cancel</a>
       <button type="submit" form="editAgent" class="btn theme-primary">Save changes</button>
     </div>
   </div>
 </div>
-<aside class="settings-aside agent-check-context" aria-labelledby="agent-edit-aside-heading">
-  <h2 id="agent-edit-aside-heading">Saved connection</h2>
-  <dl>
-    <dt>Name</dt>
-    <dd title="{{if trim .agent.Name}}{{.agent.Name}}{{else}}Agent #{{.agent.ID}}{{end}}">{{if trim .agent.Name}}{{.agent.Name}}{{else}}Agent #{{.agent.ID}}{{end}}</dd>
-    <dt>Agent #</dt>
-    <dd>{{.agent.ID}}</dd>
-    <dt>Host</dt>
-    <dd class="font-monospace" title="{{.agent.Host}}">{{.agent.Host}}</dd>
-    <dt>Port</dt>
-    <dd class="font-monospace" title="{{.agent.Port}}">{{.agent.Port}}</dd>
-    <dt>Configuration</dt>
-    <dd>{{if .agent.Status}}Enabled{{else}}Disabled{{end}}</dd>
-    <dt>Version</dt>
-    <dd>{{if .agent.Version}}{{.agent.Version}}{{else}}Not reported yet{{end}}</dd>
-  </dl>
-  <p class="settings-aside-note">These values reflect the saved settings, not unsaved edits in the form.</p>
-  <p id="agent-check-note">Check saved connection uses the saved host, port and key, not unsaved edits in the form. After a successful check, reload this page to see the latest reported version.</p>
-  {{- if (eq .agent.Status 0) }}
-  <p id="agent-check-help" class="form-text text-muted">Enable and save the agent before checking its connection.</p>
-  {{- end}}
-  <div class="form-notice agent-check-result" role="status" aria-live="polite" hidden><strong class="agent-check-result-label">Last connection check</strong><span class="agent-check-result-message"></span><time class="d-block agent-check-result-time"></time></div>
-  <div class="settings-aside-actions">
-    <a href="/agent/{{.agent.GUID}}/check" class="btn btn-outline theme-secondary action check{{if (eq .agent.Status 0) }} disabled{{end}}" data-method="POST"{{if (eq .agent.Status 0) }} aria-disabled="true" tabindex="-1" aria-describedby="agent-check-help"{{else}} aria-describedby="agent-check-note"{{end}}><i class="fas fa-sync-alt" aria-hidden="true"></i> Check saved connection</a>
-    <a href="/agents/view" class="btn btn-outline theme-secondary">View agents</a>
-  </div>
-</aside></div>
 {{else}}
 {{template "editUnavailable" (dict "title" "Agent unavailable" "pageTitle" .title "list" "agents" "href" "/agents/view" "icon" "fa-server")}}
 {{end}}

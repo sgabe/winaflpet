@@ -30,7 +30,7 @@
 
         <div class="card-header card-summary">
           <h2 class="card-summary-heading" aria-labelledby="agent-title-{{.ID}}">
-          <button type="button" class="card-toggle collapsed" data-bs-toggle="collapse" data-bs-target="#collapse-{{ .ID }}" aria-expanded="false" aria-controls="collapse-{{ .ID }}">
+          <button id="agent-{{.ID}}" type="button" class="card-toggle collapsed" data-bs-toggle="collapse" data-bs-target="#collapse-{{ .ID }}" aria-expanded="false" aria-controls="collapse-{{ .ID }}">
             <span id="agent-title-{{.ID}}" class="card-summary-title name card-title-with-id" title="{{$agentName}}">
               <small class="id {{if .Status}}on{{else}}off{{end}}">{{ .ID }}</small>
               <span class="card-title-name">{{if trim .Name}}{{$agentName}}{{else}}Agent{{end}}</span>

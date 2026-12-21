@@ -19,6 +19,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Report database file access errors at startup instead of panicking.
 - Keep sticky form actions and the footer clear of the phone's bottom safe area.
 
+### Removed
+- Remove the New agent and Edit agent sidebars.
+
 ## [2.2.0] - 2026-12-13
 ### Added
 - Onboarding guidance and refresh account pages.

@@ -74,7 +74,7 @@ $(function () {
 
     var showCheckResult = function(context, success, message) {
         var link = $(context).filter("a.action.check").get(0);
-        var card = link ? link.closest(".card.agent, .agent-check-context") : null;
+        var card = link ? link.closest(".card.agent") : null;
         var result = card ? card.querySelector(".agent-check-result") : null;
         var text = result ? result.querySelector(".agent-check-result-message") : null;
         if (!text) return;
@@ -220,7 +220,7 @@ $(function () {
             }
             var link = this;
             var isCheckAction = $(link).is("a.action.check");
-            var isCheck = isCheckAction && !!link.closest(".card.agent, .agent-check-context");
+            var isCheck = isCheckAction && !!link.closest(".card.agent");
             var fallback = "The action failed.";
             if (isCheck) fallback = "Connection check failed.";
             else if (isCheckAction) fallback = "The selected instance’s state could not be confirmed.";

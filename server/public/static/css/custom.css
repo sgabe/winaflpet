@@ -922,6 +922,10 @@ div:has(> .card.stat) {
 .card-summary .card-summary-badge.is-enabled { color: #15803d; background: #e8f6ee; border-color: #bfe5cd; }
 .card-summary .card-summary-badge.is-disabled { color: #475569; background: #f1f5f9; border-color: #cbd5e1; }
 
+.card.agent .card-toggle {
+  scroll-margin-top: 5rem;
+}
+
 .card.agent .card-summary-badge::before,
 .job-state::before {
   content: "";
@@ -2928,15 +2932,13 @@ footer .version:before {
 .job-stats .badge.theme-warning { background-color: #f59e0b; color: #1f2937; }
 .job-stats .badge.theme-secondary { background-color: #e2e8f0; color: #334155; }
 
-.card-actions .btn.check,
-.agent-check-context .btn.check {
+.card-actions .btn.check {
   width: auto;
   height: auto;
   margin-block: 0;
 }
 
-.card-actions .btn.check::before,
-.agent-check-context .btn.check::before {
+.card-actions .btn.check::before {
   content: none;
 }
 
