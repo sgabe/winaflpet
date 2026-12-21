@@ -19,33 +19,32 @@
                 WinAFL Pet
             </a>
 
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false">
+            <button class="navbar-toggler" type="button" aria-label="Menu" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false">
                 <span class="navbar-toggler-icon" aria-hidden="true"></span>
-                <span>Menu</span>
             </button>
 
             <div class="collapse navbar-collapse" id="navbar">
                 <ul class="nav navbar-nav">
                     <li class="nav-item">
-                        <a class="nav-link {{ if isActive $currentPath "/" }}active{{ end }}" {{ if isActive $currentPath "/" }}aria-current="page" {{ end }}href="/">Home</a>
+                        <a class="nav-link {{ if isActive $currentPath "/" }}active{{ end }}" {{ if isActive $currentPath "/" }}aria-current="page" {{ end }}href="/"><i class="fas fa-home" aria-hidden="true"></i> Home</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link {{ if or (hasPrefix "/agents/" $currentPath) (hasPrefix "/agent/" $currentPath) }}active{{ end }}" {{ if isActive $currentPath "/agents/view" }}aria-current="page" {{ end }}href="/agents/view">Agents</a>
+                        <a class="nav-link {{ if or (hasPrefix "/agents/" $currentPath) (hasPrefix "/agent/" $currentPath) }}active{{ end }}" {{ if isActive $currentPath "/agents/view" }}aria-current="page" {{ end }}href="/agents/view"><i class="fas fa-server" aria-hidden="true"></i> Agents</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link {{ if or (hasPrefix "/jobs/" $currentPath) (hasPrefix "/job/" $currentPath) }}active{{ end }}" {{ if isActive $currentPath "/jobs/view" }}aria-current="page" {{ end }}href="/jobs/view">Jobs</a>
+                        <a class="nav-link {{ if or (hasPrefix "/jobs/" $currentPath) (hasPrefix "/job/" $currentPath) }}active{{ end }}" {{ if isActive $currentPath "/jobs/view" }}aria-current="page" {{ end }}href="/jobs/view"><i class="fas fa-microchip" aria-hidden="true"></i> Jobs</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link {{ if or (isActive $currentPath "/crashes/view") (hasPrefix "/crash/" $currentPath) }}active{{ end }}" {{ if isActive $currentPath "/crashes/view" }}aria-current="page" {{ end }}href="/crashes/view">Crashes</a>
+                        <a class="nav-link {{ if or (isActive $currentPath "/crashes/view") (hasPrefix "/crash/" $currentPath) }}active{{ end }}" {{ if isActive $currentPath "/crashes/view" }}aria-current="page" {{ end }}href="/crashes/view"><i class="fas fa-bug" aria-hidden="true"></i> Crashes</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link {{ if isActive $currentPath "/settings" }}active{{ end }}" {{ if isActive $currentPath "/settings" }}aria-current="page" {{ end }}href="/settings">Settings</a>
+                        <a class="nav-link {{ if isActive $currentPath "/settings" }}active{{ end }}" {{ if isActive $currentPath "/settings" }}aria-current="page" {{ end }}href="/settings"><i class="fas fa-cog" aria-hidden="true"></i> Settings</a>
                     </li>
                     <li class="nav-item nav-mobile-only nav-split">
-                        <a class="nav-link {{ if isActive $currentPath "/user/edit" }}active{{ end }}" {{ if isActive $currentPath "/user/edit" }}aria-current="page" {{ end }}href="/user/edit">Profile</a>
+                        <a class="nav-link {{ if isActive $currentPath "/user/edit" }}active{{ end }}" {{ if isActive $currentPath "/user/edit" }}aria-current="page" {{ end }}href="/user/edit"><i class="fas fa-user" aria-hidden="true"></i> Profile</a>
                     </li>
                     <li class="nav-item nav-mobile-only">
-                        <a class="nav-link" href="/user/logout">Sign out</a>
+                        <a class="nav-link" href="/user/logout"><i class="fas fa-sign-out-alt" aria-hidden="true"></i> Sign out</a>
                     </li>
                 </ul>
             </div>

@@ -82,6 +82,12 @@
   }
 }
 
+@media (980px < width < 1024px) {
+  .navbar > .container {
+    max-width: 960px;
+  }
+}
+
 @media (width > 980px) {
   .navbar .navbar-collapse.collapse,
   .navbar .navbar-collapse.collapse:not(.show) {
@@ -365,6 +371,12 @@ body.login main {
   list-style: none;
 }
 
+.navbar-nav .nav-link {
+  display: flex;
+  align-items: center;
+  gap: .4375rem;
+}
+
 .navbar-dark .nav-link {
   padding: .5rem .65rem;
   border: 0;
@@ -412,9 +424,10 @@ body.login main {
 .navbar-dark .navbar-toggler {
   display: inline-flex;
   align-items: center;
-  gap: .375rem;
-  min-height: 44px;
-  padding: .25rem .6rem;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
   font-size: .875rem;
   border: 1px solid rgba(255, 255, 255, .3);
   border-radius: 6px;
