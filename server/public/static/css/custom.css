@@ -121,6 +121,7 @@
 }
 
 :root {
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
   --bs-link-color: #c2410c;
   --bs-link-hover-color: #9a3412;
 }
@@ -1905,7 +1906,7 @@ div:has(> .card.stat) {
   justify-content: space-between;
   gap: .75rem 1rem;
   position: sticky;
-  bottom: 12px;
+  bottom: calc(12px + var(--safe-bottom));
   z-index: 5;
   margin-top: 18px;
   padding: 14px 18px;
@@ -1916,7 +1917,7 @@ div:has(> .card.stat) {
 }
 
 .settings-panel :is(.form-control, .form-select, .switch input) {
-  scroll-margin-block-end: 6.5rem;
+  scroll-margin-block-end: calc(6.5rem + var(--safe-bottom));
 }
 
 .form-actions .form-field {
@@ -2187,11 +2188,11 @@ form[data-validation-summary] .form-control[aria-invalid="true"]:focus {
     grid-column: 1 / -1;
   }
   .form-actions {
-    bottom: 8px;
+    bottom: calc(8px + var(--safe-bottom));
     padding: 12px;
   }
   .settings-panel :is(.form-control, .form-select, .switch input) {
-    scroll-margin-block-end: 9.5rem;
+    scroll-margin-block-end: calc(9.5rem + var(--safe-bottom));
   }
   .form-actions .form-field {
     flex: 1 1 100%;
@@ -2534,7 +2535,7 @@ form[data-validation-summary] .form-control[aria-invalid="true"]:focus {
 footer {
   margin-top: auto;
   width: 100%;
-  padding: 1rem 0;
+  padding: 1rem 0 calc(1rem + var(--safe-bottom));
   border-top: 1px solid #e2e8f0;
   background-color: #fff;
 }

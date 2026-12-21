@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 - Report database file access errors at startup instead of panicking.
+- Keep sticky form actions and the footer clear of the phone's bottom safe area.
 
 ## [2.2.0] - 2026-12-13
 ### Added
