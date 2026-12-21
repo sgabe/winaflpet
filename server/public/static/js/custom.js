@@ -1799,8 +1799,8 @@ function plotStep(raw, integer) {
     return 10 * power;
 }
 
-function plotTimeStep(span) {
-    var target = span / 5;
+function plotTimeStep(span, intervals) {
+    var target = span / intervals;
     var steps = [1, 2, 5, 10, 15, 30, 60, 120, 300, 600, 900, 1800, 3600, 7200, 10800, 21600, 43200, 86400];
     for (var i = 0; i < steps.length; i++) {
         if (steps[i] >= target) return steps[i];
@@ -1858,17 +1858,7 @@ function plotSample(rows, column, x) {
     return picked;
 }
 
-function plotChart(definition, rows, id, title) {
-    var template = function(templateId) {
-        var source = document.getElementById(templateId);
-        return source && source.content ? source.content.firstElementChild : null;
-    };
-    var chartSource = template("tpl-plot-chart");
-    var legendSource = template("tpl-plot-chart-legend-entry");
-    var rowSource = template("tpl-plot-chart-row");
-    if (!chartSource || !legendSource || !rowSource) throw new Error("Plot chart templates are unavailable.");
-    var width = 1000;
-    var height = definition.height;
+function plotGraphic(definition, rows, stats, id, title, width, height) {
     var left = 64;
     var right = 20;
     var top = 12;
@@ -1878,14 +1868,6 @@ function plotChart(definition, rows, id, title) {
     var first = rows[0][0];
     var last = rows[rows.length - 1][0];
     var span = last - first;
-    var stats = definition.series.map(function(series) {
-        var column = series[1];
-        var max = 0;
-        rows.forEach(function(row) {
-            if (row[column] > max) max = row[column];
-        });
-        return { name: series[0], column: column, color: series[2], first: rows[0][column], max: max, last: rows[rows.length - 1][column] };
-    });
     var max = Math.max.apply(null, stats.map(function(series) { return series.max; }));
     var step = plotStep((max || 1) / 4, definition.integer);
     var yMax = Math.max(step, Math.ceil(max / step) * step);
@@ -1926,7 +1908,7 @@ function plotChart(definition, rows, id, title) {
 
     var ticks = [];
     if (span > 0) {
-        var timeStep = plotTimeStep(span);
+        var timeStep = plotTimeStep(span, Math.max(2, Math.min(5, Math.floor(plotWidth / 72))));
         for (var time = Math.ceil(first / timeStep) * timeStep, count = 0; time <= last && count < 20; time += timeStep, count++) {
             ticks.push(time);
         }
@@ -1953,7 +1935,9 @@ function plotChart(definition, rows, id, title) {
             plotSvg(group, "circle", { class: "plot-chart-point", cx: format(x(first)), cy: format(y(entry.last)), r: 4 });
             return;
         }
-        var points = plotSample(rows, entry.column, x).map(function(i) {
+        // Reuse the samples from the original 1000-unit chart when the viewport changes.
+        if (!entry.samples) entry.samples = plotSample(rows, entry.column, x);
+        var points = entry.samples.map(function(i) {
             return format(x(rows[i][0])) + "," + format(y(rows[i][entry.column]));
         }).join("L");
         if (index === 0) {
@@ -1961,11 +1945,37 @@ function plotChart(definition, rows, id, title) {
         }
         plotSvg(group, "path", { class: "plot-chart-line", d: "M" + points, "vector-effect": "non-scaling-stroke" });
     });
+    return svg;
+}
 
+function plotChart(definition, rows, id, title) {
+    var template = function(templateId) {
+        var source = document.getElementById(templateId);
+        return source && source.content ? source.content.firstElementChild : null;
+    };
+    var chartSource = template("tpl-plot-chart");
+    var legendSource = template("tpl-plot-chart-legend-entry");
+    var rowSource = template("tpl-plot-chart-row");
+    if (!chartSource || !legendSource || !rowSource) throw new Error("Plot chart templates are unavailable.");
+    var stats = definition.series.map(function(series) {
+        var column = series[1];
+        var max = 0;
+        rows.forEach(function(row) {
+            if (row[column] > max) max = row[column];
+        });
+        return { name: series[0], column: column, color: series[2], first: rows[0][column], max: max, last: rows[rows.length - 1][column] };
+    });
     var container = chartSource.cloneNode(true);
     var viewport = container.querySelector(".plot-chart-viewport");
     viewport.setAttribute("aria-label", title + " chart");
-    viewport.appendChild(svg);
+    viewport.style.setProperty("--plot-height", definition.height + "px");
+    var draw = function(width, height) {
+        viewport.replaceChildren(plotGraphic(definition, rows, stats, id, title, width, height));
+    };
+    draw(1000, definition.height);
+    new ResizeObserver(function() {
+        if (viewport.clientWidth && viewport.clientHeight) draw(viewport.clientWidth, viewport.clientHeight);
+    }).observe(viewport);
 
     var legend = container.querySelector(".plot-chart-legend");
     legend.setAttribute("aria-label", title + " legend");
@@ -1988,6 +1998,26 @@ function plotChart(definition, rows, id, title) {
         body.appendChild(row);
     });
     return container;
+}
+
+function bindPlotPreview(figure, container, title) {
+    var dialog = document.getElementById("plot-preview");
+    var expand = figure.querySelector(".plot-expand");
+    var viewport = container.querySelector(".plot-chart-viewport");
+    var legend = container.querySelector(".plot-chart-legend");
+    expand.hidden = false;
+    expand.setAttribute("aria-label", "Enlarge chart: " + title);
+    expand.addEventListener("click", function() {
+        dialog.querySelector("h2").textContent = title;
+        container.style.minHeight = container.offsetHeight + "px";
+        dialog.append(viewport, legend);
+        dialog.addEventListener("close", function() {
+            container.prepend(viewport, legend);
+            container.style.minHeight = "";
+            expand.focus({ preventScroll: true });
+        }, { once: true });
+        dialog.showModal();
+    });
 }
 
 function initPlotRefresh() {
@@ -2122,6 +2152,7 @@ function initPlotRefresh() {
         plotDataLoad(plotUrl.origin + plotUrl.pathname.replace(/[^/]*$/, "plot_data")).then(function(rows) {
             var element = plotChart(chart, rows, "plot-chart-" + index, plotLabel[0]);
             figure.insertBefore(element, message);
+            bindPlotPreview(figure, element, plotLabel[0]);
             rendered = true;
             image.hidden = true;
             message.hidden = true;

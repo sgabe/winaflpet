@@ -30,8 +30,22 @@
     <p>Plots appear after the instance has run long enough to write plot data. Use Refresh plot data to fetch it from the agent.</p>
   </section>
 {{end}}
+<dialog id="plot-preview" aria-labelledby="plot-preview-title">
+  <form method="dialog">
+    <h2 class="plot-figure-title" id="plot-preview-title"></h2>
+    <button type="submit" class="btn btn-outline theme-secondary" aria-label="Close chart" title="Close chart" autofocus><i class="fas fa-times" aria-hidden="true"></i></button>
+  </form>
+</dialog>
 </div>
-<template id="tpl-plot-figure-heading"><h2 class="plot-figure-title"></h2><p class="plot-figure-description"></p></template>
+<template id="tpl-plot-figure-heading">
+  <div class="plot-figure-heading">
+    <div>
+      <h2 class="plot-figure-title"></h2>
+      <p class="plot-figure-description"></p>
+    </div>
+    <button type="button" class="btn btn-outline theme-secondary plot-expand" aria-haspopup="dialog" aria-controls="plot-preview" title="Enlarge chart" hidden><i class="fas fa-expand" aria-hidden="true"></i></button>
+  </div>
+</template>
 <template id="tpl-plot-image-error">
   <p class="plot-refresh-status is-error plot-image-error" role="status" hidden></p>
 </template>
@@ -39,7 +53,7 @@
   <p class="plot-chart-note">Chart data is unavailable. Showing the generated image when available.</p>
 </template>
 <template id="tpl-plot-chart">
-  <div class="plot-chart"><p class="plot-chart-hint">Scroll horizontally to inspect the chart.</p><div class="plot-chart-viewport" tabindex="0" role="region"></div><ul class="plot-chart-legend"></ul><details class="plot-chart-details"><summary>Values as a table</summary><div class="plot-chart-table"><table><caption class="sr-only"></caption><thead><tr><th scope="col">Series</th><th scope="col">First</th><th scope="col">Max</th><th scope="col">Last</th></tr></thead><tbody></tbody></table></div></details></div>
+  <div class="plot-chart"><div class="plot-chart-viewport" role="region"></div><ul class="plot-chart-legend"></ul><details class="plot-chart-details"><summary>Values as a table</summary><div class="plot-chart-table"><table><caption class="sr-only"></caption><thead><tr><th scope="col">Series</th><th scope="col">First</th><th scope="col">Max</th><th scope="col">Last</th></tr></thead><tbody></tbody></table></div></details></div>
 </template>
 <template id="tpl-plot-chart-legend-entry">
   <li><span class="plot-chart-swatch" aria-hidden="true"></span></li>
