@@ -2202,6 +2202,41 @@ $(function () {
 });
 
 $(function () {
+    var toolbar = document.querySelector(".job-list-toolbar");
+    if (!toolbar || !toolbar.querySelector(".job-filter")) return;
+
+    var select = toolbar.querySelector(".card-list-agent select");
+    var columns = document.querySelectorAll("#cards > .col");
+    var counts = new Map([["all", columns.length]]);
+    columns.forEach(function(column) {
+        var id = cardListAgent(column);
+        counts.set(id, (counts.get(id) || 0) + 1);
+    });
+
+    var buttons = Array.from(select.options, function(option) {
+        var button = document.createElement("button");
+        button.type = "button";
+        button.className = "btn btn-outline theme-secondary";
+        button.value = option.value;
+        var label = document.createElement("span");
+        label.className = "card-list-filter-label";
+        label.textContent = option.text;
+        var count = document.createElement("span");
+        count.className = "card-list-filter-count";
+        count.textContent = counts.get(option.value);
+        button.append(label, count);
+        button.addEventListener("click", function() {
+            filterCardsAgent = button.value;
+            filterCards();
+        });
+        return button;
+    });
+    bindJobPicker(select.closest(".card-list-selects"), "Agent", buttons, function(button) {
+        return button.value === filterCardsAgent;
+    });
+});
+
+$(function () {
     var dialog = document.getElementById("job-config-dialog");
     if (!dialog || typeof dialog.showModal !== "function") return;
     var title = document.getElementById("job-config-title");

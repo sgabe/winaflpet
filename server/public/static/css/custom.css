@@ -4162,6 +4162,44 @@ footer .version:before {
   box-sizing: border-box;
 }
 
+.job-list-toolbar:has(.job-filter) {
+  reading-flow: flex-visual;
+}
+
+.job-list-toolbar .job-filter {
+  order: -1;
+}
+
+.job-list-toolbar:has(.job-filter) .card-list-search {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: none;
+}
+
+.job-list-toolbar:has(.job-filter) .card-list-search .form-control,
+.job-list-toolbar:has(.job-filter) .card-fold-tools .btn {
+  min-height: 44px;
+}
+
+@media (max-width: 1023.98px) {
+  .job-list-toolbar .job-filter {
+    order: 1;
+    flex: 1 1 45%;
+  }
+  .job-list-toolbar:has(.job-filter) > .card-list-search {
+    flex-basis: 50%;
+  }
+  .job-list-toolbar .card-list-search-row {
+    flex-basis: 100%;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .job-list-toolbar .job-filter {
+    flex-basis: 100%;
+  }
+}
+
 .card-list-selects,
 .card-list-select {
   display: flex;
