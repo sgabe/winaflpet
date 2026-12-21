@@ -1138,6 +1138,107 @@ $(function () {
     updateCardFoldTools();
 });
 
+$(function () {
+    var key = "crashListReturn";
+    var saved;
+    try {
+        saved = JSON.parse(sessionStorage.getItem(key));
+        sessionStorage.removeItem(key);
+    } catch (error) {
+        return;
+    }
+
+    function remember(state) {
+        try {
+            sessionStorage.setItem(key, JSON.stringify(state));
+        } catch (error) {
+            // Storage can be disabled. Normal navigation still works.
+        }
+    }
+
+    var editor = document.getElementById("editCrash");
+    if (editor && saved && saved.editor === location.pathname) {
+        var listURL = "/crashes/view" + (saved.page > 1 ? "?p=" + saved.page : "");
+        document.querySelectorAll(".page-breadcrumb-parent, .form-actions a[href='/crashes/view']").forEach(function(link) {
+            link.href = listURL;
+            link.addEventListener("click", function() { remember(saved); });
+        });
+        editor.addEventListener("submit", function() { remember(saved); });
+        return;
+    }
+
+    var toolbar = document.querySelector(".crash-list-toolbar");
+    if (!toolbar) return;
+    var cards = document.getElementById("cards");
+    var search = toolbar.querySelector("input[type=search]");
+    var page = Number(new URLSearchParams(location.search).get("p")) || 1;
+
+    cards.addEventListener("click", function(event) {
+        var link = event.target.closest("a.action.edit");
+        if (!link || event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        var panel = link.closest(".collapse");
+        remember({
+            editor: link.pathname,
+            page: page,
+            search: search.value,
+            status: filterCardsConfig,
+            job: filterCardsJob,
+            risk: filterCardsRisk,
+            fn: filterCardsFunction,
+            panel: panel.id,
+            top: panel.closest(".card").getBoundingClientRect().top
+        });
+    });
+
+    if (!saved) return;
+    // A successful POST redirects to the first page without a page number.
+    if (!location.search && Number.isSafeInteger(saved.page) && saved.page > 1) {
+        remember(saved);
+        location.replace("/crashes/view?p=" + saved.page);
+        return;
+    }
+    if (saved.page !== page) return;
+
+    function restoreChoice(name, value) {
+        var select = toolbar.querySelector(".card-list-" + name + " select");
+        if (!select) return value;
+        select.value = value;
+        if (!select.value) select.value = "all";
+        return select.value;
+    }
+
+    search.value = saved.search;
+    filterCardsConfig = restoreChoice("status", saved.status);
+    filterCardsJob = restoreChoice("job", saved.job);
+    filterCardsRisk = restoreChoice("risk", saved.risk);
+    filterCardsFunction = restoreChoice("function", saved.fn);
+    filterCards();
+
+    var panel = document.getElementById(saved.panel);
+    if (!panel || !cards.contains(panel) || panel.closest(".d-none")) {
+        search.focus();
+        return;
+    }
+    var toggle = panel.closest(".card").querySelector(".card-toggle");
+    function focusCard() {
+        toggle.focus({ preventScroll: true });
+        var top = Math.max(80, Math.min(saved.top, window.innerHeight - 120));
+        window.scrollBy({ top: toggle.closest(".card").getBoundingClientRect().top - top, behavior: "instant" });
+    }
+    // Place the filtered cards immediately, then measure the expanded card before scrolling.
+    if ($.fn.masonry) {
+        $(cards).masonry({
+            columnWidth: cards.querySelector(":scope > .col:not(.d-none)"),
+            layoutInstant: true
+        });
+    }
+    panel.addEventListener("shown.bs.collapse", function() {
+        if ($.fn.masonry) $(cards).masonry("layout").masonry("option", { layoutInstant: false });
+        requestAnimationFrame(focusCard);
+    }, { once: true });
+    Collapse.getOrCreateInstance(panel, { toggle: false }).show();
+});
+
 function initSecretToggles() {
     Array.prototype.forEach.call(document.querySelectorAll("[data-secret-toggle]"), function(button) {
         if (button.dataset.secretBound) return;
