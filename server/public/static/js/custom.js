@@ -1997,7 +1997,6 @@ function initPlotRefresh() {
 
     var button = document.getElementById("plot-refresh");
     var status = document.getElementById("plot-refresh-status");
-    var back = document.getElementById("plot-back-link");
     var refreshLabel = button.querySelector(".plot-refresh-label");
     var busy = false;
     var reloadReady = false;
@@ -2016,11 +2015,6 @@ function initPlotRefresh() {
     var plotFids = typeof URLSearchParams === "function" ? new URLSearchParams(window.location.search).getAll("fid") : [];
     var currentFID = plotFids.length === 1 && /^[1-9]\d*$/.test(plotFids[0]) ? Number(plotFids[0]) : 0;
     var viewHref = plotPath ? plotPath.replace(/\/plot$/, "/view") + (Number.isSafeInteger(currentFID) && currentFID > 0 ? "?fid=" + currentFID : "") : "";
-
-    if (back && plotPath) {
-        back.setAttribute("href", viewHref);
-        back.textContent = "Back to run";
-    }
 
     var group = document.querySelector(".plot-toolbar .plot-instance");
     var select = group && group.querySelector("select");

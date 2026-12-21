@@ -3375,17 +3375,6 @@ footer .version:before {
   margin-bottom: 1rem;
 }
 
-.plot-toolbar a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  color: #c2410c;
-}
-
-.plot-toolbar a:hover {
-  color: #9a3412;
-}
-
 .plot-toolbar .btn {
   min-width: 44px;
   min-height: 44px;
