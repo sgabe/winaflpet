@@ -186,6 +186,15 @@
     <script src="/static/js/lifecycle.js"></script>
 </body>
 </html>
+{{define "cardListSearch"}}
+  <div class="card-list-search-row">
+    <div class="card-list-search">
+      <svg class="card-list-search-icon" width="14" height="14" fill="currentColor" aria-hidden="true" focusable="false"><use xlink:href="/static/svg/bootstrap-icons.svg#search"/></svg>
+      <input id="search" class="form-control" type="search" autocomplete="off" placeholder="{{.hint}}" title="{{.hint}}" aria-label="{{.label}}">
+    </div>
+    <div class="card-fold-tools"><button type="button" class="btn btn-outline theme-secondary" aria-controls="cards" aria-pressed="false">Expand all</button></div>
+  </div>
+{{end}}
 {{define "cardListResults"}}
   <div class="card-list-results">
     <span role="status" aria-live="polite">{{.}} on this page</span>

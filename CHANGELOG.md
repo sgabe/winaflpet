@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Store plots under the configured data directory.
 - Open a compact, right-aligned navigation menu on smaller screens.
 - Adjust the sign-in form for narrow screens and landscape displays.
+- Keep Search and Expand all together on the Agents, Jobs and Crashes pages.
 
 ### Fixed
 - Report database file access errors at startup instead of panicking.

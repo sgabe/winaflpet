@@ -3818,10 +3818,16 @@ footer .version:before {
 .card-fold-tools {
   display: flex;
   flex: 0 0 auto;
-  margin-left: auto;
+  white-space: nowrap;
 }
 
-.card-fold-tools .btn,
+.card-fold-tools .btn {
+  min-width: 6.5rem;
+  min-height: 44px;
+  padding-inline: .5rem;
+  font-size: .875rem;
+}
+
 .card-list-filter .btn {
   min-width: 44px;
   min-height: 44px;
@@ -3846,10 +3852,18 @@ footer .version:before {
   box-shadow: 0 1px 3px rgba(15, 23, 42, .04);
 }
 
+.card-list-search-row {
+  display: flex;
+  flex: 1 1 320px;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
 .card-list-search {
-  flex: 1 1 180px;
-  min-width: 180px;
-  max-width: 360px;
+  position: relative;
+  flex: 1;
+  min-width: 0;
 }
 
 .card-list-search .form-control {
@@ -3981,11 +3995,9 @@ footer .version:before {
   .card-list-selects { width: 100%; flex-wrap: wrap; }
   .card-list-select { flex: 1 1 100%; }
   .card-list-select .form-select { flex: 1; max-width: none; font-size: 16px; }
-  .card-list-search { flex-basis: 100%; min-width: 0; max-width: none; }
-}
-
-:is(.crash-list-toolbar, .agent-list-toolbar, .job-list-toolbar) .card-list-search {
-  position: relative;
+  .card-list-search-row { flex-basis: 100%; }
+  .agent-list-toolbar .card-list-filter { width: 100%; }
+  .agent-list-toolbar .card-list-filter .btn { flex: 1 1 auto; justify-content: center; }
 }
 
 :is(.crash-list-toolbar, .agent-list-toolbar, .job-list-toolbar) .card-list-search-icon {
@@ -3999,6 +4011,7 @@ footer .version:before {
 
 :is(.crash-list-toolbar, .agent-list-toolbar, .job-list-toolbar) .card-list-search .form-control {
   padding-inline-start: 32px;
+  text-overflow: ellipsis;
 }
 
 :is(.crash-list-toolbar, .agent-list-toolbar, .job-list-toolbar) .card-list-search .form-control:focus {
@@ -4050,11 +4063,9 @@ footer .version:before {
 }
 
 @media (min-width: 1280px) {
-  .card-list-toolbar { flex-wrap: nowrap; }
   .card-list-selects,
   .card-list-select { flex-shrink: 1; }
   .card-list-select .form-label { flex: 0 0 auto; white-space: nowrap; }
-  .card-list-search { min-width: 140px; }
 }
 
 @media (max-width: 320px) {
