@@ -1,8 +1,6 @@
 {{define "content"}}
 {{if .job}}
-{{$jobName := printf "Job #%d" .job.ID}}{{if trim .job.Name}}{{$jobName = .job.Name}}{{end}}
 {{$agentName := printf "Agent #%d" .job.AgentID}}{{with .agent}}{{if trim .Name}}{{$agentName = .Name}}{{end}}{{end}}
-<div class="settings-layout">
 <div class="settings-main">
 <div class="settings-panel">
 {{if .can_upload}}
@@ -78,23 +76,6 @@
       {{if .can_upload}}<button type="submit" form="replaceInputFiles" class="btn theme-primary">Replace input files</button>{{end}}
     </div>
   </div>
-</div>
-<aside class="settings-aside" aria-labelledby="jobInputAsideTitle">
-  <h2 id="jobInputAsideTitle">Job summary</h2>
-  <dl>
-    <dt>Name</dt>
-    <dd title="{{$jobName}}">{{$jobName}}</dd>
-    <dt>Job #</dt>
-    <dd>{{.job.ID}}</dd>
-    <dt>Agent</dt>
-    <dd title="{{$agentName}}">{{$agentName}}</dd>
-    <dt>Input</dt>
-    <dd><code>{{.job.Input}}</code></dd>
-    <dt>Availability</dt>
-    <dd>{{if .can_upload}}Upload available{{else}}Upload unavailable{{end}}</dd>
-  </dl>
-  <p class="settings-aside-note">These values reflect the saved job configuration, not unsaved edits.</p>
-</aside>
 </div>
 {{end}}
 {{end}}

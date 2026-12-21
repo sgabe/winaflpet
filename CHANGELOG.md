@@ -26,7 +26,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Keep sticky form actions and the footer clear of the phone's bottom safe area.
 
 ### Removed
-- New agent and Edit agent sidebars.
+- New agent, Edit agent, About export files and Job summary sidebars.
 - Summary from Edit crash and restore the previous list context when returning to Crashes.
 
 ## [2.2.0] - 2026-12-13
