@@ -18,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Show available crash actions directly on each card as color-coded icons.
 - Replace the Jobs status buttons with a single selector showing counts for the current page.
 - Match the Agent selector to Status and stack both below Search and Expand all on phones.
+- Show equal-sized status marks on folded job cards and numbered tiles on expanded cards.
 
 ### Fixed
 - Report database file access errors at startup instead of panicking.

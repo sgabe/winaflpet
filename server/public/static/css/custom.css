@@ -1821,6 +1821,99 @@ div:has(> .card.stat) {
   }
 }
 
+.card.job .card-toggle {
+  height: auto;
+  min-height: 75px;
+}
+
+.card.job .card-summary-meta {
+  grid-column: 1 / -1;
+}
+
+.card.job:has(.card-toggle[aria-expanded="true"]) {
+  outline: 2px solid #c2410c;
+}
+
+.job-instance-marks {
+  display: flex;
+  grid-column: 1 / -1;
+  flex-wrap: wrap;
+  gap: 3px;
+  min-width: 0;
+}
+
+.job-instance-marks:empty,
+.card-toggle[aria-expanded="true"] .job-instance-marks {
+  display: none;
+}
+
+.job-instance-marks > span {
+  box-sizing: border-box;
+  flex: 0 0 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: #d97706;
+}
+
+.job-instance-marks [data-state="running"] {
+  background: #15803d;
+}
+
+.job-instance-marks [data-state="stopped"] {
+  background: #94a3b8;
+}
+
+.job-instance-marks :is([data-state="failed"], [data-state="stop failed"]) {
+  background: #b91c1c;
+  border-radius: 50%;
+}
+
+.job-instance-marks :is([data-state="unknown"], .is-stale) {
+  background: transparent;
+  border: 1px dashed #64748b;
+}
+
+.card.job .instance-progress {
+  display: flex;
+  gap: 6px;
+}
+
+.card.job .instance-progress .instance-indicator {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 44px;
+  min-width: 44px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0;
+  border-radius: 6px;
+  border-bottom-width: 4px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.card.job .instance-indicator .instance-label::after,
+.card.job .instance-indicator.job-start:enabled .instance-label::before {
+  content: none;
+}
+
+.card.job .instance-indicator:is(.state-failed, .state-stop_failed) .instance-label::after {
+  display: inline;
+  content: " !";
+}
+
+.card.job .instance-indicator:is(.state-unknown, .is-stale) .instance-label::after {
+  display: inline;
+  content: " ?";
+}
+
+@media (min-width: 992px) and (pointer: fine) {
+  .card.job .instance-indicator:focus-visible::after {
+    bottom: calc(100% + 4px);
+  }
+}
+
 .card-body h6 {
   float: left;
 }

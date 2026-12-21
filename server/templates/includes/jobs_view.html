@@ -57,7 +57,8 @@
               <span class="card-summary-label" title="{{$agentLabel}}" data-list-label="{{$agentDetail}}">@ {{if and $agent (trim $agent.Name)}}<span class="host">{{$agentLabel}}</span>{{else}}{{$agentLabel}}{{end}}</span>
               {{if .HasAlert}}<span class="job-alert-state" title="Email alert enabled for this job"><i class="fas fa-bell" aria-hidden="true"></i> Alert on</span>{{end}}
             </span>
-            <span class="card-summary-count job-running" title="Running instances have not been observed yet.">Status unknown</span>
+            <span class="job-instance-marks" role="img"></span>
+            <span class="job-running" hidden title="Running instances have not been observed yet.">Status unknown</span>
           </button>
           </h2>
         </div>

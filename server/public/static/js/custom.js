@@ -1065,6 +1065,33 @@ $(function () {
     });
 });
 
+$(function () {
+    document.querySelectorAll(".card.job").forEach(function(card) {
+        var tiles = card.querySelector(".instance-progress");
+        var marks = card.querySelector(".job-instance-marks");
+        function syncMarks() {
+            var labels = tiles.querySelectorAll(".instance-label");
+            var summary = [];
+            var fragment = document.createDocumentFragment();
+            labels.forEach(function(label) {
+                var mark = document.createElement("span");
+                mark.dataset.state = label.dataset.state;
+                mark.title = "Instance " + label.textContent + ": " + label.dataset.state;
+                if (label.parentElement.classList.contains("is-stale")) {
+                    mark.classList.add("is-stale");
+                    mark.title += " (stale)";
+                }
+                summary.push(mark.title);
+                fragment.appendChild(mark);
+            });
+            marks.replaceChildren(fragment);
+            marks.setAttribute("aria-label", summary.join(", "));
+        }
+        new MutationObserver(syncMarks).observe(tiles, { childList: true });
+        syncMarks();
+    });
+});
+
 function cardFoldItems(cards) {
     var items = [];
     Array.prototype.forEach.call(cards.children, function(column) {
