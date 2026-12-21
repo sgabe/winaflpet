@@ -21,6 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Show equal-sized status marks on folded job cards and numbered tiles on expanded cards.
 - Replace the More menu on job cards with right-aligned icons for available actions.
 - Use one Show definitions switch that starts off and keeps its setting when switching instances.
+- Arrange the Job overview in two columns on phones and use icon-only actions at all widths.
 
 ### Fixed
 - Report database file access errors at startup instead of panicking.
