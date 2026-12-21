@@ -26,6 +26,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 - Report database file access errors at startup instead of panicking.
 - Keep sticky form actions and the footer clear of the phone's bottom safe area.
+- Keep the Plots breadcrumb linked to the selected instance while the job name loads or is unavailable.
 
 ### Removed
 - New agent, Edit agent, About export files and Job summary sidebars.

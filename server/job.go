@@ -534,6 +534,7 @@ func plotJob(c *gin.Context) {
 			"context":   "danger",
 			"plotState": "unavailable",
 			"title":     "Plots",
+			"path":      c.Request.URL.Path,
 		})
 		return
 	}
@@ -545,6 +546,7 @@ func plotJob(c *gin.Context) {
 			"context":   "danger",
 			"plotState": "unavailable",
 			"title":     "Plots",
+			"path":      c.Request.URL.Path,
 		})
 		return
 	}

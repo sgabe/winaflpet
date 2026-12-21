@@ -2024,6 +2024,17 @@ function initPlotRefresh() {
 
     var group = document.querySelector(".plot-toolbar .plot-instance");
     var select = group && group.querySelector("select");
+
+    var current = document.querySelector(".page-breadcrumbs .page-breadcrumb-current");
+    var crumbLink;
+    if (viewHref && crumbSource && current) {
+        var crumb = crumbSource.cloneNode(true);
+        crumbLink = crumb.querySelector(".page-breadcrumb-job");
+        crumbLink.setAttribute("href", viewHref);
+        crumbLink.textContent = "Job view";
+        current.before(crumb);
+    }
+
     if (plotPath && Number.isSafeInteger(currentFID) && currentFID > 0 && select && typeof fetch === "function" && typeof URL === "function") {
         var jobPath = plotPath.replace(/\/plot$/, "");
         fetch(jobPath + "/export", { method: "GET", cache: "no-store", credentials: "same-origin", headers: { Accept: "application/json" } }).then(function(response) {
@@ -2038,14 +2049,7 @@ function initPlotRefresh() {
             var banner = data.banner.replace(/\s+/g, " ").trim();
             var name = data.name.replace(/\s+/g, " ").trim();
 
-            var current = document.querySelector(".page-breadcrumbs .page-breadcrumb-current");
-            if (name && crumbSource && current && current.parentNode && !current.parentNode.querySelector(".page-breadcrumb-job")) {
-                var crumb = crumbSource.cloneNode(true);
-                var crumbLink = crumb.querySelector(".page-breadcrumb-job");
-                crumbLink.setAttribute("href", viewHref);
-                crumbLink.textContent = name;
-                current.parentNode.insertBefore(crumb, current);
-            }
+            if (name && crumbLink) crumbLink.textContent = name;
 
             var option = function(fid) {
                 var item = new Option((banner || "Instance ") + fid, String(fid));
