@@ -3381,30 +3381,40 @@ footer .version:before {
 }
 
 .page-heading > .plot-toolbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 44px;
+  align-self: center;
   gap: .5rem;
+  width: 318px;
   margin-bottom: 0;
   max-width: 100%;
 }
 
 #plot-refresh {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: .5rem;
+  width: 44px;
+  height: 44px;
+  grid-column: 2;
+  padding: 0;
+  background-color: #fff;
+  color: #0f172a;
 }
 
-.page-heading > .plot-toolbar .btn {
-  min-height: 38px;
-  background-color: #fff;
+#plot-refresh[aria-busy="true"] {
+  cursor: wait;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  #plot-refresh[aria-busy="true"] i {
+    animation: fa-spin 1s linear infinite;
+  }
 }
 
 .plot-instance {
+  position: relative;
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: .5rem;
+  grid-column: 1;
   min-width: 0;
-  max-width: 100%;
 }
 
 .plot-instance[hidden] {
@@ -3412,20 +3422,24 @@ footer .version:before {
 }
 
 .plot-instance .form-label {
+  position: absolute;
+  left: .75rem;
   margin: 0;
-  color: #64748b;
-  font-size: .875rem;
+  padding-right: .75rem;
+  border-right: 1px solid #cbd5e1;
+  color: #475569;
+  font-size: .8125rem;
   font-weight: 500;
+  pointer-events: none;
 }
 
 .plot-instance .form-select {
-  box-sizing: border-box;
-  flex: 0 1 160px;
-  width: 160px;
+  width: 100%;
   min-width: 0;
-  max-width: 100%;
-  min-height: 38px;
+  min-height: 44px;
+  padding-left: 5.75rem;
   background-color: #fff;
+  font-size: 1rem;
   text-overflow: ellipsis;
 }
 
@@ -3442,17 +3456,17 @@ footer .version:before {
 }
 
 @media (max-width: 767.98px) {
-  .page-heading > .plot-toolbar .btn,
-  .plot-instance .form-select {
-    min-height: 44px;
+  .page-heading:has(> .plot-toolbar) {
+    gap: .5rem;
+    margin-bottom: .75rem;
   }
-  .plot-instance {
-    flex: 1 1 100%;
+
+  .page-heading:has(> .plot-toolbar) h1 {
+    font-size: clamp(1.375rem, 7vw, 1.75rem);
   }
-  .plot-instance .form-select {
-    flex: 1 1 12rem;
-    width: auto;
-    max-width: 100%;
+
+  .page-heading > .plot-toolbar {
+    width: 100%;
   }
 }
 

@@ -22,6 +22,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Replace the More menu on job cards with right-aligned icons for available actions.
 - Use one Show definitions switch that starts off and keeps its setting when switching instances.
 - Arrange the Job overview in two columns on phones and use icon-only actions at all widths.
+- Keep the instance selector and Refresh plot data icon together on small screens.
 
 ### Fixed
 - Report database file access errors at startup instead of panicking.
