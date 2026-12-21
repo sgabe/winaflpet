@@ -1047,39 +1047,54 @@ div:has(> .card.stat) {
 }
 
 .agent-card-actions {
-  justify-content: flex-start;
+  gap: 0;
 }
 
-.agent-card-connection,
-.agent-card-management {
-  display: flex;
-  flex-wrap: wrap;
+.agent-card-actions .form-text {
+  margin: 0 auto 0 0;
+}
+
+.card-actions .action-icon {
+  display: inline-flex;
+  flex: none;
   align-items: center;
-  gap: .5rem;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 44px;
+  height: 44px;
+  border: 4px solid transparent;
+  border-radius: 11px;
+  background: #fff padding-box;
+  box-shadow: inset 0 0 0 1px #cbd5e1;
+  font-size: 15px;
+  text-decoration: none;
 }
 
-.agent-card-connection {
-  text-align: left;
+.card-actions .action-icon.check {
+  color: #1d4ed8;
 }
 
-.agent-card-management {
-  margin-inline-start: auto;
+.card-actions .action-icon.edit {
+  color: #a52a2a;
 }
 
-.agent-card-actions .btn {
-  padding-inline: 13px;
-  font-size: 13.5px;
+.card-actions .action-icon.delete {
+  color: #b91c1c;
 }
 
-.agent-card-actions .btn:not(.disabled):not(:hover):not(:active) {
-  border-color: #cbd5e1;
-  background-color: #fff;
+.card-actions .action-icon.disabled {
+  color: #94a3b8;
+  background-color: #f1f5f9;
+  pointer-events: none;
 }
 
-@media (min-width: 768px) and (pointer: fine) {
-  .agent-card-actions .btn:not(.d-none) {
-    min-height: 38px;
-  }
+.card-actions .action-icon:not(.disabled):is(:hover, :focus-visible) {
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+
+.card-actions .action-icon:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
 }
 
 .card-actions .btn + .btn {
