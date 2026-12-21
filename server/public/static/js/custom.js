@@ -647,13 +647,6 @@ $(function () {
     var stats = document.querySelector("#content.job-stats");
     if (!stats) return;
 
-    ["shown.bs.collapse", "hidden.bs.collapse"].forEach(function(name) {
-        stats.addEventListener(name, function(e) {
-            var trigger = stats.querySelector('[aria-controls="' + e.target.id + '"]');
-            if (trigger) trigger.setAttribute("aria-expanded", String(e.target.classList.contains("show")));
-        });
-    });
-
     var template = function(id) {
         var source = document.getElementById(id);
         return source && source.content ? source.content.firstElementChild : null;
@@ -744,9 +737,7 @@ $(function () {
             hint.remove();
         }
 
-        var accordion = stats.querySelector(".accordion");
-        var anchor = accordion && accordion.parentNode ? accordion : panels[0];
-        anchor.parentNode.insertBefore(toolbar, anchor);
+        stats.prepend(toolbar);
     }
 
     if (!panels.length) return;

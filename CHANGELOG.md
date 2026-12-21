@@ -28,6 +28,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Removed
 - New agent, Edit agent, About export files and Job summary sidebars.
 - Summary from Edit crash and restore the previous list context when returning to Crashes.
+- Keep the selected instance's statistics expanded and remove the collapse arrow from Job view.
 
 ## [2.2.0] - 2026-12-13
 ### Added

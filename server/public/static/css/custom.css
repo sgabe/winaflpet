@@ -827,11 +827,6 @@ div:has(> .card.stat) {
   min-width: min(225px, calc(100% - 30px));
 }
 
-.card.fuzzer .card-header .job-instance-heading {
-  margin: 0;
-  cursor: pointer;
-}
-
 .card .list-group-item {
   padding-left: 0;
   padding-right: 0;
@@ -2906,6 +2901,8 @@ footer .version:before {
   flex: 1 1 16rem;
   min-width: 0;
   margin: 0;
+  padding: .75rem;
+  color: #0f172a;
   font-size: 1.05rem;
   font-weight: 600;
 }
@@ -2943,30 +2940,8 @@ footer .version:before {
   accent-color: #c2410c;
 }
 
-.job-stats .card.fuzzer > .collapse > .card-body {
+.job-stats .card.fuzzer > .stat > .card-body {
   padding: 0;
-}
-
-.job-stats .job-instance-toggle {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: .75rem;
-  width: 100%;
-  min-height: 48px;
-  padding: .75rem;
-  border: 0;
-  border-radius: 9px 9px 0 0;
-  background: transparent;
-  color: #0f172a;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-
-.job-stats .job-instance-toggle:focus-visible {
-  outline: 2px solid #c2410c;
-  outline-offset: -2px;
 }
 
 .job-stats .job-instance-name {
