@@ -1,5 +1,5 @@
 {{define "content"}}
-<div class="settings-layout"><div class="settings-main">
+<div class="settings-main">
 <form id="editUser" class="settings-panel" method="POST" enctype="multipart/form-data" action="/user/edit" aria-label="Profile">
 
   <fieldset class="settings-section">
@@ -66,16 +66,4 @@
     </div>
   </div>
 </div>
-<aside class="settings-aside profile-aside" aria-labelledby="profile-aside-heading">
-  <h2 id="profile-aside-heading">Signed in</h2>
-  <dl>
-    <dt>Username</dt>
-    <dd>{{.user.UserName}}</dd>
-    <dt>Alerts to</dt>
-    <dd>{{if .user.Email}}{{.user.Email}}{{else}}Not set{{end}}</dd>
-  </dl>
-  <div class="settings-aside-actions">
-    <a href="/user/logout" class="btn btn-outline theme-secondary"><i class="fas fa-sign-out-alt" aria-hidden="true"></i> Sign out</a>
-  </div>
-</aside></div>
 {{end}}

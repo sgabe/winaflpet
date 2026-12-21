@@ -1,8 +1,8 @@
 {{define "content"}}
-<div class="settings-layout"><div class="settings-main">
+<div class="settings-main">
 <form id="editSettings" class="settings-panel" method="POST" action="/settings" data-validation-summary aria-label="Email alerts">
 
-  <p class="form-notice settings-notice"><i class="fas fa-envelope" aria-hidden="true"></i><span>Enable alerts from a job card (More → Enable email alert). Messages are sent to the email address in your <a href="/user/edit">Profile</a>. Fields marked * are required.</span></p>
+  <p class="form-notice settings-notice"><i class="fas fa-envelope" aria-hidden="true"></i><span>Enable alerts with the bell on a running job card. Messages are sent to the email address in your <a href="/user/edit">Profile</a>. Fields marked * are required.</span></p>
 
   <fieldset class="settings-section">
     <legend>SMTP server</legend>
@@ -73,17 +73,4 @@
     </div>
   </div>
 </div>
-<aside class="settings-aside" aria-labelledby="settings-aside-heading">
-  <h2 id="settings-aside-heading">How alerts work</h2>
-  <ol>
-    <li>Enable an email alert from a running job card.</li>
-    <li>WinAFL Pet checks the job for new crashes at the configured interval.</li>
-    <li>New findings are sent to the email address in your profile.</li>
-  </ol>
-  <p>Active alerts pick up saved changes at their next scheduled check.</p>
-  <div class="settings-aside-actions">
-    <a href="/jobs/view" class="btn btn-outline theme-secondary">View jobs</a>
-    <a href="/user/edit" class="btn btn-outline theme-secondary">Edit profile</a>
-  </div>
-</aside></div>
 {{end}}

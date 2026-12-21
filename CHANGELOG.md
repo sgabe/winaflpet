@@ -31,7 +31,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Keep the Plots breadcrumb linked to the selected instance while the job name loads or is unavailable.
 
 ### Removed
-- New agent, Edit agent, About export files and Job summary sidebars.
+- New agent, Edit agent, About export files, How alerts work, Signed in and Job summary sidebars.
 - Summary from Edit crash and restore the previous list context when returning to Crashes.
 - Keep the selected instance's statistics expanded and remove the collapse arrow from Job view.
 - Duplicate Back to run link from Plots. Use the job name in the breadcrumb to return to Job view.
