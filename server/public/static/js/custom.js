@@ -1070,6 +1070,13 @@ $(function () {
             filterCards();
         });
     }
+    var statusSelect = rendered.querySelector(".card-list-status select");
+    if (statusSelect) {
+        cardListBindSelect(statusSelect, [], function(value) {
+            filterCardsConfig = value;
+            filterCards();
+        });
+    }
     var jobSelect = rendered.querySelector(".card-list-job select");
     if (jobSelect) {
         cardListBindSelect(jobSelect, cardListJobItems(columns).sort(function(a, b) {

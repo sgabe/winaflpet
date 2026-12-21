@@ -4092,6 +4092,59 @@ footer .version:before {
  }
 }
 
+.crash-list-toolbar {
+  flex-wrap: wrap;
+}
+
+.crash-list-toolbar .card-list-selects {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  flex: 0 0 100%;
+}
+
+.crash-list-toolbar .card-list-select {
+  position: relative;
+}
+
+.crash-list-toolbar .card-list-select .form-label {
+  position: absolute;
+  left: 10px;
+  width: 66px;
+  border-right: 1px solid #cbd5e1;
+  color: #475569;
+  font-size: 13px;
+  pointer-events: none;
+}
+
+.crash-list-toolbar .card-list-select .form-select {
+  width: 100%;
+  max-width: none;
+  min-height: 44px;
+  padding-inline: 86px 10px;
+  font-size: 16px;
+}
+
+.crash-list-toolbar .form-select:has(option:checked:not([value="all"])) {
+  border-color: #c2410c;
+  background-color: #fff4ed;
+}
+
+.crash-list-toolbar option {
+  background-color: #fff;
+}
+
+@media (max-width: 1199.98px) {
+  .crash-list-toolbar .card-list-selects {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 767.98px) {
+  .crash-list-toolbar .card-list-selects {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 .card.crash .card-summary-badge.is-verified,
 .verification-badge.is-verified { color: #15803d; background: #e8f6ee; border-color: #bfe5cd; }
 .card.crash .card-summary-badge.is-unverified,

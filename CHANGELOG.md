@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Adjust the sign-in form for narrow screens and landscape displays.
 - Keep Search and Expand all together on the Agents, Jobs and Crashes pages.
 - Group agent actions on the right of each card using compact, color-coded icons.
+- Show Status, Job, Risk and Function as four visible dropdowns on the Crashes page.
 
 ### Fixed
 - Report database file access errors at startup instead of panicking.
