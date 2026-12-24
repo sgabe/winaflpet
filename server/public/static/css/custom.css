@@ -3635,7 +3635,8 @@ footer .version:before {
 }
 
 @media (max-width: 767.98px) {
-  .page-breadcrumbs:has(+ .job-view-heading) {
+  .page-breadcrumbs:has(+ .job-view-heading),
+  .page-breadcrumbs:has(+ .page-heading > .plot-toolbar) {
     margin-bottom: 0;
   }
 
