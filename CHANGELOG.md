@@ -24,6 +24,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Use one Show definitions switch that starts off and keeps its setting when switching instances.
 - Arrange the Job overview in two columns on phones and use icon-only actions at all widths.
 - Keep the instance selector and Refresh plot data icon together on small screens.
+- Place actions beside the title on Agents, Jobs and Crashes and reduce top spacing on phones.
 
 ### Fixed
 - Report database file access errors at startup instead of panicking.
