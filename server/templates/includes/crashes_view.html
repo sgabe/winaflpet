@@ -42,10 +42,10 @@
       <div class="card-list-select card-list-status">
         <label class="form-label" for="card-list-status-select">Status</label>
         <select class="form-select" id="card-list-status-select" autocomplete="off">
-          <option value="all">All statuses ({{len .crashes}})</option>
-          <option value="unverified">Unverified ({{$unverified}})</option>
-          <option value="verified">Verified ({{$verified}})</option>
-          <option value="unavailable">Unavailable ({{$unavailable}})</option>
+          <option value="all" aria-label="All statuses ({{len .crashes}})" title="All statuses ({{len .crashes}})">All statuses</option>
+          <option value="unverified" aria-label="Unverified ({{$unverified}})" title="Unverified ({{$unverified}})">Unverified</option>
+          <option value="verified" aria-label="Verified ({{$verified}})" title="Verified ({{$verified}})">Verified</option>
+          <option value="unavailable" aria-label="Unavailable ({{$unavailable}})" title="Unavailable ({{$unavailable}})">Unavailable</option>
         </select>
       </div>
       <div class="card-list-select card-list-job"><label class="form-label" for="card-list-job-select">Job</label><select class="form-select" id="card-list-job-select" autocomplete="off"><option value="all">All jobs</option></select></div>
