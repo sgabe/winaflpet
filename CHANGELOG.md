@@ -27,6 +27,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Place actions beside the title on Agents, Jobs and Crashes and reduce top spacing on phones.
 - Give Search and filters more room by removing the surrounding panel on phones.
 - Reorder filters on wider screens and keep Search and Expand all together with 44 px controls.
+- Show counts in badges beside All, Enabled and Disabled on Agents.
 
 ### Fixed
 - Report database file access errors at startup instead of panicking.

@@ -4461,12 +4461,6 @@ footer .version:before {
   box-sizing: border-box;
 }
 
-.agent-list-toolbar [data-status="disabled"] .card-list-filter-dot {
-  background: transparent;
-  border: 1.5px solid #94a3b8;
-  box-sizing: border-box;
-}
-
 .job-list-toolbar:has(.job-filter) {
   reading-flow: flex-visual;
 }
@@ -4585,24 +4579,41 @@ footer .version:before {
   box-shadow: 0 0 0 3px rgba(37, 99, 235, .2);
 }
 
-:is(.crash-list-toolbar, .agent-list-toolbar, .job-list-toolbar) .card-list-filter {
-  border-color: transparent;
-  background: #e5e9f0;
+.agent-list-toolbar .card-list-filter {
+  gap: 4px;
+  border: 0;
+  background: #f7f9fc;
 }
 
-:is(.crash-list-toolbar, .agent-list-toolbar, .job-list-toolbar) .card-list-filter .btn {
-  color: #475569;
+.agent-list-toolbar .card-list-filter .btn {
+  padding-inline: 10px;
+  font-size: 14px;
+  color: #122038;
 }
 
-:is(.crash-list-toolbar, .agent-list-toolbar, .job-list-toolbar) .card-list-filter .btn:hover {
-  color: #0f172a;
+.agent-list-toolbar .card-list-filter .btn:hover {
+  background: #edf1f7;
 }
 
-:is(.crash-list-toolbar, .agent-list-toolbar, .job-list-toolbar) .card-list-filter .btn[aria-pressed="true"] {
-  border-color: transparent;
+.agent-list-toolbar .card-list-filter .btn[aria-pressed="true"] {
+  border-color: #b8c6d6;
   background: #fff;
-  color: #0f172a;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, .1);
+  color: #122038;
+  box-shadow: 0 1px 2px rgb(15 23 42 / .1);
+}
+
+.agent-list-toolbar .card-list-filter-count {
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: #edf1f7;
+  font-size: 12px;
+}
+
+@media (max-width: 369.98px) {
+  .agent-list-toolbar .card-list-filter .btn {
+    padding-inline: 4px;
+    font-size: 12px;
+  }
 }
 
 :is(.crash-list-toolbar, .agent-list-toolbar, .job-list-toolbar) .card-list-filter-count {
