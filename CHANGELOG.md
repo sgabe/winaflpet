@@ -30,6 +30,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Show counts in badges beside All, Enabled and Disabled on Agents.
 - Shorten visible crash status options while keeping counts in accessible labels and tooltips.
 - Clarify Status and Agent labels, use singular and plural job counts and enlarge choices on phones.
+- Use down and up chevrons, orange borders on open cards, white action rows and consistent status colors.
 
 ### Fixed
 - Report database file access errors at startup instead of panicking.
