@@ -4471,36 +4471,62 @@ footer .version:before {
   reading-flow: flex-visual;
 }
 
-.job-list-toolbar .job-filter {
-  order: -1;
-}
-
-.job-list-toolbar:has(.job-filter) .card-list-search {
-  flex: 1 1 0;
-  min-width: 0;
-  max-width: none;
-}
-
-.job-list-toolbar:has(.job-filter) .card-list-search .form-control,
-.job-list-toolbar:has(.job-filter) .card-fold-tools .btn {
-  min-height: 44px;
-}
-
-@media (max-width: 1023.98px) {
+@media (min-width: 768px) {
   .job-list-toolbar .job-filter {
-    order: 1;
-    flex: 1 1 45%;
+    order: -1;
+    flex: 0 0 278px;
   }
-  .job-list-toolbar:has(.job-filter) > .card-list-search {
-    flex-basis: 50%;
-  }
+
   .job-list-toolbar .card-list-search-row {
+    flex: 1;
+  }
+
+  .card-list-toolbar {
+    column-gap: 14px;
+  }
+
+  .card-fold-tools .btn {
+    min-width: 108px;
+  }
+
+  .job-list-toolbar .card-fold-tools .btn {
+    min-width: 116px;
+    font-size: 1rem;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 991.98px) {
+  .agent-list-toolbar .card-list-search-row,
+  .agent-list-toolbar .card-list-filter {
     flex-basis: 100%;
   }
+
+  .agent-list-toolbar .card-list-filter .btn {
+    flex: 1;
+    justify-content: center;
+  }
 }
 
-@media (max-width: 767.98px) {
+@media (min-width: 992px) {
+  .agent-list-toolbar {
+    reading-flow: flex-visual;
+  }
+
+  .agent-list-toolbar .card-list-filter {
+    order: -1;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1023.98px) {
   .job-list-toolbar .job-filter {
+    flex: 1 1 45%;
+  }
+
+  .job-list-toolbar {
+    column-gap: 10px;
+  }
+
+  .job-list-toolbar .card-list-search-row {
     flex-basis: 100%;
   }
 }
@@ -4585,20 +4611,9 @@ footer .version:before {
 }
 
 @media (min-width: 768px) {
-  :is(.crash-list-toolbar, .agent-list-toolbar, .job-list-toolbar) .card-list-filter .btn {
-    min-height: 28px;
-    padding: 0 10px;
-    font-size: 12.5px;
-  }
-  :is(.crash-list-toolbar, .agent-list-toolbar, .job-list-toolbar) .card-list-search .form-control,
-  :is(.crash-list-toolbar, .job-list-toolbar) .card-list-select .form-select {
-    min-height: 38px;
-  }
-  :is(.crash-list-toolbar, .agent-list-toolbar, .job-list-toolbar) .card-fold-tools .btn {
-    display: inline-flex;
-    align-items: center;
-    min-height: 38px;
-    padding-block: 0;
+  .card-list-toolbar .card-list-search .form-control {
+    background-color: #f7f9fc;
+    font-size: 1rem;
   }
 }
 
