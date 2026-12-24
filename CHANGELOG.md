@@ -29,6 +29,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Report database file access errors at startup instead of panicking.
 - Keep sticky form actions and the footer clear of the phone's bottom safe area.
 - Keep the Plots breadcrumb linked to the selected instance while the job name loads or is unavailable.
+- Keep the focused confirmation checkbox and its label above the sticky action bar on Upload inputs.
 
 ### Removed
 - New agent, Edit agent, About export files, How alerts work, Signed in and Job summary sidebars.

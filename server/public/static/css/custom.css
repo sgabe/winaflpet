@@ -2239,7 +2239,7 @@ body.login main {
   box-shadow: 0 1px 2px rgba(15, 23, 42, .06), 0 1px 3px rgba(15, 23, 42, .08);
 }
 
-.settings-panel :is(.form-control, .form-select, .switch input) {
+.settings-panel :is(.form-control, .form-select, .switch input, .input-replace-confirm input) {
   scroll-margin-block-end: calc(6.5rem + var(--safe-bottom));
 }
 
@@ -2514,7 +2514,7 @@ form[data-validation-summary] .form-control[aria-invalid="true"]:focus {
     bottom: calc(8px + var(--safe-bottom));
     padding: 12px;
   }
-  .settings-panel :is(.form-control, .form-select, .switch input) {
+  .settings-panel :is(.form-control, .form-select, .switch input, .input-replace-confirm input) {
     scroll-margin-block-end: calc(9.5rem + var(--safe-bottom));
   }
   .form-actions .form-field {
