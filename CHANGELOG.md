@@ -32,6 +32,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Clarify Status and Agent labels, use singular and plural job counts and enlarge choices on phones.
 - Use down and up chevrons, orange borders on open cards, white action rows and consistent status colors.
 - Shorten the Plots heading and the instance count label in Job view.
+- Improve light-mode contrast for text, alerts, controls, status indicators and charts.
 
 ### Fixed
 - Report database file access errors at startup instead of panicking.
