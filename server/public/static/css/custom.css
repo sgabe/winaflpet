@@ -4187,6 +4187,40 @@ footer .version:before {
   font-variant-numeric: tabular-nums;
 }
 
+@media (max-width: 767.98px) {
+  .card-list-toolbar {
+    gap: 8px;
+    padding: 0;
+    margin-bottom: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .card-list-results {
+    min-height: 48px;
+    margin: 0;
+    font-size: 13px;
+  }
+
+  .job-list-toolbar + .card-list-results {
+    min-height: 42px;
+  }
+
+  .card-list-search input::placeholder {
+    font-size: 13px;
+  }
+
+  .card-list-search input:placeholder-shown {
+    padding-inline-end: 5px;
+  }
+
+  .card-fold-tools .btn {
+    min-width: 102px;
+    padding-inline: 8px;
+  }
+}
+
 .card-list-results .btn {
   min-height: 44px;
   font-size: inherit;
@@ -4511,7 +4545,7 @@ footer .version:before {
   inset-inline-start: 10px;
   top: 50%;
   transform: translateY(-50%);
-  color: #94a3b8;
+  color: #475569;
   pointer-events: none;
 }
 
