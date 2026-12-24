@@ -408,8 +408,9 @@ function bindJobPicker(source, label, buttons, selected) {
     var dialog = picker.querySelector("dialog");
     var choices = picker.querySelector(".job-filter-choices");
     picker.querySelector(".job-filter-prefix").textContent = label;
-    dialog.querySelector("h2").textContent = label;
-    dialog.setAttribute("aria-label", label);
+    var heading = "Filter by " + label.toLowerCase();
+    dialog.querySelector("h2").textContent = heading;
+    dialog.setAttribute("aria-label", heading);
     source.replaceWith(picker);
     buttons.forEach(function(button) { choices.appendChild(button); });
 
@@ -419,6 +420,7 @@ function bindJobPicker(source, label, buttons, selected) {
             button.setAttribute("aria-pressed", String(button === current));
         });
         var text = current.querySelector(".card-list-filter-label").textContent;
+        if (current.dataset.status === "all") text = "All jobs";
         trigger.querySelector(".job-filter-label").textContent = text;
         trigger.querySelector(".job-filter-count").textContent = current.querySelector(".card-list-filter-count").textContent;
         trigger.classList.toggle("is-filtered", current !== buttons[0]);
@@ -2265,7 +2267,8 @@ $(function () {
         label.textContent = option.text;
         var count = document.createElement("span");
         count.className = "card-list-filter-count";
-        count.textContent = counts.get(option.value);
+        var total = counts.get(option.value);
+        count.textContent = total + (total === 1 ? " job" : " jobs");
         button.append(label, count);
         button.addEventListener("click", function() {
             filterCardsAgent = button.value;

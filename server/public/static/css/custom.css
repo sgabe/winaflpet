@@ -4269,7 +4269,11 @@ footer .version:before {
 }
 
 .job-filter-prefix {
-  padding-right: 12px;
+  flex: none;
+  min-width: 50px;
+  margin-right: 6px;
+  padding-right: 13px;
+  text-align: left;
   border-right: 1px solid #cbd5e1;
   color: #475569;
   font-size: 13px;
@@ -4277,16 +4281,19 @@ footer .version:before {
 }
 
 .job-filter-label {
+  font-weight: 600;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .job-filter-count {
+  flex: none;
+  white-space: nowrap;
   padding: 2px 6px;
   border-radius: 5px;
-  background: #f1f5f9;
-  font-size: 13px;
+  background: #edf1f7;
+  font-size: 12px;
 }
 
 .job-filter-trigger .fa-chevron-down {
@@ -4354,6 +4361,8 @@ footer .version:before {
 
 .job-filter-choices .card-list-filter-count {
   margin-left: auto;
+  flex: none;
+  font-size: 14px;
 }
 
 .job-filter-choices .btn:hover {
@@ -4380,8 +4389,8 @@ footer .version:before {
 
 @media (min-width: 768px) {
   .job-filter-dialog {
-    inset: min(var(--filter-top), max(8px, 100dvh - 390px)) auto auto clamp(8px, var(--filter-left), 100vw - 324px);
-    width: 316px;
+    inset: min(var(--filter-top), max(8px, 100dvh - 390px)) auto auto clamp(8px, var(--filter-left), 100vw - 312px);
+    width: 304px;
     max-height: min(374px, 100dvh - 16px);
     margin: 0;
     border-radius: 12px;
@@ -4395,6 +4404,20 @@ footer .version:before {
 @media (max-width: 767.98px) {
   .job-filter {
     flex-basis: 100%;
+  }
+
+  .job-filter-heading {
+    padding-bottom: 8px;
+  }
+
+  .job-filter-choices {
+    gap: 4px;
+  }
+
+  .job-filter-dialog .job-filter-choices .btn {
+    gap: 11px;
+    min-height: 50px;
+    font-size: 15px;
   }
 }
 
