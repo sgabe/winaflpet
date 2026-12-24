@@ -2238,10 +2238,19 @@ function initPlotRefresh() {
 $(function () {
     var cards = document.getElementById("cards");
     if (!cards) return;
-    cards.addEventListener("job-list-status-change", function () {
+    cards.addEventListener("job-list-status-change", function (event) {
         var search = document.getElementById("search");
-        if (filterCardsConfig !== "all" || (search && search.value && String(search.value).trim())) filterCards();
-        else updateCardListToolbar();
+        if (filterCardsConfig === "all" && !(search && search.value.trim())) {
+            updateCardListToolbar();
+            return;
+        }
+
+        var hadFocus = event.target.contains(document.activeElement);
+        filterCards();
+        if (hadFocus && event.target.closest(".d-none")) {
+            var target = filterCardsConfig === "all" ? search : filterCardsToolbar.querySelector(".job-filter-trigger");
+            target.focus();
+        }
     });
 });
 
