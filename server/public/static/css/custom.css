@@ -3794,9 +3794,7 @@ footer .version:before {
   max-width: 100%;
   min-height: 44px;
   padding: 0 .75rem;
-  border: 1px solid #cbd5e1;
   border-radius: 6px;
-  background-color: #f8fafc;
   color: #334155;
   font-weight: 500;
   text-decoration: none;
@@ -3806,7 +3804,6 @@ footer .version:before {
 .settings-navigation .settings-navigation-link:hover,
 .settings-navigation .settings-navigation-link:focus-visible,
 .settings-navigation .settings-navigation-link[aria-current="location"] {
-  border-color: #c2410c;
   color: #9a3412;
 }
 
