@@ -5,6 +5,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+## [2.3.0] - 2026-12-25
 ### Added
 - Icons to navigation links and an icon-only menu button.
 - Fit charts, legends and value tables to the available width.
@@ -396,7 +398,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Redirect logged in users to jobs when page was not found.
 - Improved template renderer to use layouts.
 
-[Unreleased]: https://github.com/sgabe/winaflpet/compare/v2.2.0...HEAD
+[Unreleased]: https://github.com/sgabe/winaflpet/compare/v2.3.0...HEAD
+[2.3.0]: https://github.com/sgabe/winaflpet/releases/tag/v2.3.0
 [2.2.0]: https://github.com/sgabe/winaflpet/releases/tag/v2.2.0
 [2.1.0]: https://github.com/sgabe/winaflpet/releases/tag/v2.1.0
 [2.0.0]: https://github.com/sgabe/winaflpet/releases/tag/v2.0.0
