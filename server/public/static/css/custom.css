@@ -3136,7 +3136,7 @@ footer .version:before {
   align-items: center;
   height: auto;
   padding: 0;
-  background-color: #fff;
+  background-color: var(--pet-panel, #fff);
 }
 
 .job-stats .card.fuzzer > .card-header .job-instance-heading {
@@ -3144,7 +3144,7 @@ footer .version:before {
   min-width: 0;
   margin: 0;
   padding: .75rem;
-  color: #0f172a;
+  color: var(--pet-text, #0f172a);
   font-size: 1.05rem;
   font-weight: 600;
 }
@@ -3163,7 +3163,7 @@ footer .version:before {
   width: 44px;
   min-height: 44px;
   padding: 0;
-  color: #0f172a;
+  color: var(--pet-text, #0f172a);
 }
 
 .job-stats .job-instance-actions .btn.check .bi {
@@ -3186,7 +3186,7 @@ footer .version:before {
   margin: 0;
   font-size: .875rem;
   font-weight: 500;
-  color: #334155;
+  color: var(--pet-neutral, #334155);
   cursor: pointer;
 }
 
@@ -3208,7 +3208,7 @@ footer .version:before {
 
 .job-stats .job-instance-pid {
   font-weight: 400;
-  color: #64748b;
+  color: var(--pet-subtle, #64748b);
 }
 
 .job-stats .job-stat-grid {
@@ -3227,7 +3227,7 @@ footer .version:before {
 }
 
 .job-stats .job-stat-grid > .card.stat + .card.stat {
-  border-top: 1px solid #e2e8f0;
+  border-top: 1px solid var(--pet-line, #e2e8f0);
 }
 
 @media (min-width: 768px) and (max-width: 1180px) {
@@ -3235,7 +3235,7 @@ footer .version:before {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .job-stats .job-stat-grid > .card.stat:nth-child(even) {
-    border-left: 1px solid #e2e8f0;
+    border-left: 1px solid var(--pet-line, #e2e8f0);
   }
   .job-stats .job-stat-grid > .card.stat:nth-child(2) {
     border-top: 0;
@@ -3248,7 +3248,7 @@ footer .version:before {
   }
   .job-stats .job-stat-grid > .card.stat + .card.stat {
     border-top: 0;
-    border-left: 1px solid #e2e8f0;
+    border-left: 1px solid var(--pet-line, #e2e8f0);
   }
 }
 
@@ -3263,7 +3263,7 @@ footer .version:before {
   letter-spacing: .05em;
   line-height: 1.4;
   text-transform: uppercase;
-  color: #64748b;
+  color: var(--pet-subtle, #64748b);
 }
 
 .job-stats .card.stat > .card-body {
@@ -3279,10 +3279,10 @@ footer .version:before {
   padding: .375rem 0;
   border-width: 1px 0 0;
   border-style: solid;
-  border-color: #eef2f6;
+  border-color: var(--pet-line, #eef2f6);
   background-color: transparent;
   font-size: .875rem;
-  color: #334155;
+  color: var(--pet-neutral, #334155);
 }
 
 .job-stats .card.stat .list-group-item:first-child {
@@ -3294,7 +3294,7 @@ footer .version:before {
   margin: 0 0 0 auto;
   font-size: .8125rem;
   font-weight: 600;
-  color: #0f172a;
+  color: var(--pet-text, #0f172a);
   text-align: right;
   white-space: normal;
   overflow-wrap: anywhere;
@@ -3311,11 +3311,11 @@ footer .version:before {
   overflow-wrap: anywhere;
 }
 
-.job-stats .badge.theme-primary { background-color: #1d4ed8; color: #fff; }
-.job-stats .badge.theme-success { background-color: #15803d; color: #fff; }
-.job-stats .badge.theme-danger { background-color: #b91c1c; color: #fff; }
-.job-stats .badge.theme-warning { background-color: #f59e0b; color: #1f2937; }
-.job-stats .badge.theme-secondary { background-color: #e2e8f0; color: #334155; }
+.job-stats .badge.theme-primary { background-color: var(--pet-info-bg, #1d4ed8); color: var(--pet-info, #fff); }
+.job-stats .badge.theme-success { background-color: var(--pet-success-bg, #15803d); color: var(--pet-success, #fff); }
+.job-stats .badge.theme-danger { background-color: var(--pet-error-bg, #b91c1c); color: var(--pet-error, #fff); }
+.job-stats .badge.theme-warning { background-color: var(--pet-warning-bg, #f59e0b); color: var(--pet-warning, #1f2937); }
+.job-stats .badge.theme-secondary { background-color: var(--pet-inset, #e2e8f0); color: var(--pet-neutral, #334155); }
 
 .card-actions .btn.check {
   width: auto;
@@ -3336,9 +3336,9 @@ footer .version:before {
   min-width: 0;
   margin: 0 0 1rem;
   padding: 1rem;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--pet-line, #e2e8f0);
   border-radius: 10px;
-  background-color: #fff;
+  background-color: var(--pet-panel, #fff);
 }
 
 @media (min-width: 1200px) {
@@ -3355,7 +3355,7 @@ footer .version:before {
   margin: 0 0 .125rem;
   font-size: .75rem;
   font-weight: 600;
-  color: #64748b;
+  color: var(--pet-subtle, #64748b);
 }
 
 .job-overview dd {
@@ -3363,7 +3363,7 @@ footer .version:before {
   max-width: 100%;
   margin: 0;
   font-size: .875rem;
-  color: #1f2937;
+  color: var(--pet-text, #1f2937);
   white-space: normal;
   overflow-wrap: anywhere;
 }
@@ -3375,24 +3375,33 @@ footer .version:before {
 }
 
 .job-overview dd a {
-  color: #c2410c;
+  color: var(--pet-link, #c2410c);
 }
 
 .job-overview dd a:hover {
-  color: #9a3412;
+  color: var(--pet-link-hover, #9a3412);
 }
 
 .job-overview dd a:focus-visible {
-  outline: 2px solid #c2410c;
+  outline: 2px solid var(--pet-focus, #c2410c);
   outline-offset: 2px;
+}
+
+[data-bs-theme="dark"] #plots {
+  --pet-axis: #849ebc;
+  --pet-series-1: #83baff;
+  --pet-series-2: #85ddb5;
+  --pet-series-3: #eabe7b;
+  --pet-series-4: #fb98b4;
+  --pet-series-5: #c0a3ff;
 }
 
 #plots .plot-figure {
   margin: 0 0 1rem;
   padding: .75rem;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--pet-line, #e2e8f0);
   border-radius: 10px;
-  background-color: #fff;
+  background-color: var(--pet-panel, #fff);
   text-align: center;
 }
 
@@ -3400,7 +3409,7 @@ footer .version:before {
   margin: 0;
   font-size: 1rem;
   font-weight: 600;
-  color: #0f172a;
+  color: var(--pet-text, #0f172a);
   text-align: left;
   overflow-wrap: anywhere;
 }
@@ -3408,7 +3417,7 @@ footer .version:before {
 #plots .plot-figure-description {
   margin: .125rem 0 0;
   font-size: .8125rem;
-  color: #64748b;
+  color: var(--pet-subtle, #64748b);
   text-align: left;
   overflow-wrap: anywhere;
 }
@@ -3429,11 +3438,11 @@ footer .version:before {
 }
 
 #plots .plot-figure a {
-  color: #c2410c;
+  color: var(--pet-link, #c2410c);
 }
 
 #plots .plot-figure a:hover {
-  color: #9a3412;
+  color: var(--pet-link-hover, #9a3412);
 }
 
 #plots .plot-figure-heading,
@@ -3450,7 +3459,7 @@ footer .version:before {
   width: 44px;
   height: 44px;
   padding: 0;
-  color: #0f172a;
+  color: var(--pet-text, #0f172a);
 }
 
 #plot-preview {
@@ -3461,9 +3470,9 @@ footer .version:before {
   max-height: none;
   margin: auto;
   padding: .75rem;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--pet-line, #e2e8f0);
   border-radius: 12px;
-  background: #fff;
+  background: var(--pet-panel, #fff);
   overscroll-behavior: contain;
 }
 
@@ -3474,13 +3483,13 @@ footer .version:before {
 }
 
 #plot-preview::backdrop {
-  background: rgb(7 18 37 / .58);
+  background: var(--pet-overlay, rgb(7 18 37 / .58));
 }
 
 #plot-preview form {
   position: sticky;
   top: 0;
-  background-color: #fff;
+  background-color: var(--pet-panel, #fff);
 }
 
 #plots .plot-chart {
@@ -3503,17 +3512,17 @@ footer .version:before {
 }
 
 #plots .plot-chart-grid line {
-  stroke: #e2e8f0;
+  stroke: var(--pet-line, #e2e8f0);
   stroke-width: 1;
 }
 
 #plots .plot-chart-axis {
-  stroke: #77869b;
+  stroke: var(--pet-axis, #77869b);
   stroke-width: 1;
 }
 
 #plots .plot-chart-tick {
-  fill: #475569;
+  fill: var(--pet-subtle, #475569);
   font-size: 14px;
   font-variant-numeric: tabular-nums;
 }
@@ -3537,16 +3546,16 @@ footer .version:before {
 }
 
 #plots .plot-chart-axis-label {
-  fill: #475569;
+  fill: var(--pet-subtle, #475569);
   font-size: 14px;
   font-weight: 600;
 }
 
-#plots .plot-series-1 { --plot-series: #2563eb; }
-#plots .plot-series-2 { --plot-series: #334155; }
-#plots .plot-series-3 { --plot-series: #77869b; }
-#plots .plot-series-4 { --plot-series: #be185d; }
-#plots .plot-series-5 { --plot-series: #7c3aed; }
+#plots .plot-series-1 { --plot-series: var(--pet-series-1, #2563eb); }
+#plots .plot-series-2 { --plot-series: var(--pet-series-2, #334155); }
+#plots .plot-series-3 { --plot-series: var(--pet-series-3, #77869b); }
+#plots .plot-series-4 { --plot-series: var(--pet-series-4, #be185d); }
+#plots .plot-series-5 { --plot-series: var(--pet-series-5, #7c3aed); }
 
 #plots .plot-chart-legend {
   display: flex;
@@ -3556,7 +3565,7 @@ footer .version:before {
   padding: 0;
   list-style: none;
   font-size: .8125rem;
-  color: #334155;
+  color: var(--pet-neutral, #334155);
 }
 
 #plots .plot-chart-legend li {
@@ -3579,24 +3588,24 @@ footer .version:before {
 #plots .plot-chart-details {
   margin-top: .25rem;
   font-size: .8125rem;
-  color: #334155;
+  color: var(--pet-neutral, #334155);
 }
 
 #plots .plot-chart-details summary {
   box-sizing: border-box;
   min-height: 44px;
   padding: .625rem 0;
-  color: #c2410c;
+  color: var(--pet-link, #c2410c);
   font-weight: 500;
   cursor: pointer;
 }
 
 #plots .plot-chart-details summary:hover {
-  color: #9a3412;
+  color: var(--pet-link-hover, #9a3412);
 }
 
 #plots .plot-chart-details summary:focus-visible {
-  outline: 2px solid #c2410c;
+  outline: 2px solid var(--pet-focus, #c2410c);
   outline-offset: 2px;
 }
 
@@ -3614,7 +3623,7 @@ footer .version:before {
 #plots .plot-chart-table th,
 #plots .plot-chart-table td {
   padding: .375rem .5rem;
-  border-top: 1px solid #e2e8f0;
+  border-top: 1px solid var(--pet-line, #e2e8f0);
   text-align: right;
   white-space: nowrap;
 }
@@ -3622,7 +3631,7 @@ footer .version:before {
 #plots .plot-chart-table thead th {
   border-top: 0;
   font-weight: 600;
-  color: #64748b;
+  color: var(--pet-subtle, #64748b);
 }
 
 #plots .plot-chart-table th:first-child {
@@ -3632,7 +3641,7 @@ footer .version:before {
 
 #plots .plot-chart-table tbody th {
   font-weight: 500;
-  color: #0f172a;
+  color: var(--pet-text, #0f172a);
 }
 
 @media (max-width: 767.98px) {
@@ -3669,7 +3678,7 @@ footer .version:before {
 #plots .plot-chart-note {
   margin: .5rem 0 0;
   font-size: .8125rem;
-  color: #475569;
+  color: var(--pet-subtle, #475569);
   text-align: left;
   overflow-wrap: anywhere;
 }
@@ -3702,8 +3711,8 @@ footer .version:before {
   height: 44px;
   grid-column: 2;
   padding: 0;
-  background-color: #fff;
-  color: #0f172a;
+  background-color: var(--pet-panel, #fff);
+  color: var(--pet-text, #0f172a);
 }
 
 #plot-refresh[aria-busy="true"] {
@@ -3733,8 +3742,8 @@ footer .version:before {
   left: .75rem;
   margin: 0;
   padding-right: .75rem;
-  border-right: 1px solid #cbd5e1;
-  color: #475569;
+  border-right: 1px solid var(--pet-line, #cbd5e1);
+  color: var(--pet-subtle, #475569);
   font-size: .8125rem;
   font-weight: 500;
   pointer-events: none;
@@ -3745,7 +3754,7 @@ footer .version:before {
   min-width: 0;
   min-height: 44px;
   padding-left: 5.75rem;
-  background-color: #fff;
+  background-color: var(--pet-inset, #fff);
   font-size: 1rem;
   text-overflow: ellipsis;
 }
@@ -3780,24 +3789,24 @@ footer .version:before {
 .plot-refresh-status {
   margin: 0 0 1rem;
   padding: .5rem .75rem;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--pet-line, #e2e8f0);
   border-radius: 6px;
-  background-color: #f8fafc;
-  color: #334155;
+  background-color: var(--pet-inset, #f8fafc);
+  color: var(--pet-neutral, #334155);
   font-size: .875rem;
   overflow-wrap: anywhere;
 }
 
 .plot-refresh-status.is-error {
-  border-color: #fca5a5;
-  background-color: #fef2f2;
-  color: #991b1b;
+  border-color: var(--pet-danger-border, #fca5a5);
+  background-color: var(--pet-error-bg, #fef2f2);
+  color: var(--pet-error, #991b1b);
 }
 
 .plot-refresh-status.is-info {
-  border-color: #cbd5e1;
-  background-color: #f1f5f9;
-  color: #334155;
+  border-color: var(--pet-line, #cbd5e1);
+  background-color: var(--pet-inset, #f1f5f9);
+  color: var(--pet-neutral, #334155);
 }
 
 .job-stats-toolbar {
@@ -3812,13 +3821,13 @@ footer .version:before {
 .job-stats-toolbar-label {
   min-width: 0;
   font-weight: 600;
-  color: #334155;
+  color: var(--pet-neutral, #334155);
 }
 
 .job-stats-toolbar-hint {
   min-width: 0;
   font-size: .875rem;
-  color: #475569;
+  color: var(--pet-subtle, #475569);
 }
 
 .job-stats .card.stat .job-stat-definition {
@@ -3826,7 +3835,7 @@ footer .version:before {
   margin-top: .125rem;
   font-size: .8125rem;
   line-height: 1.4;
-  color: #475569;
+  color: var(--pet-subtle, #475569);
   overflow-wrap: anywhere;
 }
 
@@ -3844,9 +3853,9 @@ footer .version:before {
   width: 100%;
   margin-bottom: 1rem;
   padding: .75rem;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--pet-line, #e2e8f0);
   border-radius: 10px;
-  background-color: #fff;
+  background-color: var(--pet-panel, #fff);
 }
 
 @media (max-width: 767.98px) {
@@ -3916,8 +3925,8 @@ footer .version:before {
   padding: 0;
   border: 1px solid var(--control-border);
   border-radius: 8px;
-  background-color: #f8fafc;
-  color: #1f2937;
+  background-color: var(--pet-inset, #f8fafc);
+  color: var(--pet-text, #1f2937);
   font: inherit;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
@@ -3925,28 +3934,28 @@ footer .version:before {
 }
 
 .job-instance-tile:hover {
-  border-color: #c2410c;
+  border-color: var(--pet-brand, #c2410c);
 }
 
 .job-instance-tile[aria-pressed="true"] {
-  border-color: #c2410c;
-  background-color: #fff1e8;
-  box-shadow: inset 0 0 0 1px #c2410c;
-  color: #9a3412;
+  border-color: var(--pet-brand, #c2410c);
+  background-color: var(--pet-selected, #fff1e8);
+  box-shadow: inset 0 0 0 1px var(--pet-brand, #c2410c);
+  color: var(--pet-link-hover, #9a3412);
 }
 
 .job-instance-tile:focus-visible {
-  outline: 2px solid #c2410c;
+  outline: 2px solid var(--pet-focus, #c2410c);
   outline-offset: 2px;
 }
 
 .job-instance-tile:disabled,
 .job-instance-tile:disabled:hover {
   border-style: dashed;
-  border-color: #94a3b8;
-  background-color: #f1f5f9;
+  border-color: var(--pet-muted, #94a3b8);
+  background-color: var(--pet-inset, #f1f5f9);
   box-shadow: none;
-  color: #64748b;
+  color: var(--pet-subtle, #64748b);
   cursor: not-allowed;
 }
 
@@ -3962,15 +3971,15 @@ footer .version:before {
 }
 
 .job-instance-tile.is-available .job-instance-tile-mark {
-  background-color: #475569;
+  background-color: var(--pet-subtle, #475569);
 }
 
 .job-instance-tile.is-available[aria-pressed="true"] .job-instance-tile-mark {
-  background-color: #c2410c;
+  background-color: var(--pet-brand, #c2410c);
 }
 
 .job-instance-tile.is-missing .job-instance-tile-mark {
-  border: 1.5px solid #64748b;
+  border: 1.5px solid var(--pet-subtle, #64748b);
   background-color: transparent;
 }
 

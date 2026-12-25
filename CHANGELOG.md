@@ -43,6 +43,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Reduce the width of Delete all crashes while retaining its height.
 - Adapt cards, filters and status indicators to dark mode.
 - Adapt forms, validation messages and file controls to dark mode.
+- Adapt job statistics and plots to dark mode.
 
 ### Fixed
 - Report database file access errors at startup instead of panicking.
