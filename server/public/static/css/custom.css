@@ -1780,6 +1780,7 @@ div:has(> .card.stat) {
 }
 
 .card.job .job-instances {
+  container-type: inline-size;
   margin: 0 0 1rem;
   padding: .625rem .75rem;
   border: 1px solid #e2e8f0;
@@ -1961,21 +1962,39 @@ div:has(> .card.stat) {
 }
 
 .card.job .instance-progress {
+  --tile-size: 28px;
+  --tile-gap: 4px;
   display: flex;
-  gap: 6px;
+  justify-content: center;
+  gap: var(--tile-gap);
+  max-width: calc(10 * var(--tile-size) + 9 * var(--tile-gap));
+  margin-inline: auto;
+}
+
+@container (width < 316px) {
+  .card.job .instance-progress {
+    --tile-size: 25px;
+    --tile-gap: 3px;
+  }
+}
+
+@media (any-pointer: coarse) {
+  .card.job .instance-progress {
+    --tile-size: 44px;
+  }
 }
 
 .card.job .instance-progress .instance-indicator {
   display: inline-grid;
   place-items: center;
-  flex: 0 0 44px;
-  min-width: 44px;
-  height: 44px;
-  min-height: 44px;
+  flex: 0 0 var(--tile-size);
+  min-width: var(--tile-size);
+  height: var(--tile-size);
+  min-height: var(--tile-size);
   padding: 0;
   border-radius: 6px;
   border-bottom-width: 4px;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 600;
   line-height: 1;
 }
