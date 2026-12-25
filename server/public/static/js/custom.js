@@ -2312,7 +2312,9 @@ $(function () {
     var syncEdit = function() {
         if (!edit) return false;
         var href = source && source.isConnected ? source.getAttribute("href") : "";
-        var available = !!href && !source.classList.contains("disabled") && !source.classList.contains("d-none") && !source.hasAttribute("disabled") && source.getAttribute("aria-disabled") !== "true";
+        // An offline job may still be editable through the summary.
+        var available = !!href && !source.classList.contains("disabled") && !source.hasAttribute("disabled") && source.getAttribute("aria-disabled") !== "true";
+        if (!available && document.activeElement === edit) close.focus();
         if (available) edit.setAttribute("href", href);
         else edit.removeAttribute("href");
         edit.hidden = !available;
@@ -2392,7 +2394,7 @@ $(function () {
     });
 
     dialog.addEventListener("close", function() {
-        var target = trigger;
+        var target = source && source.getClientRects().length ? source : trigger;
         trigger = null;
         if (observer) observer.disconnect();
         observer = null;

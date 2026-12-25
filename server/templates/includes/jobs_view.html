@@ -93,6 +93,9 @@
             <button type="button" class="action-icon job-stop d-none" title="Stop" aria-label="Stop: {{$jobLabel}}">
               <i class="fas fa-stop" aria-hidden="true"></i>
             </button>
+            <a href="/job/{{.GUID}}/edit" class="action-icon action edit d-none disabled" title="Edit configuration" aria-label="Edit configuration: {{$jobLabel}}">
+              <i class="fas fa-sliders-h" aria-hidden="true"></i>
+            </a>
             <button type="button" class="action-icon job-config" aria-haspopup="dialog" aria-controls="job-config-dialog" aria-label="Configuration: {{$jobLabel}}" title="Configuration">
               <i class="fas fa-sliders-h" aria-hidden="true"></i>
             </button>
@@ -112,9 +115,6 @@
             </a>
             <a href="/job/{{.GUID}}/export" class="action-icon action export" title="Export configuration" aria-label="Export configuration: {{$jobLabel}}">
               <i class="fas fa-file-export" aria-hidden="true"></i>
-            </a>
-            <a href="/job/{{.GUID}}/edit" class="action-icon action edit" title="Edit" aria-label="Edit: {{$jobLabel}}">
-              <i class="fas fa-pen" aria-hidden="true"></i>
             </a>
             <a href="/job/{{.GUID}}" class="action-icon action delete" data-method="DELETE" data-confirm-title="Delete job?" data-confirm-message="Delete job “{{.Name}}” (#{{.ID}}) from WinAFL Pet? This can't be undone." title="Delete" aria-label="Delete: {{$jobLabel}}">
               <i class="fas fa-trash-alt" aria-hidden="true"></i>

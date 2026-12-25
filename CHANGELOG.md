@@ -37,6 +37,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Show elapsed time since the last statistics update and keep the exact UTC timestamp in a tooltip.
 - Center numbered instance buttons in rows of up to ten on expanded job cards.
 - Use the same machine icon on Job and Agent cards.
+- Open Edit configuration directly for confirmed idle and editable jobs.
 
 ### Fixed
 - Report database file access errors at startup instead of panicking.

@@ -5,6 +5,7 @@ $(function () {
         var progress = card.find(".job-progress"), instances = card.find(".instance-progress");
         var command = $("<div class='job-command-status small' role='status'>").insertAfter(progress);
         var running = card.find(".job-running");
+        var summary = card.find(".job-config"), edit = card.find(".action.edit");
         var lastSnapshot = null, pendingStop = false, epoch = 0, renderedInstances = "", commandUnconfirmed = false;
         function notify(message, context) {
             commandUnconfirmed = context === "danger";
@@ -15,14 +16,20 @@ $(function () {
                 .addClass("theme-" + context).find(".message").text(message);
         }
         function active(s) { return ["queued", "starting", "bootstrapping", "running", "stopping", "stop_failed"].indexOf(s) >= 0; }
-        function controls(anyActive, anyRunning) {
+        function configuration(available, confirmed) {
+            var direct = available && confirmed;
+            var moveFocus = (direct ? summary : edit).is(":focus");
+            edit.toggleClass("disabled", !available).toggleClass("d-none", !direct);
+            summary.toggleClass("d-none", direct);
+            if (moveFocus) (direct ? edit : summary).trigger("focus");
+        }
+        function controls(anyActive, anyRunning, canEdit, confirmed) {
             var blocked = busy || pendingStop;
             card.find(".job-start[data-fid='0']").toggleClass("d-none", anyActive).removeClass("disabled").prop("disabled", blocked || startUnconfirmed);
             card.find(".job-stop").toggleClass("d-none", !anyActive && !pendingStop).prop("disabled", busy);
             card.find(".view,.alarm,.collect,.download").toggleClass("d-none", !anyRunning);
-            // Upload follows Edit and Delete exactly: all three are available
-            // while no instance is active, and hidden as soon as a run starts.
-            card.find(".edit,.delete,.upload,.export").toggleClass("d-none", anyActive).toggleClass("disabled", blocked).prop("disabled", blocked);
+            configuration(canEdit === true && !anyActive && !blocked, confirmed);
+            card.find(".delete,.upload,.export").toggleClass("d-none", anyActive).toggleClass("disabled", blocked).prop("disabled", blocked);
         }
         function summarize(snapshot, stale) {
             var source = stale ? lastSnapshot : snapshot;
@@ -77,14 +84,12 @@ $(function () {
                 card[0].dispatchEvent(new CustomEvent("job-list-status-change", {bubbles: true, detail: {status: state}}));
             }
         }
-        function render(snapshot, stale) {
+        function render(snapshot, stale, canEdit) {
             startUnconfirmed = !!stale;
             if (snapshot && snapshot.instances && snapshot.instances.length) lastSnapshot = snapshot;
             summarize(snapshot, stale);
             if (!lastSnapshot) {
-                // Keep configuration actions reachable if status polling fails.
-                // Their server handlers validate the operation when requested.
-                controls(false, false);
+                controls(false, false, canEdit, false);
                 return;
             }
             var anyActive = lastSnapshot.instances.some(function (i) { return active(i.status); });
@@ -110,8 +115,15 @@ $(function () {
                     indicator.attr("title", detail).attr("aria-label", detail).attr("data-detail", detail).appendTo(instances);
                 });
             }
-            controls(anyActive, anyRunning);
-            if (pendingStop && !stale && !anyActive) { pendingStop = false; commandUnconfirmed = false; command.text(""); render(lastSnapshot, false); }
+            if (pendingStop && !stale && !anyActive) {
+                pendingStop = false;
+                commandUnconfirmed = false;
+                command.text("");
+                return render(lastSnapshot, false, canEdit);
+            }
+            var confirmed = !stale && snapshot && snapshot.known === true &&
+                Array.isArray(snapshot.instances) && snapshot.instances.length === Number(card.attr("data-cores"));
+            controls(anyActive, anyRunning, canEdit, !!confirmed);
         }
         function check() {
             if (checking || busy) return;
@@ -120,13 +132,13 @@ $(function () {
             $.ajax({url:"/job/" + guid + "/check", method:"POST", global:false, timeout:25000})
                 .done(function (data) {
                     if (observedEpoch !== epoch) return;
-                    render(data.snapshot, false);
+                    render(data.snapshot, data.stale !== false, data.can_edit);
                     if (!commandUnconfirmed && !pendingStop) command.text("");
                 })
                 .fail(function (xhr) {
                     if (observedEpoch !== epoch) return;
                     var data = xhr.responseJSON || {};
-                    render(data.snapshot, true);
+                    render(data.snapshot, true, data.can_edit);
                     var hasObservation = lastSnapshot && lastSnapshot.instances && lastSnapshot.instances.length;
                     var missing = data.error_kind === "job_missing";
                     var message = missing
@@ -142,7 +154,8 @@ $(function () {
             var start = $(this).hasClass("job-start"), fid = $(this).attr("data-fid") || "0";
             busy = true; epoch++; if (!start) pendingStop = true;
             card.find(".upload,.export").addClass("d-none");
-            card.find(".edit,.delete").addClass("disabled");
+            configuration(false, false);
+            card.find(".delete").addClass("disabled");
             card.find(".job-start,.job-stop").prop("disabled", true);
             commandUnconfirmed = false;
             command.text(start ? "Submitting start..." : "Requesting stop...");
