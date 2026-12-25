@@ -54,7 +54,8 @@
             <span class="card-summary-badge job-state" data-state="unknown">Status unknown</span>
             <i class="fas fa-chevron-down card-summary-chevron" aria-hidden="true"></i>
             <span class="card-summary-meta">
-              <span class="card-summary-label" title="{{$agentLabel}}" data-list-label="{{$agentDetail}}">@ {{if and $agent (trim $agent.Name)}}<span class="host">{{$agentLabel}}</span>{{else}}{{$agentLabel}}{{end}}</span>
+              {{template "machineIcon"}}
+              <span class="card-summary-label" title="{{$agentLabel}}" data-list-label="{{$agentDetail}}">{{if and $agent (trim $agent.Name)}}<span class="host">{{$agentLabel}}</span>{{else}}{{$agentLabel}}{{end}}</span>
               {{if .HasAlert}}<span class="job-alert-state" title="Email alert enabled for this job"><i class="fas fa-bell" aria-hidden="true"></i> Alert on</span>{{end}}
             </span>
             <span class="job-instance-marks" role="img"></span>
