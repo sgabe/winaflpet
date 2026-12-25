@@ -41,6 +41,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Open Edit configuration directly for confirmed idle and editable jobs.
 - Arrange related configuration values together to reduce scrolling in the summary dialog.
 - Reduce the width of Delete all crashes while retaining its height.
+- Adapt cards, filters and status indicators to dark mode.
 
 ### Fixed
 - Report database file access errors at startup instead of panicking.
