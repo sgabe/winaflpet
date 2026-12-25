@@ -2972,6 +2972,18 @@ footer .version:before {
   color: #0f172a;
 }
 
+.job-stats .job-instance-actions .btn.check .bi {
+  color: var(--pet-info, #1d4ed8);
+}
+
+.job-stats .job-instance-actions .btn.plot .bi {
+  color: var(--pet-success, #15803d);
+}
+
+.job-stats .job-instance-actions .btn.disabled {
+  opacity: .8;
+}
+
 .job-stats .job-definitions-toggle {
   display: inline-flex;
   align-items: center;

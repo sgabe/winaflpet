@@ -156,13 +156,13 @@
         {{ if $fid }}
         <div class="card-actions">
         <a href="/job/{{$job.GUID}}/check?fid={{$fid}}" class="btn btn-outline theme-secondary action check" data-method="POST" title="Check instance">
-          <svg class="bi" width="20px" height="20px" fill="currentColor" color="grey" aria-hidden="true">
+          <svg class="bi" width="20px" height="20px" fill="currentColor" aria-hidden="true">
             <use xlink:href="/static/svg/bootstrap-icons.svg#check-circle-fill"/>
           </svg>
           <span class="sr-only">Check instance</span>
         </a>
         <a href="/job/{{$job.GUID}}/plot?fid={{$fid}}" class="btn btn-outline theme-secondary action plot" data-method="POST" title="Plots">
-          <svg class="bi" width="20px" height="20px" fill="currentColor" color="green" aria-hidden="true">
+          <svg class="bi" width="20px" height="20px" fill="currentColor" aria-hidden="true">
             <use xlink:href="/static/svg/bootstrap-icons.svg#bar-chart-fill"/>
           </svg>
           <span class="sr-only">Plots</span>
