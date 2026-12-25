@@ -828,6 +828,54 @@ main a:focus-visible,
   z-index: 9999;
 }
 
+.appearance-toggle:not([hidden]) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid #7087a3;
+  border-radius: 7px;
+  background: #151f30;
+  color: #ffad73;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.appearance-toggle:hover {
+  background: #2b3c53;
+}
+
+.appearance-toggle:focus-visible {
+  outline: 2px solid #ffb782;
+  outline-offset: 2px;
+}
+
+.form-signin {
+  position: relative;
+}
+
+.form-signin .appearance-toggle {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  border: 0;
+  background: transparent;
+  color: var(--pet-subtle, #475569);
+  font-size: 18px;
+}
+
+.form-signin .appearance-toggle:hover {
+  background: var(--pet-inset, #f1f5f9);
+  color: var(--bs-link-color);
+}
+
+.form-signin .appearance-toggle:focus-visible {
+  outline-color: var(--pet-focus, #c2410c);
+}
+
 a.navbar-brand i.fas {
   color: orange;
   margin-right: 0.25em;

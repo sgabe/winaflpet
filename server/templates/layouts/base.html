@@ -3,6 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <script src="/static/js/theme.js"></script>
     <link rel="stylesheet" type="text/css" href="/static/css/bootstrap.min.css">
     <link rel="stylesheet" type="text/css" href="/static/css/fontawesome-all.min.css">
     <link rel="stylesheet" type="text/css" href="/static/css/custom.css">
@@ -48,6 +49,7 @@
                     </li>
                 </ul>
             </div>
+            <button type="button" class="appearance-toggle" hidden><i aria-hidden="true"></i></button>
             <div class="navbar-account">
                 <button type="button" class="nav-link {{ if isActive $currentPath "/user/edit" }}active{{ end }}" id="account-menu" data-bs-toggle="menu" aria-expanded="false">
                     <i class="fas fa-user" aria-hidden="true"></i>
