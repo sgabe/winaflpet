@@ -247,6 +247,13 @@ main .page-heading h1 {
   gap: .5rem;
 }
 
+@media (min-width: 768px) {
+  .page-heading-actions .btn.delete {
+    padding-inline: .75rem;
+    font-size: .875rem;
+  }
+}
+
 .page-heading-actions .btn,
 :not(.btn-group) > .page-heading-actions .btn + .btn {
   display: inline-flex;

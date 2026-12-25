@@ -39,6 +39,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Use the same machine icon on Job and Agent cards.
 - Open Edit configuration directly for confirmed idle and editable jobs.
 - Arrange related configuration values together to reduce scrolling in the summary dialog.
+- Reduce the width of Delete all crashes while retaining its height.
 
 ### Fixed
 - Report database file access errors at startup instead of panicking.
