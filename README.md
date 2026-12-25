@@ -7,7 +7,9 @@
 
 **WinAFL Pet** is a web user interface dedicated to [WinAFL](https://github.com/googleprojectzero/winafl) remote management via an agent running as a system service on fuzzing machines. The purpose of this project is to allow easy monitoring of fuzzing jobs running on several remote machines. Typical use case is to run the *server* component on a NAS or Raspberry PI and deploy *agents* on a virtualization server as you like. The below figure shows this typical deployment scenario.
 
-![WinAFL Pet architecture](server/public/static/svg/schema.svg)
+<p align="center">
+  <img src="server/public/static/svg/schema.svg" alt="WinAFL Pet architecture">
+</p>
 
 ## Demo
 
