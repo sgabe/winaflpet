@@ -125,13 +125,13 @@
         <template class="job-config-template" data-name="{{$jobName}}" data-agent="{{$agentLabel}}" data-job-id="{{.ID}}">
           <h3>General</h3>
           <dl class="card-details">
-            <div class="card-detail card-detail-wide"><dt>Agent</dt><dd>{{$agentDetail}}</dd></div>
+            <div class="card-detail"><dt>Agent</dt><dd>{{$agentDetail}}</dd></div>
             <div class="card-detail"><dt>CPU cores</dt><dd>{{.Cores}}</dd></div>
             <div class="card-detail"><dt>Banner</dt><dd>{{or .Banner "—"}}</dd></div>
             <div class="card-detail card-detail-wide"><dt>Description</dt><dd>{{or .Desc "—"}}</dd></div>
           </dl>
           <h3>Target</h3>
-          <dl class="card-details">
+          <dl class="card-details job-config-grid">
             {{if and .TargetOffset (ne .TargetOffset "0")}}
             <div class="card-detail"><dt>Target offset</dt><dd class="job-config-code">{{or .TargetOffset "—"}}</dd></div>
             {{else}}
@@ -143,17 +143,17 @@
             <div class="card-detail card-detail-wide"><dt>Command line</dt><dd class="job-config-code">{{or .TargetApp "—"}}</dd></div>
           </dl>
           <h3>Instrumentation</h3>
-          <dl class="card-details">
+          <dl class="card-details job-config-grid">
             <div class="card-detail"><dt>Mode</dt><dd>{{if eq .InstMode "DynamorIO"}}DynamoRIO{{else}}{{or .InstMode "—"}}{{end}}</dd></div>
             <div class="card-detail"><dt>Coverage type</dt><dd>{{or .CoverageType "—"}}</dd></div>
-            <div class="card-detail card-detail-wide"><dt>Coverage module(s)</dt><dd class="job-config-code">{{or .CoverageModule "—"}}</dd></div>
             <div class="card-detail"><dt>Iterations</dt><dd>{{.FuzzIter}}</dd></div>
             <div class="card-detail"><dt>Delivery</dt><dd>{{if eq .DelivMode "sm"}}Shared memory{{else if eq .DelivMode ""}}File{{else}}{{.DelivMode}}{{end}}</dd></div>
+            <div class="card-detail card-detail-wide"><dt>Coverage module(s)</dt><dd class="job-config-code">{{or .CoverageModule "—"}}</dd></div>
           </dl>
           <h3>Input and output</h3>
-          <dl class="card-details">
-            <div class="card-detail card-detail-wide"><dt>Input</dt><dd class="job-config-code">{{or .Input "—"}}</dd></div>
-            <div class="card-detail card-detail-wide"><dt>Output</dt><dd class="job-config-code">{{or .Output "—"}}</dd></div>
+          <dl class="card-details job-config-paths">
+            <div class="card-detail"><dt>Input</dt><dd class="job-config-code">{{or .Input "—"}}</dd></div>
+            <div class="card-detail"><dt>Output</dt><dd class="job-config-code">{{or .Output "—"}}</dd></div>
             <div class="card-detail"><dt>Timeout</dt><dd>{{.Timeout}}</dd></div>
             <div class="card-detail"><dt>Memory limit</dt><dd>{{or .MemoryLimit "—"}}</dd></div>
           </dl>

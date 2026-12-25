@@ -1350,7 +1350,6 @@ div:has(> .card.stat) {
 .job-config-dialog,
 .confirm-dialog {
   box-sizing: border-box;
-  width: min(40rem, calc(100vw - 2rem));
   max-width: calc(100vw - 2rem);
   max-height: calc(100vh - 2rem);
   max-height: calc(100dvh - 2rem);
@@ -1361,6 +1360,10 @@ div:has(> .card.stat) {
   color: #1f2937;
   box-shadow: 0 8px 24px rgba(15, 23, 42, .15);
   overflow: hidden;
+}
+
+.job-config-dialog {
+  width: min(52rem, calc(100vw - 2rem));
 }
 
 .confirm-dialog {
@@ -1380,7 +1383,10 @@ div:has(> .card.stat) {
 
 .job-config-header,
 .job-config-body,
-.job-config-footer,
+.job-config-footer {
+  padding: .625rem 1rem;
+}
+
 .confirm-dialog-header,
 .confirm-dialog-body,
 .confirm-dialog-footer {
@@ -1410,7 +1416,7 @@ div:has(> .card.stat) {
 }
 
 .job-config-status {
-  margin-bottom: 1rem;
+  margin-bottom: .625rem;
 }
 
 .job-config-running {
@@ -1479,14 +1485,35 @@ div:has(> .card.stat) {
 }
 
 .job-config-body h3 {
-  margin: 0 0 .5rem;
+  margin: 0 0 .25rem;
   font-size: .875rem;
   font-weight: 600;
   color: #334155;
 }
 
 .job-config-body h3:not(:first-child) {
-  margin-top: 1.25rem;
+  margin-top: .75rem;
+}
+
+.job-config-values .card-details {
+  gap: .375rem 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr));
+}
+
+@media (min-width: 36rem) {
+  .job-config-values .card-details {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .job-config-values .job-config-grid,
+  .job-config-values .job-config-paths {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 44rem) {
+  .job-config-values .job-config-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 }
 
 .job-config-body .job-config-code {
