@@ -4193,7 +4193,8 @@ footer .version:before {
 }
 
 #alert:not(.alert-empty):has(~ .card-list-toolbar),
-#alert:not(.alert-empty):has(~ .job-overview) {
+#alert:not(.alert-empty):has(~ .job-overview),
+#alert:not(.alert-empty):has(~ .job-input) {
   margin-bottom: 1rem;
 }
 

@@ -46,6 +46,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Keep the Plots breadcrumb linked to the selected instance while the job name loads or is unavailable.
 - Keep the focused confirmation checkbox and its label above the sticky action bar on Upload inputs.
 - Return keyboard focus to Status or Search when a status update hides the focused job.
+- Add spacing between upload feedback and the input panel.
 
 ### Removed
 - New agent, Edit agent, About export files, How alerts work, Signed in and Job summary sidebars.

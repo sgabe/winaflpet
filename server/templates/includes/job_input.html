@@ -1,7 +1,7 @@
 {{define "content"}}
 {{if .job}}
 {{$agentName := printf "Agent #%d" .job.AgentID}}{{with .agent}}{{if trim .Name}}{{$agentName = .Name}}{{end}}{{end}}
-<div class="settings-main">
+<div class="settings-main job-input">
 <div class="settings-panel">
 {{if .can_upload}}
 <form id="replaceInputFiles" method="POST" enctype="multipart/form-data" action="/job/{{.job.GUID}}/input" data-validation-summary aria-label="Replace input files">
