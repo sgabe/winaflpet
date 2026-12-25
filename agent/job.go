@@ -277,12 +277,10 @@ func (j Job) View() ([]Stats, []string, error) {
 		fuzzerID := fmt.Sprintf("%s%d", j.Banner, c)
 		fileName := joinPath(j.AFLDir, j.Output, fuzzerID, AFL_STATS_FILE)
 
-		if !fileExists(fileName) {
-			missing = append(missing, fmt.Sprintf("Statistics are unavailable for fuzzer instance #%d in job %s.", c, j.Name))
+		content, err := os.ReadFile(fileName)
+		if os.IsNotExist(err) {
 			continue
 		}
-
-		content, err := os.ReadFile(fileName)
 		if err != nil {
 			missing = append(missing,
 				fmt.Sprintf("Statistics are unreadable for fuzzer instance #%d in job %s.", c, j.Name))

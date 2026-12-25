@@ -47,6 +47,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Keep the selected instance's statistics expanded and remove the collapse arrow from Job view.
 - Duplicate Back to run link from Plots. Use the job name in the breadcrumb to return to Job view.
 - Simplified section links on New job and Edit job while keeping active and keyboard focus indicators.
+- Avoid repeated warnings while instances are waiting for statistics.
 
 ## [2.2.0] - 2026-12-13
 ### Added

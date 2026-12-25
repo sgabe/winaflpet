@@ -71,9 +71,12 @@ func parseStats(content string) (Stats, error) {
 			break
 		}
 
-		s := strings.Split(line, ":")
-		name := strings.TrimSpace(s[0])
-		value := strings.Replace(strings.TrimSpace(s[1]), "inf", "0.0", 1)
+		key, raw, ok := strings.Cut(line, ":")
+		name := strings.TrimSpace(key)
+		if !ok || name == "" {
+			return stats, errors.New("invalid statistics field")
+		}
+		value := strings.Replace(strings.TrimSpace(raw), "inf", "0.0", 1)
 		fields[name] = value
 
 		if strings.Contains(value, ".") {
@@ -85,6 +88,9 @@ func parseStats(content string) (Stats, error) {
 		}
 	}
 
+	if len(fields) == 0 {
+		return stats, errors.New("empty statistics")
+	}
 	b, err := json.Marshal(fields)
 	if err != nil {
 		logger.Error(err)
