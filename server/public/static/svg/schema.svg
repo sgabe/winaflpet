@@ -1,0 +1,261 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="760" height="380" viewBox="0 0 1200 600" role="img" aria-labelledby="title description"
+     font-family="Segoe UI, Arial, Liberation Sans, sans-serif" font-size="22" fill="#1f334c">
+  <title id="title">WinAFL Pet server and Windows agents</title>
+  <desc id="description">A browser connects to the WinAFL Pet Server running in a Docker container.
+    The server sends job commands to a WinAFL Pet Agent running as a Windows service on each host.
+    The server and agents are written in Go. Each agent runs jobs locally and returns statistics
+    and crash data on request. WinAFL fuzzes the target on each host.
+    One Windows VM runs the image parser job. The other runs the audio decoder job.
+    Teal cells show running instances. Red cells with white dashes show crashed instances.
+    Both agents call BugID to verify crashes on request. Orange arrows show requests,
+    teal arrows show responses and gray arrows show the tools that each agent runs locally.</desc>
+
+  <defs>
+    <g id="carrot">
+      <path d="M15.4 8.6c-1.8-1.8-4.6-1.7-6.3.2L3.4 19.5c-.5.9.2 1.6 1.1 1.1l10.7-5.7c1.9-1.7 2-4.5.2-6.3z" fill="#f97316" stroke="none"/>
+      <path d="M8.3 12.2l1.6 1.6M6.6 15.4l1.2 1.2M10.6 10.4l.9.9" stroke="#c2410c" stroke-width="1.2" stroke-linecap="round" fill="none"/>
+      <path d="M15.2 8.8 18.6 5.4M16.4 6.4c.3-2 1.8-3.6 3.9-3.8-.1 2-1.6 3.6-3.6 3.9M17.4 7.6c2-.4 3.6.4 4.4 1.8-1.6.9-3.3.9-4.6.1" stroke="#4ade80" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    </g>
+
+    <linearGradient id="glass" x2="95%" y2="100%">
+      <stop stop-color="#aaebf2"/><stop offset="1" stop-color="#38afbf"/>
+    </linearGradient>
+    <linearGradient id="aluminum" x2="0" y2="100%">
+      <stop stop-color="#f8fcff"/><stop offset="1" stop-color="#c1d5e0"/>
+    </linearGradient>
+
+    <g id="computer">
+      <path d="M5 123L120 81L176 129L70 174L5 148Z" fill="#d2e0e7"/>
+      <path d="M17 126L83 105L125 119L57 143L17 132Z" fill="#819ead"/>
+      <path d="M17 126L83 102L125 116L57 140Z" fill="url(#aluminum)"/>
+      <path d="M48 124V85H72L79 114L59 125Z" fill="#7d97ac"/>
+      <path d="M59 125L64 88L78 80L85 115Z" fill="#b0c6d4"/>
+      <path d="M0 39L112 0L122 6L121 88L9 128L0 122Z" fill="#738aa0"/>
+      <path d="M0 39L112 0L122 6L9 46Z" fill="#aec5d2"/>
+      <g transform="matrix(1 -.35 0 1 9 45)">
+        <rect width="114" height="84" rx="4" fill="#243751"/>
+        <rect x="6" y="6" width="102" height="67" rx="2" fill="url(#glass)"/>
+        <path d="M6 6h64L26 73H6Z" fill="#fff" opacity=".14"/>
+        <path d="M39 22h16v16H39zM58 22h16v16H58zM39 41h16v16H39zM58 41h16v16H58z" fill="#f3ffff"/>
+        <path d="M52 78h10" stroke="#8ba9bc" stroke-width="2.5" stroke-linecap="round"/>
+      </g>
+      <path d="M69 151L143 125L166 134V140L93 166L69 157Z" fill="#7992a8"/>
+      <path d="M68 151L142 125L166 134L93 160Z" fill="#c5d6e0"/>
+      <path d="M80 151l60-21M87 154l60-21M95 156l60-21" stroke="#536f86" stroke-width="2" stroke-dasharray="6 2"/>
+    </g>
+
+    <g id="rack-unit">
+      <path d="M0 0L130 47L218 0V47L130 94L0 47Z" fill="#354d69"/>
+      <path d="M0 0L87-46L218 0L130 47Z" fill="#5a728d"/>
+      <path d="M130 47L218 0V47L130 94Z" fill="#1e3049"/>
+      <path d="M0 0L130 47L218 0" fill="none" stroke="#9ab4c8" stroke-width="2.3" stroke-linejoin="round"/>
+      <g transform="matrix(1 .36 0 1 10 12)">
+        <rect width="110" height="24" rx="4" fill="#14253e"/>
+        <circle cx="13" cy="12" r="4" fill="#64eac7"/>
+        <circle cx="26" cy="12" r="4" fill="#64eac7"/>
+        <path d="M56 12h41" fill="none" stroke="#819bb6" stroke-width="4" stroke-linecap="round"/>
+      </g>
+      <path d="M150 52v19m9-24v19m9-24v19m9-24v19m9-24v19m9-24v19" stroke="#46617a" stroke-width="3.3"/>
+    </g>
+
+    <g id="row-of-eight" fill="#087e78">
+      <rect width="10" height="7" rx="2"/>
+      <rect x="15" width="10" height="7" rx="2"/>
+      <rect x="30" width="10" height="7" rx="2"/>
+      <rect x="45" width="10" height="7" rx="2"/>
+      <rect x="60" width="10" height="7" rx="2"/>
+      <rect x="75" width="10" height="7" rx="2"/>
+      <rect x="90" width="10" height="7" rx="2"/>
+      <rect x="105" width="10" height="7" rx="2"/>
+    </g>
+
+    <g id="image-icon" fill="#4a69c9">
+      <rect width="29" height="25" rx="4"/>
+      <path d="M5 20l6-9 5 5 4-3 5 7z" fill="#edf5ff"/>
+      <circle cx="20" cy="7" r="3" fill="#edf5ff"/>
+    </g>
+
+    <g id="audio-icon" fill="none" stroke="#914ba8" stroke-linecap="round" stroke-width="4">
+      <path d="M1 10v5M7 6v14M14 0v25M21 6v14M27 10v5"/>
+    </g>
+
+    <g id="laptop">
+      <path d="M22 257L109 198L366 247L285 328L40 276Z" fill="#d3e1e9"/>
+      <path d="M99 48Q103 39 115 42L336 99Q349 102 349 114V267L338 273L99 211Z" fill="#8099af"/>
+      <g transform="matrix(1 .26 0 1 97 46)">
+        <rect width="244" height="165" rx="9" fill="#263951"/>
+        <rect x="9" y="10" width="226" height="145" rx="2" fill="#fff"/>
+        <path d="M9 10H235V46H9Z" fill="#192943"/>
+        <use xlink:href="#carrot" transform="translate(15 12) scale(1.34)"/>
+        <path d="M54 29h54M186 29h31" fill="none" stroke="#eef4f7" stroke-width="6" stroke-linecap="round"/>
+        <path d="M22 100H222" stroke="#d3e2ea" stroke-width="2"/>
+        <use xlink:href="#image-icon" x="22" y="60"/>
+        <use xlink:href="#audio-icon" x="22" y="113"/>
+        <path d="M65 68h55M65 120h62M65 80h32M65 133h32" stroke="#94a9ba" stroke-width="6" stroke-linecap="round"/>
+        <g fill="none" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M151 79l12-10 12 6 14-14 12 9 16-12" stroke="#4a69c9"/>
+          <path d="M151 133l12-14 12 9 14-5 12 7 16-16" stroke="#914ba8"/>
+        </g>
+      </g>
+      <path d="M26 249L96 208L341 272L269 316L27 258Z" fill="#68839a"/>
+      <path d="M26 249L96 207L341 271L268 310Z" fill="url(#aluminum)"/>
+      <g transform="matrix(1 .26 -1 .55 108 217)">
+        <rect width="207" height="40" rx="4" fill="#aec4d2"/>
+        <path d="M7 6H200M7 15H200M7 24H200M7 33H200" stroke="#4d6983" stroke-width="6" stroke-dasharray="11 3"/>
+        <rect x="75" y="44" width="58" height="19" rx="2" fill="#c0d2df" stroke="#9aafbe" stroke-width="1.4"/>
+      </g>
+    </g>
+
+    <g id="rack">
+      <path d="M418 254L526 200L683 251L571 317Z" fill="#cbdde6"/>
+      <use xlink:href="#rack-unit" x="435" y="198"/>
+      <use xlink:href="#rack-unit" x="435" y="144"/>
+      <use xlink:href="#rack-unit" x="435" y="90"/>
+      <use xlink:href="#carrot" transform="matrix(3.9 1.38 -2.95 1.56 533 55)"/>
+    </g>
+
+    <g id="crashed">
+      <rect x="-1" y="-1" width="12" height="9" rx="2" fill="#dc303c"/>
+      <path d="M2 3.5h6" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>
+    </g>
+
+    <g id="speedometer" stroke="#375c76" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 35a22 22 0 1 1 40 0H4Z" fill="#ecf4fa" stroke-width="2.8"/>
+      <path d="M8 26h3m2-11 2.4 2.4M24 10v3M37 26h3" fill="none" stroke-width="2.8"/>
+      <path d="M24 29l12-14" stroke="#087e78" stroke-width="3.6"/>
+      <circle cx="24" cy="29" r="3.7" fill="#375c76" stroke="none"/>
+    </g>
+
+    <g id="crash-report" fill="none" stroke="#375c76" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M5 0h24l12 12v32H5Z" fill="#ecf4fa"/>
+      <path d="M28 0v13h13M12 17h9M12 25h5"/>
+      <circle cx="32" cy="33" r="11" fill="#fff"/>
+      <path d="M40 41l8 8"/>
+    </g>
+
+    <g id="agent">
+      <rect width="296" height="90" rx="12" fill="#192f4a"/>
+      <use xlink:href="#carrot" transform="translate(16 10) scale(1.48)"/>
+      <text x="57" y="36" font-size="22.5" font-weight="700" fill="#fff">WinAFL Pet Agent</text>
+      <text x="148" y="69" fill="#dbebfa" text-anchor="middle">Windows service</text>
+    </g>
+
+    <g id="host">
+      <rect width="548" height="242" rx="17" stroke="#b3c9d6" fill="#fff" stroke-width="2"/>
+      <use xlink:href="#agent" x="16" y="16"/>
+      <text x="164" y="136" fill="#3e546b" text-anchor="middle" font-size="18">Runs jobs locally</text>
+      <use xlink:href="#computer" transform="translate(28 149) scale(.47)"/>
+
+      <g fill="none" stroke="#536c82" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M316 40H355m-10-8 10 8-10 8"/>
+        <path d="M316 76H324Q336 76 336 88V170Q336 182 348 182H359m-10-8 10 8-10 8"/>
+      </g>
+
+      <g id="winafl">
+        <use xlink:href="#speedometer" transform="translate(378 10) scale(.78)"/>
+        <text x="470" y="35" font-size="24" font-weight="700" text-anchor="middle">WinAFL</text>
+        <text x="448" y="62" fill="#3e546b" text-anchor="middle" font-size="18">Fuzzes targets</text>
+      </g>
+      <path d="M365 138H531" stroke="#c6d6df" stroke-width="2"/>
+      <g id="bugid" text-anchor="middle">
+        <use xlink:href="#crash-report" transform="translate(380 152) scale(.71)"/>
+        <text x="470" y="179" font-size="24" font-weight="700">BugID</text>
+        <text x="448" y="211" fill="#3e546b" font-size="18">Verifies crashes</text>
+      </g>
+    </g>
+  </defs>
+
+  <rect width="1200" height="600" fill="#f1f7fa"/>
+
+  <g id="browser">
+    <use xlink:href="#laptop" transform="translate(4 46) scale(.71)"/>
+    <text x="147" y="338" font-size="26" text-anchor="middle" font-weight="700">Browser client</text>
+    <g id="job-summary">
+      <rect x="20" y="365" width="253" height="154" rx="15" stroke="#b3c9d6" fill="#fff" stroke-width="2"/>
+      <g font-size="21" font-weight="500">
+        <use xlink:href="#image-icon" transform="translate(55 384) scale(.86)"/>
+        <text x="94" y="402" fill="#3556aa">Image parser</text>
+        <use xlink:href="#audio-icon" transform="translate(55 425) scale(.86)"/>
+        <text x="94" y="443" fill="#813d97">Audio decoder</text>
+      </g>
+      <path d="M37 464H256" stroke="#c6d6df" stroke-width="2"/>
+      <g id="status" font-size="19" font-weight="500">
+        <rect x="41" y="486" width="13" height="9" rx="2" fill="#087e78"/>
+        <text x="62" y="497" fill="#086e68">Running</text>
+        <use xlink:href="#crashed" transform="translate(157 487) scale(1.08)"/>
+        <text x="177" y="497" fill="#bc2534">Crashed</text>
+      </g>
+    </g>
+  </g>
+
+  <g id="server">
+    <use xlink:href="#rack" transform="translate(42 56) scale(.73)"/>
+    <rect x="288" y="301" width="300" height="90" rx="12" fill="#192f4a"/>
+    <use xlink:href="#carrot" transform="translate(303 311) scale(1.48)"/>
+    <text x="344" y="337" font-size="22.5" font-weight="700" fill="#fff">WinAFL Pet Server</text>
+    <text x="438" y="370" fill="#dbebfa" text-anchor="middle">Docker container</text>
+    <text x="438" y="422" text-anchor="middle" font-size="18" fill="#3e546b">Manages jobs across hosts</text>
+  </g>
+
+  <g id="win-1" transform="translate(630 18)">
+    <use xlink:href="#host"/>
+    <text x="215" y="183" text-anchor="middle" font-size="24" font-weight="700">Windows VM</text>
+    <use xlink:href="#image-icon" transform="translate(128 198) scale(.86)"/>
+    <text x="163" y="216" font-size="21" font-weight="600" fill="#3556aa">Image parser</text>
+    <g id="grid-1" transform="translate(390 81)" aria-label="Image parser instance status">
+      <use xlink:href="#row-of-eight" y="0"/>
+      <use xlink:href="#row-of-eight" y="11"/>
+      <use xlink:href="#row-of-eight" y="22"/>
+      <use xlink:href="#row-of-eight" y="33"/>
+      <use xlink:href="#crashed" x="30" y="11"/>
+      <use xlink:href="#crashed" x="90" y="22"/>
+    </g>
+  </g>
+
+  <g id="win-2" transform="translate(630 277)">
+    <use xlink:href="#host"/>
+    <text x="215" y="183" text-anchor="middle" font-size="24" font-weight="700">Windows VM</text>
+    <use xlink:href="#audio-icon" transform="translate(128 198) scale(.86)"/>
+    <text x="163" y="216" font-size="21" font-weight="600" fill="#813d97">Audio decoder</text>
+    <g id="grid-2" transform="translate(390 86.5)" aria-label="Audio decoder instance status">
+      <use xlink:href="#row-of-eight" y="0"/>
+      <use xlink:href="#row-of-eight" y="11"/>
+      <use xlink:href="#row-of-eight" y="22"/>
+      <use xlink:href="#crashed" x="60" y="0"/>
+    </g>
+  </g>
+
+  <g id="connections" stroke-width="4.3" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <g stroke="#c54b0a">
+      <path d="M265 164H348m-12-10 12 10-12 10"/>
+      <path d="M531 138H553Q565 138 565 126V73Q565 61 577 61H639m-12-10 12 10-12 10"/>
+      <path d="M531 213H604Q616 213 616 225V308Q616 320 628 320H639m-12-10 12 10-12 10"/>
+    </g>
+    <g stroke="#087e78">
+      <path d="M348 215H265m12-10-12 10 12 10"/>
+      <path d="M639 98H604Q592 98 592 110V164Q592 176 580 176H531m12-10-12 10 12 10"/>
+      <path d="M639 356H611Q599 356 599 344V263Q599 251 587 251H531m12-10-12 10 12 10"/>
+    </g>
+  </g>
+
+  <g id="key" font-weight="600" font-size="21">
+    <path d="M24 537H1176M961 550V587" stroke="#c7d7e1" stroke-width="2"/>
+    <g fill="none" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M33 568h52m-12-9 12 9-12 9" stroke="#c54b0a"/>
+      <path d="M345 568h-52m12-9-12 9 12 9" stroke="#087e78"/>
+      <path d="M687 568h52m-12-9 12 9-12 9" stroke="#536c82"/>
+    </g>
+    <text x="102" y="576" fill="#a23d08">Job commands</text>
+    <text x="362" y="576" fill="#086e68">Statistics and crash data</text>
+    <text x="756" y="576" fill="#3e546b">Local execution</text>
+  </g>
+
+  <g id="implementation" role="img" aria-label="WinAFL Pet server and agents are written in Go">
+    <text x="1077" y="576" text-anchor="end" font-size="21" font-weight="500" fill="#3e546b">Built with</text>
+    <!-- Go logo, The Go Authors. Source: https://go.dev/images/go-logo-blue.svg -->
+    <g id="go-logo" transform="translate(1092 553) scale(.39)">
+      <g fill="#00acd7" fill-rule="evenodd"><path d="m16.2 24.1c-.4 0-.5-.2-.3-.5l2.1-2.7c.2-.3.7-.5 1.1-.5h35.7c.4 0 .5.3.3.6l-1.7 2.6c-.2.3-.7.6-1 .6z"/><path d="m1.1 33.3c-.4 0-.5-.2-.3-.5l2.1-2.7c.2-.3.7-.5 1.1-.5h45.6c.4 0 .6.3.5.6l-.8 2.4c-.1.4-.5.6-.9.6z"/><path d="m25.3 42.5c-.4 0-.5-.3-.3-.6l1.4-2.5c.2-.3.6-.6 1-.6h20c.4 0 .6.3.6.7l-.2 2.4c0 .4-.4.7-.7.7z"/><g transform="translate(55)"><path d="m74.1 22.3c-6.3 1.6-10.6 2.8-16.8 4.4-1.5.4-1.6.5-2.9-1-1.5-1.7-2.6-2.8-4.7-3.8-6.3-3.1-12.4-2.2-18.1 1.5-6.8 4.4-10.3 10.9-10.2 19 .1 8 5.6 14.6 13.5 15.7 6.8.9 12.5-1.5 17-6.6.9-1.1 1.7-2.3 2.7-3.7-3.6 0-8.1 0-19.3 0-2.1 0-2.6-1.3-1.9-3 1.3-3.1 3.7-8.3 5.1-10.9.3-.6 1-1.6 2.5-1.6h36.4c-.2 2.7-.2 5.4-.6 8.1-1.1 7.2-3.8 13.8-8.2 19.6-7.2 9.5-16.6 15.4-28.5 17-9.8 1.3-18.9-.6-26.9-6.6-7.4-5.6-11.6-13-12.7-22.2-1.3-10.9 1.9-20.7 8.5-29.3 7.1-9.3 16.5-15.2 28-17.3 9.4-1.7 18.4-.6 26.5 4.9 5.3 3.5 9.1 8.3 11.6 14.1.6.9.2 1.4-1 1.7z"/><path d="m107.2 77.6c-9.1-.2-17.4-2.8-24.4-8.8-5.9-5.1-9.6-11.6-10.8-19.3-1.8-11.3 1.3-21.3 8.1-30.2 7.3-9.6 16.1-14.6 28-16.7 10.2-1.8 19.8-.8 28.5 5.1 7.9 5.4 12.8 12.7 14.1 22.3 1.7 13.5-2.2 24.5-11.5 33.9-6.6 6.7-14.7 10.9-24 12.8-2.7.5-5.4.6-8 .9zm23.8-40.4c-.1-1.3-.1-2.3-.3-3.3-1.8-9.9-10.9-15.5-20.4-13.3-9.3 2.1-15.3 8-17.5 17.4-1.8 7.8 2 15.7 9.2 18.9 5.5 2.4 11 2.1 16.3-.6 7.9-4.1 12.2-10.5 12.7-19.1z" fill-rule="nonzero"/></g></g>
+    </g>
+  </g>
+</svg>
