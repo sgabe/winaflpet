@@ -136,7 +136,8 @@ func (s *Stat) LoadJobIDProcessID() error {
 }
 
 func (s *Stat) LastUpdatedAt() time.Time {
-	if int64(s.LastUpdate) <= winAFLEpochOffsetSeconds {
+	if int64(s.LastUpdate) <= winAFLEpochOffsetSeconds || s.LastUpdate < s.StartTime ||
+		int64(s.LastUpdate) > time.Now().Unix()+winAFLEpochOffsetSeconds {
 		return time.Time{}
 	}
 	return time.Unix(int64(s.LastUpdate)-winAFLEpochOffsetSeconds, 0).UTC()

@@ -60,9 +60,9 @@
                   <span data-toggle="tooltip" title="Time since this instance started.">Run time:</span>
                   <pre>{{ formatDuration .StartTime }}</pre></li>
                 <li class="list-group-item">
-                  <span>Last update (UTC):</span>
+                  <span>Last update:</span>
                   {{ $updated := .LastUpdatedAt }}
-                  <pre>{{ if $updated.IsZero }}N/A{{ else }}<time datetime="{{ $updated.Format "2006-01-02T15:04:05Z" }}">{{ $updated.Format "2006-01-02 15:04:05" }}</time>{{ end }}</pre>
+                  <pre>{{ if $updated.IsZero }}N/A{{ else }}<time datetime="{{ $updated.Format "2006-01-02T15:04:05Z" }}" title="{{ $updated.Format "2006-01-02 15:04:05 UTC" }}">{{ formatDuration .LastUpdate }}</time>{{ end }}</pre>
                 </li>
                 <li class="list-group-item">
                   <span data-toggle="tooltip" title="Time since a new path was found.">Last new path:</span>
