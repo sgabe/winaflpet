@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Icons to navigation links and an icon-only menu button.
 - Fit charts, legends and value tables to the available width.
 - Colors to job statistics action icons.
+- Add dark mode colors for shared interface elements.
 
 ### Changed
 - Store plots under the configured data directory.
