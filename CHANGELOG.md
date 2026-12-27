@@ -14,6 +14,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 - Serialize agent analysis with cancellation and execution deadlines.
+- Use one compact list with distinct-sample/occurrence badges and the agreed action icons.
+- Combine description and impact, remove duplicate details and sample paths from cards, and add SHA-256 copying.
+- Keep failed verification on Unverified cards with the latest error and a manual retry action.
+
+### Fixed
+- Display conflicting analysis as Not assessed consistently with risk filtering.
 
 ## [2.3.0] - 2026-12-25
 ### Added

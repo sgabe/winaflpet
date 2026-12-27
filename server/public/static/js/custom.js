@@ -205,7 +205,7 @@ $(function () {
         });
     }
 
-    $("a.action").not("[data-type=binary]").click(async function(e) {
+    async function runAction(e) {
         var isCustom = $(this).attr("data-method");
         var isDisabled = $(this).is("a.disabled");
 
@@ -221,6 +221,8 @@ $(function () {
             var link = this;
             var isCheckAction = $(link).is("a.action.check");
             var isCheck = isCheckAction && !!link.closest(".card.agent");
+            var isCatalogVerify = link.matches("a.verify") && !!document.querySelector("#crash-catalog, [data-catalog-editor]");
+            var verificationQueued = false;
             var fallback = "The action failed.";
             if (isCheck) fallback = "Connection check failed.";
             else if (isCheckAction) fallback = "The selected instance’s state could not be confirmed.";
@@ -230,7 +232,7 @@ $(function () {
             else if (link.matches(".plot")) fallback = "Could not generate plots.";
             else if (link.matches(".delete")) fallback = "Deletion failed.";
             var ariaDisabled = link.getAttribute("aria-disabled");
-            if (isCheck) {
+            if (isCheck || isCatalogVerify) {
                 link.classList.add("disabled");
                 link.setAttribute("aria-disabled", "true");
                 link.setAttribute("aria-busy", "true");
@@ -264,6 +266,17 @@ $(function () {
                     return;
                 }
                 showAlert(data.context, data.alert);
+                if (isCatalogVerify && (data.context === "info" || data.context === "success")) {
+                    verificationQueued = true;
+                    link.title = "Verification queued";
+                    link.setAttribute("aria-label", "Verification queued");
+                    var verification = link.closest("[data-verification-url]");
+                    if (verification) {
+                        verification.dataset.verificationState = "queued";
+                        verification.dispatchEvent(new Event("catalog:verification-queued", { bubbles: true }));
+                    }
+                    return;
+                }
                 if (data.context === "success") {
                     toggleActions(this);
                     if ($(this).is("a.verify") || $(this).is("a.play") || $(this).is("a.delete")) {
@@ -277,14 +290,17 @@ $(function () {
                 if (isCheck) showCheckResult(link, false, message);
                 else showAlert("danger", message);
             }).always(function() {
-                if (!isCheck) return;
+                if (!isCheck && (!isCatalogVerify || verificationQueued)) return;
                 link.classList.remove("disabled");
                 link.removeAttribute("aria-busy");
                 if (ariaDisabled === null) link.removeAttribute("aria-disabled");
                 else link.setAttribute("aria-disabled", ariaDisabled);
             });
         }
-    });
+    }
+
+    $("a.action").not("[data-type=binary], .catalog-card a.verify, .catalog-verification a.verify").click(runAction);
+    $(document).on("click", ".catalog-card a.verify, .catalog-verification a.verify", runAction);
 
     $("#alert .btn-close").on("click", function() {
         $("#alert").addClass("alert-empty");
@@ -1227,6 +1243,7 @@ $(function () {
 });
 
 $(function () {
+    if (document.getElementById("crash-catalog") || document.querySelector("[data-catalog-editor]")) return;
     var key = "crashListReturn";
     var saved;
     try {

@@ -1,11 +1,11 @@
 {{define "verifyCrash"}}
-<a href="/crash/{{.GUID}}/verify" class="action-icon action verify" data-method="POST" title="Verify" aria-label="Verify crash #{{.ID}}">
+<a href="/crash/{{.crash.GUID}}/verify" class="action-icon action verify" data-method="POST" title="{{if .retry}}Verify again{{else}}Verify{{end}}" aria-label="Verify crash #{{.crash.ID}}{{if .retry}} again{{end}}">
   <i class="fas fa-check-circle" aria-hidden="true"></i>
 </a>
 {{end}}
 
 {{define "deleteCrash"}}
-<a href="/crash/{{.GUID}}" class="action-icon action delete" data-method="DELETE" data-confirm-title="Delete crash?" data-confirm-message="Delete crash record #{{.ID}} from WinAFL Pet? This can't be undone." title="Delete" aria-label="Delete crash #{{.ID}}">
+<a href="/crash/{{.GUID}}" class="action-icon action delete" data-method="DELETE" data-confirm-title="Delete crash?" data-confirm-message="Delete annotation record #{{.ID}} from WinAFL Pet? Other annotations and group samples are preserved. This can't be undone." title="Delete" aria-label="Delete crash #{{.ID}}">
   <i class="fas fa-trash-alt" aria-hidden="true"></i>
 </a>
 {{end}}
@@ -22,140 +22,71 @@
 </a>
 {{end}}
 
+{{define "catalogPageURL"}}/crashes/view?q={{.query.Q | urlquery}}&job={{.query.Job | urlquery}}&status={{.query.Status | urlquery}}&risk={{.query.Risk | urlquery}}&fn={{.query.Function | urlquery}}&rev={{.revision | urlquery}}&p={{.number}}{{end}}
 {{define "content"}}
-{{if not .crashes}}
-  <section class="empty-state" aria-labelledby="empty-crashes-title">
-    <span class="empty-icon" aria-hidden="true"><i class="fas fa-bug"></i></span>
-    <h2 id="empty-crashes-title">No crashes yet</h2>
-    <p>Crashes appear here after you use <strong>Collect crashes</strong> on a running job.</p>
-    <div class="empty-state-actions">
-      <a href="/jobs/view" class="btn btn-outline theme-secondary"><i class="fas fa-arrow-right" aria-hidden="true"></i> Open Jobs</a>
-    </div>
-  </section>
-{{else}}
-  {{$unverified := 0}}{{$verified := 0}}{{$unavailable := 0}}
-  {{- range .crashes}}{{if not .Verified}}{{$unverified = add $unverified 1}}{{else if .Function}}{{$verified = add $verified 1}}{{else}}{{$unavailable = add $unavailable 1}}{{end}}{{end}}
-  <div class="card-list-toolbar crash-list-toolbar" role="search" aria-label="Filter crashes on this page" aria-describedby="card-list-scope">
-    <span id="card-list-scope" class="sr-only">Search and filters apply to cards on this page. Unavailable crashes were verified but have no reported function.</span>
-    {{template "cardListSearch" (dict "label" "Search crashes" "hint" "Search label, Bug ID, module, function…")}}
-    <div class="card-list-selects">
-      <div class="card-list-select card-list-status">
-        <label class="form-label" for="card-list-status-select">Status</label>
-        <select class="form-select" id="card-list-status-select" autocomplete="off">
-          <option value="all" aria-label="All statuses ({{len .crashes}})" title="All statuses ({{len .crashes}})">All statuses</option>
-          <option value="unverified" aria-label="Unverified ({{$unverified}})" title="Unverified ({{$unverified}})">Unverified</option>
-          <option value="verified" aria-label="Verified ({{$verified}})" title="Verified ({{$verified}})">Verified</option>
-          <option value="unavailable" aria-label="Unavailable ({{$unavailable}})" title="Unavailable ({{$unavailable}})">Unavailable</option>
-        </select>
-      </div>
-      <div class="card-list-select card-list-job"><label class="form-label" for="card-list-job-select">Job</label><select class="form-select" id="card-list-job-select" autocomplete="off"><option value="all">All jobs</option></select></div>
-      <div class="card-list-select card-list-risk"><label class="form-label" for="card-list-risk-select">Risk</label><select class="form-select" id="card-list-risk-select" autocomplete="off"><option value="all">All risks</option><option value="high">High (execute)</option><option value="medium">Medium (write)</option><option value="low">Low (read)</option><option value="none">None</option><option value="na">Not assessed</option></select></div>
-      <div class="card-list-select card-list-function"><label class="form-label" for="card-list-function-select">Function</label><select class="form-select" id="card-list-function-select" autocomplete="off"><option value="all">All functions</option></select></div>
-    </div>
-  </div>
-  {{template "cardListResults" (len .crashes)}}
-  <div id="cards" class="row row-cols-3">
-
-  {{range .crashes}}
-  <div class="col sm:col-6 lg:col-4 mb-3">
-    <div class="card crash {{if not .Verified }}unverified{{end}}{{if and .Verified (not .Function) }}unavailable{{end}}" data-job-id="{{.JobID}}" data-function="{{.Function}}" data-risk="{{if .Verified}}{{.GetRisk}}{{else}}na{{end}}" role="article" aria-label="Crash #{{ .ID }}: {{if .Verified}}{{if .Function}}{{if .Label}}{{ .Label }}{{else}}{{ .Function }}{{end}}{{else}}Analysis unavailable{{end}}{{else}}Unverified crash{{end}}">
-      {{$job := index $.jobsByID .JobID}}
-      {{$jobName := printf "Job #%d unavailable" .JobID}}
-      {{$jobDetail := $jobName}}
-      {{if $job}}
-        {{$jobName = printf "Job #%d" .JobID}}
-        {{$jobDetail = $jobName}}
-        {{if trim $job.Name}}
-          {{$jobName = $job.Name}}
-          {{$jobDetail = printf "%s (#%d)" $job.Name .JobID}}
-        {{end}}
-      {{end}}
-      <div class="card-header card-summary">
-        <h2 class="card-summary-heading" aria-labelledby="crash-title-{{.ID}}">
-        <button type="button" class="card-toggle collapsed" data-bs-toggle="collapse" data-bs-target="#collapse-{{ .ID }}" aria-expanded="false" aria-controls="collapse-{{ .ID }}">
-          <span id="crash-title-{{.ID}}" class="card-summary-title" title="{{if .Verified}}{{if .Function}}{{if .Label}}{{ .Label }}{{else}}{{ .Function }}{{end}}{{else}}Analysis unavailable{{end}}{{else}}Unverified crash{{end}}">
-          {{- if .Verified }}
-            {{- if .Function }}
-              {{- if .Label }}<span class="label">{{ .Label }}</span>
-              {{- else if .Function }}<span class="label">{{ .Function }}</span>
-              {{- else}}<span class="bugid">{{ .BugID }}</span>
-              {{- end}}
-            {{- else}}<span class="label">Analysis unavailable</span>
-            {{- end}}
-          {{- else}}<span class="label">Unverified crash</span>
-          {{- end -}}
-          </span>
-          {{- if .Verified }}
-            {{- if .Function }}<span class="card-summary-badge is-verified">Verified</span>
-            {{- else}}<span class="card-summary-badge is-unavailable">Unavailable</span>
-            {{- end}}
-          {{- else}}<span class="card-summary-badge is-unverified">Unverified</span>
-          {{- end}}
-          <i class="fas fa-chevron-down card-summary-chevron" aria-hidden="true"></i>
-          <span class="card-summary-meta">
-            <small class="id {{ .GetRisk }}">{{ .ID }}</small>
-            <span class="card-summary-label" title="{{$jobName}}" data-list-label="{{$jobDetail}}">{{$jobName}}</span>
-          </span>
-          {{- if .Verified }}
-          <span class="card-summary-count crash-risk is-{{ .GetRisk }}" title="Risk is based on the Bug ID access type and does not confirm exploitability.">Risk: {{template "crashRiskMeter"}}{{if eq .GetRisk "high"}}High{{else if eq .GetRisk "medium"}}Medium{{else if eq .GetRisk "low"}}Low{{else if eq .GetRisk "none"}}None{{else}}Not assessed{{end}}</span>
-          {{- else}}
-          <span class="card-summary-count crash-risk is-na" title="Risk is based on the Bug ID access type and does not confirm exploitability.">Risk: {{template "crashRiskMeter"}}Not assessed</span>
-          {{- end}}
-        </button>
-        </h2>
-      </div>
-      <div id="collapse-{{ .ID }}" class="collapse collapsed">
-        {{template "crashContext" (dict "crash" . "jobLabel" $jobDetail)}}
-        <div class="card-footer">
-          <div class="card-actions crash-card-actions">
-            {{- if and $job (not .Verified) }}
-            {{template "verifyCrash" .}}
-            {{- end}}
-            {{if $job}}{{template "downloadCrash" .}}{{end}}
-            {{- if and $job .Verified .Function }}
-            {{template "reportCrash" .}}
-            {{- end}}
-            {{- if and .Verified .Function }}
-            {{template "editCrash" .}}
-            {{- end}}
-            {{template "deleteCrash" .}}
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-    {{end}}
-  </div>
-  {{template "listPagination" (dict "page" .page "pages" .pages "path" "/crashes/view" "label" "Crash pages")}}
-  <p id="crash-list-guidance" class="crash-list-guidance form-text text-muted">Up to {{.pageSize}} crash records per page, newest first.</p>
+<section id="crash-catalog" data-revision="{{.revision}}">
+{{if .notice}}<p class="form-notice" role="status">{{.notice}}</p>{{end}}
+<div id="catalog-updated" class="form-notice" role="status" hidden>Crash records have changed. <a href="{{.returnURL}}">Reload results</a></div>
+<form class="catalog-filters" method="GET" action="/crashes/view" role="search" aria-label="Filter all crashes">
+<label class="catalog-search" for="catalog-q">Search<input class="form-control" id="catalog-q" name="q" type="search" value="{{.query.Q}}" placeholder="Label, Bug ID, function, hash..."></label>
+<label for="catalog-job">Job<select class="form-select" id="catalog-job" name="job"><option value="">All jobs</option>{{range .options.Jobs}}<option value="{{.}}"{{if eq . $.query.Job}} selected{{end}}>Job #{{.}}</option>{{end}}</select></label>
+<label for="catalog-status">Status<select class="form-select" id="catalog-status" name="status"><option value="">All statuses</option>{{range $value := list "unverified" "verified" "no-bugid" "conflict"}}<option value="{{$value}}"{{if eq $value $.query.Status}} selected{{end}}>{{template "catalogState" $value}}</option>{{end}}</select></label>
+<label for="catalog-risk">Risk<select class="form-select" id="catalog-risk" name="risk"><option value="">All risks</option>{{range $value := list "high" "medium" "low" "none" "na"}}<option value="{{$value}}"{{if eq $value $.query.Risk}} selected{{end}}>{{if eq $value "na"}}Not assessed{{else}}{{$value | title}}{{end}}</option>{{end}}</select></label>
+<label for="catalog-fn">Function<select class="form-select" id="catalog-fn" name="fn"><option value="">All functions</option>{{range .options.Functions}}<option value="{{.}}"{{if eq . $.query.Function}} selected{{end}}>{{.}}</option>{{end}}</select></label>
+<div class="catalog-filter-actions"><button class="btn theme-primary" type="submit">Apply filters</button><a class="btn" href="/crashes/view">Clear</a></div>
+</form>
+<div class="catalog-page-summary">Page {{.page}} of {{.pages}} &middot; {{len .cards}} results on this page</div>
+<div id="catalog-cards" class="row row-cols-3">
+{{range .cards}}{{$c := .Representative}}
+<div class="col sm:col-6 lg:col-4 mb-3"><article class="card crash catalog-card {{if eq .State "unverified"}}unverified{{end}}" data-verification-url="/crash/{{$c.GUID}}/verification" data-verification-state="{{.VerificationState}}">
+<h2 class="catalog-heading"><button type="button" class="catalog-toggle card-toggle collapsed" data-bs-toggle="collapse" data-bs-target="#catalog-detail-{{$c.ID}}" aria-controls="catalog-detail-{{$c.ID}}" aria-expanded="false">
+<span class="catalog-subject-line">
+<span class="card-summary-title{{if .Group}} font-monospace{{end}}">{{if .Group}}{{trim $c.BugID}}{{else if eq .State "unverified"}}Sample #{{$c.ID}}{{else}}{{template "catalogState" .State}}{{end}}</span>
+{{if .Group}}<span class="card-summary-badge is-verified" title="{{.Distinct}} distinct {{if eq .Distinct 1}}sample{{else}}samples{{end}} from {{.Occurrences}} recorded {{if eq .Occurrences 1}}occurrence{{else}}occurrences{{end}}. Saved original files, not runtime faults.{{if .OccurrencesUnknown}} Some original identities are unavailable; the occurrence count is incomplete.{{end}}" aria-label="{{.Distinct}} distinct {{if eq .Distinct 1}}sample{{else}}samples{{end}} from {{.Occurrences}} recorded {{if eq .Occurrences 1}}occurrence{{else}}occurrences{{end}}{{if .OccurrencesUnknown}}, with an incomplete occurrence count{{end}}">{{.Distinct}}/{{.Occurrences}}{{if .OccurrencesUnknown}}+{{end}}</span>{{else}}<span class="card-summary-badge {{if eq .State "unverified"}}is-unverified{{else}}is-unavailable{{end}}">{{template "catalogState" .State}}</span>{{end}}
+<i class="fas fa-chevron-down card-summary-chevron" aria-hidden="true"></i>
+</span>
+<span class="catalog-source-row"><span class="catalog-job">{{if .Job}}{{if .Job.Name}}{{.Job.Name}}{{else}}Job #{{$c.JobID}}{{end}}{{else}}Job #{{$c.JobID}} unavailable{{end}}</span>
+{{if eq .State "conflict"}}<span class="crash-risk is-na">Not assessed</span>{{else if ne .State "unverified"}}<span class="crash-risk is-{{$c.GetRisk}}" title="Bug ID access-type heuristic; does not confirm exploitability.">{{template "crashRiskMeter"}}{{if eq $c.GetRisk "high"}}High{{else if eq $c.GetRisk "medium"}}Medium{{else if eq $c.GetRisk "low"}}Low{{else if eq $c.GetRisk "none"}}None{{else}}Not assessed{{end}}</span>{{end}}</span>
+<span class="catalog-secondary{{if ne .State "unverified"}} font-monospace{{end}}">{{if eq .State "unverified"}}{{if $c.FuzzerID}}{{$c.FuzzerID}}{{else}}Unknown instance{{end}} &middot; {{.Hash | trunc 12}}&hellip;{{else if $c.Label}}{{$c.Label}}{{else if or $c.Function $c.Module}}{{$c.Module}}{{if and $c.Module $c.Function}}!{{end}}{{$c.Function}}{{else}}No recorded function{{end}}</span>
+</button></h2>
+<p class="catalog-verification-state form-text text-muted" role="status"{{if not (or (eq .VerificationState "queued") (eq .VerificationState "running"))}} hidden{{end}}>{{if eq .VerificationState "queued"}}Verification queued.{{else if eq .VerificationState "running"}}Verification in progress.{{end}}</p>
+<details class="catalog-error-summary"{{if not .Error}} hidden{{end}}><summary>Last verification error</summary><p class="catalog-error" role="status">{{.Error}}</p><p class="catalog-retry-guidance form-text text-muted"{{if or (eq .VerificationState "queued") (eq .VerificationState "running")}} hidden{{end}}>Fix the cause on the agent, then use Verify again.</p></details>
+<div class="catalog-foot">
+<span class="catalog-size" title="{{.Size}} bytes"><small>{{if .Group}}Smallest{{else}}Size{{end}}</small><strong>{{formatBytes .Size}}</strong></span>
+<div class="card-actions crash-card-actions catalog-primary-actions">
+{{if and .Job (eq .State "unverified")}}
+{{if or (eq .VerificationState "queued") (eq .VerificationState "running")}}<button type="button" class="action-icon verify" disabled aria-label="Verification {{if eq .VerificationState "queued"}}queued{{else}}in progress{{end}}" title="Verification {{if eq .VerificationState "queued"}}queued{{else}}in progress{{end}}"><i class="fas fa-check-circle" aria-hidden="true"></i></button>
+{{else}}{{template "verifyCrash" (dict "crash" $c "retry" .Error)}}{{end}}
 {{end}}
-{{end}}
-
-{{define "crashArguments"}}
-<div class="card-detail card-detail-wide"><dt>Arguments</dt><dd><pre class="crash-arguments">{{ .Args }}</pre></dd></div>
-{{- end}}
-
-{{define "crashContext"}}
-{{with .crash}}
-<div class="card-body">
-  <h3 class="crash-description-heading">Description</h3>
-  <p class="card-text{{if not .Description}} text-muted{{end}}">{{if .Description}}{{ .Description }}{{else if not .Verified}}Not analyzed yet. Verify runs BugId to analyze this crash.{{else if not .Function}}BugId did not report a function for this crash.{{else}}No description{{end}}</p>
-  <dl class="card-details">
-    <div class="card-detail"><dt>Job</dt><dd>{{$.jobLabel}}</dd></div>
-    <div class="card-detail"><dt>Fuzzer ID</dt><dd class="font-monospace">{{if .FuzzerID}}{{ .FuzzerID }}{{else}}&mdash;{{end}}</dd></div>
-    <div class="card-detail card-detail-wide"><dt>Risk</dt><dd class="crash-risk is-{{if .Verified}}{{.GetRisk}}{{else}}na{{end}}">{{template "crashRiskMeter"}}{{if not .Verified}}Not assessed <span class="form-text text-muted">Verify the crash to assess its Bug ID access type.</span>{{else if eq .GetRisk "high"}}High <span class="form-text text-muted">Bug ID access type E (execute).</span>{{else if eq .GetRisk "medium"}}Medium <span class="form-text text-muted">Bug ID access type W (write).</span>{{else if eq .GetRisk "low"}}Low <span class="form-text text-muted">Bug ID access type R (read).</span>{{else if eq .GetRisk "none"}}None <span class="form-text text-muted">No R/W/E access type was recognized in the Bug ID.</span>{{else}}Not assessed{{end}}<span class="form-text text-muted">This heuristic does not confirm exploitability.</span></dd></div>
-    <div class="card-detail"><dt>Bug ID</dt><dd class="font-monospace">{{if .BugID}}{{ .BugID }}{{else}}&mdash;{{end}}</dd></div>
-    <div class="card-detail"><dt>Module</dt><dd class="font-monospace">{{if .Module}}{{ .Module }}{{else}}&mdash;{{end}}</dd></div>
-    <div class="card-detail"><dt>Function</dt><dd class="font-monospace">{{if .Function}}{{ .Function }}{{else}}&mdash;{{end}}</dd></div>
-    <div class="card-detail card-detail-wide"><dt>Impact</dt><dd>{{if .Impact}}{{ .Impact }}<span class="text-muted"> (reported by BugId)</span>{{else}}&mdash;{{end}}</dd></div>
-    {{- if .Args }}
-    {{template "crashArguments" .}}
-    {{- end}}
-  </dl>
+{{if .Job}}{{template "downloadCrash" $c}}{{end}}
+{{if and .Job .Group}}<form method="POST" action="/crash/{{$c.GUID}}/group-download"><button type="submit" class="action-icon catalog-zip" title="Download each distinct sample once" aria-label="Download group ZIP"><i class="fas fa-file-archive" aria-hidden="true"></i></button></form>{{end}}
+<a href="/crash/{{$c.GUID}}/edit?return={{$.returnURL | urlquery}}" class="action-icon edit" title="Edit sample and annotation history" aria-label="Edit sample #{{$c.ID}} and annotation history"><i class="fas fa-pen" aria-hidden="true"></i></a>
+{{if and .Job $c.Verified $c.Function}}{{template "reportCrash" $c}}{{end}}
+{{template "deleteCrash" $c}}
+</div></div>
+<div id="catalog-detail-{{$c.ID}}" class="collapse">
+<div class="catalog-details">
+<dl>
+{{$description := trim $c.Description}}{{$impact := trim $c.Impact}}
+{{if or $description $impact}}<div><dt>Description</dt><dd>{{$description}}{{if and $description $impact}} {{end}}{{$impact}}</dd></div>{{end}}
+{{if and (eq .State "unverified") (trim $c.Label)}}<div><dt>Label</dt><dd>{{$c.Label}}</dd></div>{{end}}
+{{if and (ne .State "unverified") (trim $c.FuzzerID)}}<div><dt>Originating instance</dt><dd class="font-monospace">{{$c.FuzzerID}}</dd></div>{{end}}
+<div><dt>SHA-256</dt><dd class="catalog-hash"><code>{{.Hash}}</code><span class="card-actions"><button type="button" class="action-icon catalog-copy" data-copy-sha256="{{.Hash}}" title="Copy SHA-256" aria-label="Copy SHA-256" aria-describedby="copy-sha-status-{{$c.ID}}"><i class="fas fa-copy" aria-hidden="true"></i></button></span><span id="copy-sha-status-{{$c.ID}}" class="catalog-copy-feedback sr-only" role="status" aria-live="polite"></span></dd></div>
+</dl>
 </div>
+</div>
+</article></div>
+{{else}}<section class="empty-state"><h2>No matching crashes</h2><p>Try another search or clear the filters.</p><a class="btn" href="/crashes/view">Clear filters</a></section>{{end}}
+</div>
+{{if gt .pages 1}}<nav class="list-pagination" aria-label="Crash pages"><ul class="pagination">
+{{if gt .page 1}}<li class="page-item"><a class="page-link" href="{{template "catalogPageURL" (dict "query" .query "revision" .revision "number" (sub .page 1))}}">Previous</a></li>{{end}}
+<li class="page-item active"><span class="page-link" aria-current="page">{{.page}}</span></li>
+{{if lt .page .pages}}<li class="page-item"><a class="page-link" href="{{template "catalogPageURL" (dict "query" .query "revision" .revision "number" (add .page 1))}}">Next</a></li>{{end}}
+</ul></nav>{{end}}
+<p class="sr-only">Up to {{.pageSize}} results per page. Recorded occurrences count identifiable saved originals, not runtime faults. Counts are incomplete when original file identity is unavailable.</p>
+</section>
 {{end}}
-{{end}}
-
+{{define "catalogState"}}{{if eq . "no-bugid"}}Verified &middot; no Bug ID{{else if eq . "conflict"}}Conflicting analysis{{else if eq . "verified"}}Verified{{else}}Unverified{{end}}{{end}}
 {{define "reportCrash"}}
 <a href="/crash/{{.GUID}}/report" class="action-icon crash-report" data-method="POST" title="Report" aria-label="Report crash #{{.ID}}">
   <i class="fas fa-file-alt" aria-hidden="true"></i>

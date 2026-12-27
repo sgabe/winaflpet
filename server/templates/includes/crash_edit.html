@@ -2,12 +2,29 @@
 {{if .crash}}
 <div class="settings-main">
 <div class="settings-panel">
+{{if gt (len .history) 1}}<section class="catalog-history" aria-labelledby="annotation-history"><h2 id="annotation-history">Annotation history</h2><p>Records for this sample and its current Bug ID group appear below. Editing one preserves the other annotations.</p><ul>{{range .history}}<li>{{if eq .GUID $.crash.GUID}}<strong aria-current="page">Record #{{.ID}}</strong>{{else}}<a href="/crash/{{.GUID}}/edit?return={{$.returnURL | urlquery}}">Record #{{.ID}}</a>{{end}} &middot; {{if .Label}}{{.Label}}{{else}}{{.BugID}}{{end}} <code>{{.SHA256}}</code></li>{{end}}</ul></section>{{end}}
+{{if or .verification.Error (eq .verification.State "queued") (eq .verification.State "running")}}
+<section class="catalog-verification" aria-labelledby="current-verification-title" data-verification-url="/crash/{{.crash.GUID}}/verification" data-verification-state="{{.verification.State}}">
+  <h2 id="current-verification-title">{{if .verification.Error}}Last verification error{{else}}Verification{{end}}</h2>
+  {{if .verification.Error}}<p class="catalog-error" role="status">{{.verification.Error}}</p>
+  {{if not (or (eq .verification.State "queued") (eq .verification.State "running"))}}<p class="catalog-retry-guidance form-text text-muted">Fix the cause on the agent, then use Verify again.</p>{{end}}{{end}}
+  <p class="catalog-verification-state form-text text-muted" role="status"{{if not (or (eq .verification.State "queued") (eq .verification.State "running"))}} hidden{{end}}>{{if eq .verification.State "queued"}}Verification queued.{{else if eq .verification.State "running"}}Verification in progress.{{end}}</p>
+  {{if .job}}<div class="card-actions crash-card-actions">
+    {{if or (eq .verification.State "queued") (eq .verification.State "running")}}
+    <button type="button" class="action-icon verify" disabled aria-label="Verification {{if eq .verification.State "queued"}}queued{{else}}in progress{{end}}" title="Verification {{if eq .verification.State "queued"}}queued{{else}}in progress{{end}}"><i class="fas fa-check-circle" aria-hidden="true"></i></button>
+    {{else if and .verification.Error (not .crash.Verified)}}
+    <a href="/crash/{{.crash.GUID}}/verify" class="action-icon action verify" data-method="POST" title="Verify again" aria-label="Verify crash #{{.crash.ID}} again"><i class="fas fa-check-circle" aria-hidden="true"></i></a>
+    {{end}}
+  </div>{{end}}
+</section>
+{{end}}
 <p class="form-notice">Impact and verification come from BugId and are not edited here.</p>
-<form id="editCrash" method="POST" enctype="multipart/form-data" aria-label="Edit crash #{{.crash.ID}}">
+<form data-catalog-editor="true" id="editCrash" method="POST" enctype="multipart/form-data" aria-label="Edit crash #{{.crash.ID}}">
 
-  <fieldset class="settings-section">
+  <input type="hidden" name="return" value="{{.returnURL}}">
+<fieldset class="settings-section">
     <legend>Analysis</legend>
-    <p class="settings-description text-muted">Verified crashes with a function are titled by Label, or by Function if no label is set. Other crashes show their status as the title.</p>
+    <p class="settings-description text-muted">Labels and notes are kept with this sample's annotations.</p>
     <div class="settings-fields">
 
       <div class="settings-field">
@@ -50,8 +67,8 @@
 
       <div class="settings-field">
         <label for="args" class="form-label">Args</label>
-        <input type="text" class="form-control font-monospace" name="args" id="args" aria-describedby="argsHelp" value="{{.crash.Args}}" spellcheck="false">
-        <small id="argsHelp" class="form-text text-muted">Path of the crashing input on the agent</small>
+        <input type="text" class="form-control font-monospace" name="args" id="args" aria-describedby="argsHelp" value="{{.crash.Args}}" spellcheck="false" readonly>
+        <small id="argsHelp" class="form-text text-muted">Path of the crashing input on the agent. Managed sample identity is read-only.</small>
       </div>
 
     </div>
@@ -75,7 +92,7 @@
 </div>
   <div class="form-actions">
     <div class="form-actions-buttons">
-      <a href="/crashes/view" class="btn">Cancel</a>
+      <a href="{{.returnURL}}" class="btn">Cancel</a>
       <button type="submit" form="editCrash" class="btn theme-primary">Save changes</button>
     </div>
   </div>
