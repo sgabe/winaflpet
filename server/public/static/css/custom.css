@@ -4960,7 +4960,7 @@ footer .version:before {
   font-size: 16px;
 }
 
-.crash-list-toolbar .form-select:has(option:checked:not([value="all"])) {
+.crash-list-toolbar .form-select:has(option:checked:not([value="all"]):not([value=""])) {
   border-color: var(--pet-brand, #c2410c);
   background-color: var(--pet-selected, #fff4ed);
 }
@@ -5293,10 +5293,9 @@ footer .version:before {
 }
 
 /* Server-backed crash catalog. */
-.catalog-filters { display: grid; grid-template-columns: minmax(12rem, 2fr) repeat(4, minmax(7rem, 1fr)); gap: .75rem; align-items: end; margin: 1.25rem 0; }
-.catalog-filters label { min-width: 0; font-size: .875rem; font-weight: 600; }
-.catalog-filters input, .catalog-filters select { margin-top: .35rem; width: 100%; }
-.catalog-filter-actions { grid-column: 1 / -1; display: flex; gap: .5rem; }
+.catalog-search-submit { position: absolute; inset-block: 0; inset-inline-start: 0; width: 44px; padding: 0; border: 0; border-radius: 6px; background: transparent; }
+.catalog-search-submit:focus-visible { outline: 2px solid var(--pet-focus, #c2410c); outline-offset: -3px; }
+.catalog-filters .card-list-search .form-control { padding-inline-start: 48px; }
 .catalog-page-summary { margin: 1rem 0; font-size: .875rem; }
 #catalog-cards > .col { flex: 0 0 100%; width: 100%; max-width: 100%; }
 .catalog-heading { margin: 0; font-size: 15px; line-height: 1.35; }
@@ -5345,5 +5344,3 @@ footer .version:before {
 #catalog-updated[hidden], .catalog-verification-state[hidden], .catalog-retry-guidance[hidden], .catalog-error[hidden], .catalog-error-summary[hidden], .catalog-card .verify[hidden], .catalog-verification .verify[hidden] { display: none; }
 @media (min-width: 768px) { #catalog-cards > .col { flex-basis: 50%; width: 50%; max-width: 50%; } }
 @media (min-width: 1280px) { #catalog-cards > .col { flex-basis: 33.333%; width: 33.333%; max-width: 33.333%; } }
-@media (max-width: 980px) { .catalog-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); } .catalog-search { grid-column: 1 / -1; } }
-@media (max-width: 480px) { .catalog-filters { grid-template-columns: minmax(0, 1fr); } }

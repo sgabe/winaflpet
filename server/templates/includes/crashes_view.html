@@ -27,16 +27,27 @@
 <section id="crash-catalog" data-revision="{{.revision}}">
 {{if .notice}}<p class="form-notice" role="status">{{.notice}}</p>{{end}}
 <div id="catalog-updated" class="form-notice" role="status" hidden>Crash records have changed. <a href="{{.returnURL}}">Reload results</a></div>
-<form class="catalog-filters" method="GET" action="/crashes/view" role="search" aria-label="Filter all crashes">
-<label class="catalog-search" for="catalog-q">Search<input class="form-control" id="catalog-q" name="q" type="search" value="{{.query.Q}}" placeholder="Label, Bug ID, function, hash..."></label>
-<label for="catalog-job">Job<select class="form-select" id="catalog-job" name="job"><option value="">All jobs</option>{{range .options.Jobs}}<option value="{{.}}"{{if eq . $.query.Job}} selected{{end}}>Job #{{.}}</option>{{end}}</select></label>
-<label for="catalog-status">Status<select class="form-select" id="catalog-status" name="status"><option value="">All statuses</option>{{range $value := list "unverified" "verified" "no-bugid" "conflict"}}<option value="{{$value}}"{{if eq $value $.query.Status}} selected{{end}}>{{template "catalogState" $value}}</option>{{end}}</select></label>
-<label for="catalog-risk">Risk<select class="form-select" id="catalog-risk" name="risk"><option value="">All risks</option>{{range $value := list "high" "medium" "low" "none" "na"}}<option value="{{$value}}"{{if eq $value $.query.Risk}} selected{{end}}>{{if eq $value "na"}}Not assessed{{else}}{{$value | title}}{{end}}</option>{{end}}</select></label>
-<label for="catalog-fn">Function<select class="form-select" id="catalog-fn" name="fn"><option value="">All functions</option>{{range .options.Functions}}<option value="{{.}}"{{if eq . $.query.Function}} selected{{end}}>{{.}}</option>{{end}}</select></label>
-<div class="catalog-filter-actions"><button class="btn theme-primary" type="submit">Apply filters</button><a class="btn" href="/crashes/view">Clear</a></div>
+{{$filtered := or .query.Q .query.Job .query.Status .query.Risk .query.Function}}
+{{if or .cards $filtered}}
+<form class="card-list-toolbar crash-list-toolbar catalog-filters" method="GET" action="/crashes/view" role="search" aria-label="Filter all crashes" aria-describedby="catalog-filter-scope" autocomplete="off">
+<span id="catalog-filter-scope" class="sr-only">Search and filters apply to all recorded crashes. Use the search button or press Enter in Search to apply them.</span>
+<div class="card-list-search-row">
+  <div class="card-list-search">
+    <button class="catalog-search-submit" type="submit" title="Apply search and filters" aria-label="Apply search and filters"><svg class="card-list-search-icon" width="14" height="14" fill="currentColor" aria-hidden="true" focusable="false"><use xlink:href="/static/svg/bootstrap-icons.svg#search"/></svg></button>
+    <input class="form-control" id="catalog-q" name="q" type="search" value="{{.query.Q}}" placeholder="Search label, Bug ID, module, function, hash…" title="Press Enter to apply search and filters" aria-label="Search crashes">
+  </div>
+  <div class="card-fold-tools"><button type="button" class="btn btn-outline theme-secondary" aria-controls="catalog-cards" aria-label="Expand all shown cards" aria-pressed="false"{{if not .cards}} disabled{{end}}>Expand all</button></div>
+</div>
+<div class="card-list-selects">
+  <div class="card-list-select card-list-status"><label class="form-label" for="catalog-status">Status</label><select class="form-select" id="catalog-status" name="status"><option value="">All statuses</option>{{range $value := list "unverified" "verified" "no-bugid" "conflict"}}<option value="{{$value}}"{{if eq $value $.query.Status}} selected{{end}}>{{template "catalogState" $value}}</option>{{end}}</select></div>
+  <div class="card-list-select card-list-job"><label class="form-label" for="catalog-job">Job</label><select class="form-select" id="catalog-job" name="job"><option value="">All jobs</option>{{range .options.Jobs}}<option value="{{.}}"{{if eq . $.query.Job}} selected{{end}}>Job #{{.}}</option>{{end}}</select></div>
+  <div class="card-list-select card-list-risk"><label class="form-label" for="catalog-risk">Risk</label><select class="form-select" id="catalog-risk" name="risk"><option value="">All risks</option>{{range $value := list "high" "medium" "low" "none" "na"}}<option value="{{$value}}"{{if eq $value $.query.Risk}} selected{{end}}>{{if eq $value "high"}}High (execute){{else if eq $value "medium"}}Medium (write){{else if eq $value "low"}}Low (read){{else if eq $value "na"}}Not assessed{{else}}None{{end}}</option>{{end}}</select></div>
+  <div class="card-list-select card-list-function"><label class="form-label" for="catalog-fn">Function</label><select class="form-select" id="catalog-fn" name="fn"><option value="">All functions</option>{{range .options.Functions}}<option value="{{.}}"{{if eq . $.query.Function}} selected{{end}}>{{.}}</option>{{end}}</select></div>
+</div>
 </form>
-<div class="catalog-page-summary">Page {{.page}} of {{.pages}} &middot; {{len .cards}} results on this page</div>
-<div id="catalog-cards" class="row row-cols-3">
+<div class="catalog-page-summary card-list-results"><span role="status">Page {{.page}} of {{.pages}} &middot; {{len .cards}} results on this page</span>{{if $filtered}}<a class="btn btn-outline theme-secondary" href="/crashes/view">Clear filters</a>{{end}}</div>
+{{end}}
+<div id="catalog-cards"{{if .cards}} class="row row-cols-3"{{end}}>
 {{range .cards}}{{$c := .Representative}}
 <div class="col sm:col-6 lg:col-4 mb-3"><article class="card crash catalog-card {{if eq .State "unverified"}}unverified{{end}}" data-verification-url="/crash/{{$c.GUID}}/verification" data-verification-state="{{.VerificationState}}">
 <h2 class="catalog-heading"><button type="button" class="catalog-toggle card-toggle collapsed" data-bs-toggle="collapse" data-bs-target="#catalog-detail-{{$c.ID}}" aria-controls="catalog-detail-{{$c.ID}}" aria-expanded="false">
@@ -76,7 +87,7 @@
 </div>
 </div>
 </article></div>
-{{else}}<section class="empty-state"><h2>No matching crashes</h2><p>Try another search or clear the filters.</p><a class="btn" href="/crashes/view">Clear filters</a></section>{{end}}
+{{else}}<section class="empty-state" aria-labelledby="catalog-empty-title">{{if $filtered}}<h2 id="catalog-empty-title">No matching crashes</h2><p>Try another search or clear the filters.</p><a class="btn btn-outline theme-secondary" href="/crashes/view">Clear filters</a>{{else}}<span class="empty-icon" aria-hidden="true"><i class="fas fa-bug"></i></span><h2 id="catalog-empty-title">No crashes yet</h2><p>Crashes appear here after automatic collection from your jobs.</p><div class="empty-state-actions"><a class="btn btn-outline theme-secondary" href="/jobs/view"><i class="fas fa-arrow-right" aria-hidden="true"></i> Open Jobs</a></div>{{end}}</section>{{end}}
 </div>
 {{if gt .pages 1}}<nav class="list-pagination" aria-label="Crash pages"><ul class="pagination">
 {{if gt .page 1}}<li class="page-item"><a class="page-link" href="{{template "catalogPageURL" (dict "query" .query "revision" .revision "number" (sub .page 1))}}">Previous</a></li>{{end}}

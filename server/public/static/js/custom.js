@@ -1100,7 +1100,7 @@ function cardFoldItems(cards) {
     var items = [];
     Array.prototype.forEach.call(cards.children, function(column) {
         if (!column.classList.contains("col")) return;
-        var toggle = column.querySelector(".card-summary .card-toggle");
+        var toggle = column.querySelector(".card-summary .card-toggle, .catalog-heading .card-toggle");
         if (!toggle) return;
         var target = toggle.getAttribute("aria-controls") || toggle.getAttribute("data-bs-target") || toggle.getAttribute("data-target") || toggle.getAttribute("href") || "";
         var id = target.replace(/^#/, "");
@@ -1123,7 +1123,7 @@ function cardFoldItems(cards) {
 
 function updateCardFoldTools() {
     var tools = document.querySelector(".card-fold-tools");
-    var cards = document.getElementById("cards");
+    var cards = document.getElementById("cards") || document.getElementById("catalog-cards");
     if (!tools || !cards) return;
     var button = tools.querySelector("button");
     if (!button) return;
@@ -1209,12 +1209,13 @@ $(function () {
 });
 
 $(function () {
-    var cards = document.getElementById("cards");
+    var cards = document.getElementById("cards") || document.getElementById("catalog-cards");
     if (!cards || !cards.parentNode) return;
-    if (!filterCardsToolbar || filterCardsToolbar.parentNode !== cards.parentNode) return;
+    var toolbar = cards.parentNode.querySelector(".card-list-toolbar");
+    if (!toolbar) return;
     if (!cardFoldItems(cards).length) return;
 
-    var tools = filterCardsToolbar.querySelector(".card-fold-tools");
+    var tools = toolbar.querySelector(".card-fold-tools");
     var button = tools.querySelector("button");
     button.addEventListener("click", function() {
         var items = cardFoldItems(cards).filter(function(item) {

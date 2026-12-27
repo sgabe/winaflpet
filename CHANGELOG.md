@@ -19,6 +19,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Keep failed verification on Unverified cards with the latest error and a manual retry action.
 
 ### Fixed
+- Restore the Crashes search and Expand all toolbar, inline filter labels and responsive filter controls while retaining catalog-wide filtering.
+- Display crash empty states across the content width and distinguish an empty catalog from filters with no matches.
+- Apply crash searches and filters explicitly so delayed searches cannot discard newer input or override page navigation.
 - Display conflicting analysis as Not assessed consistently with risk filtering.
 
 ## [2.3.0] - 2026-12-25
