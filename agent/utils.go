@@ -209,7 +209,7 @@ func hashFile(path string) (string, error) {
 		return "", err
 	}
 
-	return fmt.Sprintf("%X", h.Sum(nil)), nil
+	return hex.EncodeToString(h.Sum(nil)), nil
 }
 
 func copyFile(src, dst string) (err error) {

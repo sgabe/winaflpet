@@ -5,8 +5,12 @@ package main
 
 import (
 	"bufio"
+	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"errors"
 	"fmt"
+	"io"
 	"net/http"
 	"os"
 	"os/exec"
@@ -16,7 +20,6 @@ import (
 	"strings"
 	"syscall"
 	"time"
-	"unsafe"
 
 	"github.com/gin-gonic/gin"
 	"github.com/rs/xid"
@@ -26,14 +29,20 @@ import (
 const BUGID_BUG_NOT_DETECTED = "The application terminated without a bug being detected"
 
 type Crash struct {
-	JobGUID     xid.ID `json:"jguid"`
-	FuzzerID    string `json:"fuzzerid"`
-	BugID       string `json:"bugid"`
-	Module      string `json:"mod"`
-	Function    string `json:"func"`
-	Description string `json:"desc"`
-	Impact      string `json:"imp"`
-	Args        string `json:"args"`
+	SHA256      string     `json:"sha256"`
+	SizeBytes   *int64     `json:"size_bytes"`
+	SourceID    string     `json:"source_id"`
+	SourcePath  string     `json:"source_path"`
+	ObservedAt  *time.Time `json:"observed_at"`
+	OperationID string     `json:"operation_id"`
+	JobGUID     xid.ID     `json:"jguid"`
+	FuzzerID    string     `json:"fuzzerid"`
+	BugID       string     `json:"bugid"`
+	Module      string     `json:"mod"`
+	Function    string     `json:"func"`
+	Description string     `json:"desc"`
+	Impact      string     `json:"imp"`
+	Args        string     `json:"args"`
 }
 
 func newCrash(jobGUID xid.ID, fuzzerID string, function string, args string) Crash {
@@ -45,12 +54,32 @@ func newCrash(jobGUID xid.ID, fuzzerID string, function string, args string) Cra
 	return *c
 }
 
-func (c Crash) Verify() (Crash, error) {
-	return c.verify("")
+func (c Crash) validateRequest(verification bool) error {
+	if !validDigest(c.SHA256) {
+		return errors.New("invalid SHA-256")
+	}
+	if c.JobGUID == (xid.ID{}) {
+		return errors.New("missing job GUID")
+	}
+	if verification && strings.TrimSpace(c.OperationID) == "" {
+		return errors.New("missing verification operation ID")
+	}
+	return nil
 }
 
-// A report directory enables HTML output; ordinary verification remains lightweight.
-func (c Crash) verify(reportDir string) (Crash, error) {
+func (c Crash) verifyContext(ctx context.Context, reportDir string) (Crash, error) {
+	if err := c.validateRequest(reportDir == ""); err != nil {
+		return c, err
+	}
+	job, _, err := project.GetJob(c.JobGUID.String())
+	if err != nil {
+		return c, err
+	}
+	return analyses.run(ctx, job, c, reportDir, executeAnalysis)
+}
+
+func executeAnalysis(ctx context.Context, c Crash, reportDir string) (result Crash, resultErr error) {
+	c.BugID, c.Module, c.Description, c.Impact = "", "", "", ""
 	GUID := c.JobGUID.String()
 
 	job, _, err := project.GetJob(GUID)
@@ -70,22 +99,6 @@ func (c Crash) verify(reportDir string) (Crash, error) {
 		logger.Error(err)
 		return c, err
 	}
-
-	jobHandle, err := windows.CreateJobObject(nil, nil)
-	if err != nil {
-		return c, err
-	}
-
-	info := windows.JOBOBJECT_EXTENDED_LIMIT_INFORMATION{}
-	info.BasicLimitInformation.LimitFlags =
-		windows.JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE
-
-	windows.SetInformationJobObject(
-		jobHandle,
-		windows.JobObjectExtendedLimitInformation,
-		uintptr(unsafe.Pointer(&info)),
-		uint32(unsafe.Sizeof(info)),
-	)
 
 	targetCmd, targetArgs := splitCmdLine(job.TargetApp)
 
@@ -125,41 +138,37 @@ func (c Crash) verify(reportDir string) (Crash, error) {
 		CreationFlags: syscall.CREATE_NEW_PROCESS_GROUP,
 	}
 	cmd.SysProcAttr.CmdLine = strings.Join(cmd.Args, ` `)
-	stdout, _ := cmd.StdoutPipe()
-	if err := cmd.Start(); err != nil {
-		logger.Error(err)
-		windows.CloseHandle(jobHandle)
-		return c, err
-	}
-
-	if reportDir == "" {
-		go cmd.Wait()
-	}
-
-	procHandle, err := windows.OpenProcess(
-		windows.PROCESS_ALL_ACCESS,
-		false,
-		uint32(cmd.Process.Pid),
-	)
+	stdout, err := cmd.StdoutPipe()
 	if err != nil {
-		windows.CloseHandle(jobHandle)
-		if reportDir != "" {
-			_ = cmd.Process.Kill()
-			_ = cmd.Wait()
-		}
 		return c, err
 	}
-	defer windows.CloseHandle(procHandle)
-
-	err = windows.AssignProcessToJobObject(jobHandle, procHandle)
+	proc, err := launchProcess(cmd)
 	if err != nil {
-		windows.CloseHandle(jobHandle)
-		if reportDir != "" {
-			_ = cmd.Process.Kill()
-			_ = cmd.Wait()
-		}
 		return c, err
 	}
+	completed := false
+	done := make(chan struct{})
+	go func() {
+		select {
+		case <-ctx.Done():
+			_ = proc.Stop()
+		case <-done:
+		}
+	}()
+	defer close(done)
+	defer func() {
+		if reportDir == "" || resultErr != nil {
+			_ = proc.Stop()
+		}
+		waitErr := proc.Wait()
+		var cleanup *cleanupError
+		if errors.As(waitErr, &cleanup) {
+			resultErr = errors.Join(resultErr, waitErr)
+		}
+		if ctx.Err() != nil && !completed {
+			resultErr = ctx.Err()
+		}
+	}()
 
 	detected := false
 	scanner := bufio.NewScanner(stdout)
@@ -167,10 +176,8 @@ func (c Crash) verify(reportDir string) (Crash, error) {
 	for scanner.Scan() {
 		s := scanner.Text()
 		if strings.Contains(s, BUGID_BUG_NOT_DETECTED) {
-			if reportDir == "" {
-				jobCleanup(jobHandle, 2*time.Second)
-				return c, errors.New("no bug detected")
-			}
+			completed = true
+			return c, errors.New("no bug detected")
 		}
 		if m := regexp.MustCompile(`Id @ Location: +(.*) @ (.*)`).FindStringSubmatch(s); len(m) > 0 {
 			c.BugID = m[1]
@@ -189,8 +196,9 @@ func (c Crash) verify(reportDir string) (Crash, error) {
 		if m := regexp.MustCompile(`Security impact: +(.*)`).FindStringSubmatch(s); len(m) > 0 {
 			c.Impact = m[1]
 			detected = true
+			completed = reportDir == ""
 			if reportDir == "" {
-				jobCleanup(jobHandle, 2*time.Second)
+				_ = proc.Stop()
 				return c, nil
 			}
 		}
@@ -198,18 +206,21 @@ func (c Crash) verify(reportDir string) (Crash, error) {
 
 	if reportDir != "" {
 		if err := scanner.Err(); err != nil {
-			jobCleanup(jobHandle, 2*time.Second)
-			_ = cmd.Wait()
+			_ = proc.Stop()
 			return c, err
 		}
 		// Drain stdout before waiting: the HTML is saved after the bug summary.
-		_ = cmd.Wait()
 	}
-	jobCleanup(jobHandle, 2*time.Second)
+	if ctx.Err() != nil {
+		return c, ctx.Err()
+	}
+	if scanner.Err() != nil {
+		return c, scanner.Err()
+	}
 	if detected {
 		return c, nil
 	}
-	return c, errors.New("no bug detected")
+	return c, errors.New("BugId ended without a completed analysis")
 }
 
 func verifyCrash(c *gin.Context) {
@@ -221,11 +232,20 @@ func verifyCrash(c *gin.Context) {
 		return
 	}
 
-	crash, err := crash.Verify()
+	if err := crash.validateRequest(true); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	crash, err := crash.verifyContext(c.Request.Context(), "")
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{
-			"error": err.Error(),
-		})
+		status := http.StatusInternalServerError
+		if errors.Is(err, errAnalysisBusy) {
+			status = http.StatusConflict
+		} else if errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded) {
+			status = http.StatusRequestTimeout
+		}
+		c.JSON(status, gin.H{"error": err.Error()})
 		return
 	}
 
@@ -241,24 +261,53 @@ func downloadCrash(c *gin.Context) {
 		return
 	}
 
-	filePath := crash.Args
-	if !fileExists(filePath) {
-		c.JSON(http.StatusInternalServerError, gin.H{
-			"error": "The provided file path is invalid.",
-		})
+	if err := crash.validateRequest(false); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
-	c.Header("Content-Transfer-Encoding", "binary")
+	ctx := c.Request.Context()
+	filePath, err := crash.resolvePathContext(ctx)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+	file, err := os.Open(filePath)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+	defer file.Close()
+	info, err := file.Stat()
+	if err == nil && !info.Mode().IsRegular() {
+		err = errors.New("crash is not a regular file")
+	}
+	if err == nil {
+		hash := sha256.New()
+		_, err = io.Copy(hash, contextReader{ctx: ctx, reader: file})
+		if err == nil && hex.EncodeToString(hash.Sum(nil)) != crash.SHA256 {
+			err = errors.New("managed crash digest mismatch")
+		}
+		if err == nil {
+			_, err = file.Seek(0, io.SeekStart)
+		}
+	}
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
 	c.Header("Content-Disposition", "attachment; filename="+filepath.Base(filePath))
-	c.Header("Content-Type", "application/octet-stream")
+	c.DataFromReader(http.StatusOK, info.Size(), "application/octet-stream", file, nil)
 
-	c.File(filePath)
 }
 
 func reportCrash(c *gin.Context) {
 	var crash Crash
 	if err := c.ShouldBindJSON(&crash); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+	if err := crash.validateRequest(false); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
@@ -268,7 +317,7 @@ func reportCrash(c *gin.Context) {
 		return
 	}
 	defer os.RemoveAll(directory)
-	if _, err = crash.verify(directory); err != nil {
+	if _, err = crash.verifyContext(c.Request.Context(), directory); err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
 	}
@@ -280,7 +329,7 @@ func reportCrash(c *gin.Context) {
 	for _, entry := range entries {
 		if entry.Type().IsRegular() && strings.EqualFold(filepath.Ext(entry.Name()), ".html") {
 			c.Header("Content-Type", "text/html; charset=utf-8")
-			c.FileAttachment(filepath.Join(directory, entry.Name()), filepath.Base(crash.Args)+".html")
+			c.FileAttachment(filepath.Join(directory, entry.Name()), crash.SHA256+".html")
 			return
 		}
 	}

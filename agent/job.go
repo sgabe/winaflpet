@@ -5,6 +5,7 @@ package main
 
 import (
 	"archive/zip"
+	"context"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -314,31 +315,29 @@ func (j Job) Check(pid int) (bool, error) {
 }
 
 func (j Job) Collect() ([]Crash, error) {
+	return j.CollectContext(context.Background())
+}
+
+func (j Job) CollectContext(ctx context.Context) ([]Crash, error) {
 	var crashes []Crash
 
 	outputDir := joinPath(j.AFLDir, j.Output)
 	re := regexp.MustCompile(`\\crashes(_\d{14})?\\id_\d{6}_\w+$`)
 	err := godirwalk.Walk(outputDir, &godirwalk.Options{
 		Callback: func(osPathname string, de *godirwalk.Dirent) error {
+			if err := ctx.Err(); err != nil {
+				return err
+			}
 			if !re.MatchString(osPathname) {
 				return nil
 			}
 
-			fileHash, err := hashFile(osPathname)
+			artifact, err := collectArtifactContext(ctx, j, osPathname)
 			if err != nil {
 				return err
 			}
 
-			crashPath := joinPath(outputDir, "crashes", fileHash)
-			if err := copyFile(osPathname, crashPath); err != nil {
-				return err
-			}
-
-			crashDir := strings.Split(filepath.Dir(osPathname), "\\")
-			fuzzerID := crashDir[len(crashDir)-2]
-			funcAddr := getFuncAddr(osPathname)
-			newCrash := newCrash(j.GUID, fuzzerID, funcAddr, crashPath)
-			crashes = append(crashes, newCrash)
+			crashes = append(crashes, artifact)
 
 			return nil
 		},
@@ -453,7 +452,7 @@ func collectJob(c *gin.Context) {
 		return
 	}
 
-	Crashes, err := j.Collect()
+	Crashes, err := j.CollectContext(c.Request.Context())
 	if err != nil {
 		c.JSON(http.StatusNotFound, gin.H{
 			"guid":  j.GUID,
