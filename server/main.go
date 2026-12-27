@@ -103,6 +103,8 @@ func main() {
 	}
 
 	db = getDB()
+	stopCatalogWorkers := startCatalogWorkers()
+	defer stopCatalogWorkers()
 
 	gin.DisableConsoleColor()
 	gin.SetMode(gin.ReleaseMode)

@@ -26,6 +26,7 @@ func customHTMLRender() multitemplate.Renderer {
 		"hasStatus":      hasStatus,
 		"getVersion":     getVersion,
 		"formatNumber":   formatNumber,
+		"formatBytes":    formatBytes,
 		"formatDuration": formatDuration,
 	}
 
@@ -231,10 +232,20 @@ func setupRouter() *gin.Engine {
 		r.DELETE("/job/:guid", deleteJob)
 
 		r.GET("/crashes/view", viewCrashes)
+		r.GET("/crashes/revision", func(c *gin.Context) {
+			_, _, revision, err := catalog(CatalogQuery{})
+			if err != nil {
+				c.AbortWithStatus(500)
+				return
+			}
+			c.JSON(200, gin.H{"revision": revision})
+		})
 		r.DELETE("/crashes", deleteCrashes)
 
 		r.GET("/crash/:guid/:action", func(c *gin.Context) {
 			switch c.Param("action") {
+			case "verification":
+				verificationStatus(c)
 			case "edit":
 				editCrash(c)
 			default:
@@ -243,6 +254,10 @@ func setupRouter() *gin.Engine {
 		})
 
 		r.POST("/crash/:guid/:action", func(c *gin.Context) {
+			if c.Param("action") == "group-download" {
+				groupDownload(c)
+				return
+			}
 			switch c.Param("action") {
 			case "download":
 				downloadCrash(c)

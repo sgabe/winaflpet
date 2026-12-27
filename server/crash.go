@@ -10,9 +10,7 @@ import (
 	"io"
 	"log"
 	"net/http"
-	"path/filepath"
 	"regexp"
-	"strings"
 	"time"
 
 	sq "github.com/Masterminds/squirrel"
@@ -26,17 +24,18 @@ const (
 	TB_SCHEMA_CRASHES = `
 		CREATE TABLE crashes (
 			"id" INTEGER PRIMARY KEY AUTOINCREMENT,
-			"jid" INTEGER,
+			"jid" INTEGER NOT NULL,
 			"guid" TEXT UNIQUE,
 			"label" TEXT NOT NULL,
-			"fuzzerid" TEXT,
-			"bugid" TEXT,
-			"mod" TEXT,
-			"func" TEXT,
-			"desc" TEXT,
-			"imp" TEXT,
-			"args" TEXT,
-			"verified" INTEGER,
+			"fuzzerid" TEXT NOT NULL DEFAULT '',
+			"bugid" TEXT NOT NULL DEFAULT '',
+			"mod" TEXT NOT NULL DEFAULT '',
+			"func" TEXT NOT NULL DEFAULT '',
+			"desc" TEXT NOT NULL DEFAULT '',
+			"imp" TEXT NOT NULL DEFAULT '',
+			"args" TEXT NOT NULL DEFAULT '',
+			"verified" INTEGER NOT NULL DEFAULT 0,
+            "sha256" TEXT NOT NULL,
 			FOREIGN KEY (jid) REFERENCES jobs(id)
 		);`
 )
@@ -45,19 +44,25 @@ const crashPageSize = 50
 
 type Crash struct {
 	structable.Recorder `json:"-"`
-	ID                  int    `stbl:"id, PRIMARY_KEY, AUTO_INCREMENT"`
-	JobID               int    `json:"jid" stbl:"jid"`
-	GUID                xid.ID `json:"guid" stbl:"guid"`
-	JobGUID             xid.ID `json:"jguid"`
-	Label               string `json:"label" form:"label" stbl:"label"`
-	FuzzerID            string `json:"fuzzerid" form:"fuzzerid" stbl:"fuzzerid"`
-	BugID               string `json:"bugid" form:"bugid" stbl:"bugid"`
-	Module              string `json:"mod" form:"mod" stbl:"mod"`
-	Function            string `json:"func" form:"func" stbl:"func"`
-	Description         string `json:"desc" form:"desc" stbl:"desc"`
-	Impact              string `json:"imp" form:"imp" stbl:"imp"`
-	Args                string `json:"args" form:"args" stbl:"args"`
-	Verified            bool   `stbl:"verified" form:"verified"`
+	ID                  int        `stbl:"id, PRIMARY_KEY, AUTO_INCREMENT"`
+	JobID               int        `json:"jid" stbl:"jid"`
+	GUID                xid.ID     `json:"guid" stbl:"guid"`
+	JobGUID             xid.ID     `json:"jguid"`
+	Label               string     `json:"label" form:"label" stbl:"label"`
+	FuzzerID            string     `json:"fuzzerid" form:"fuzzerid" stbl:"fuzzerid"`
+	BugID               string     `json:"bugid" form:"bugid" stbl:"bugid"`
+	Module              string     `json:"mod" form:"mod" stbl:"mod"`
+	Function            string     `json:"func" form:"func" stbl:"func"`
+	Description         string     `json:"desc" form:"desc" stbl:"desc"`
+	Impact              string     `json:"imp" form:"imp" stbl:"imp"`
+	Args                string     `json:"args" form:"args" stbl:"args"`
+	SHA256              string     `json:"sha256" stbl:"sha256"`
+	Size                *int64     `json:"size_bytes"`
+	SourceID            string     `json:"source_id"`
+	SourcePath          string     `json:"source_path"`
+	ObservedAt          *time.Time `json:"observed_at"`
+	OperationID         string     `json:"operation_id"`
+	Verified            bool       `stbl:"verified" form:"verified"`
 }
 
 func newCrash() *Crash {
@@ -69,10 +74,6 @@ func newCrash() *Crash {
 
 func (c *Crash) LoadByGUID() error {
 	return c.Recorder.LoadWhere("guid = ?", c.GUID)
-}
-
-func (c *Crash) LoadByJobIDArgs() error {
-	return c.Recorder.LoadWhere("jid = ? and args = ?", c.JobID, c.Args)
 }
 
 func (c *Crash) GetJob() (*Job, error) {
@@ -116,75 +117,10 @@ func (c *Crash) GetRisk() string {
 	return risk
 }
 
-func loadCrashes(page uint64) ([]*Crash, error) {
-	c := &Crash{}
-	sc := structable.New(db, DB_FLAVOR).Bind(TB_NAME_CRASHES, c)
-
-	fn := func(d structable.Describer, q sq.SelectBuilder) (sq.SelectBuilder, error) {
-		return q.OrderBy("id DESC").Limit(crashPageSize).Offset(page * crashPageSize), nil
-	}
-
-	items, err := listWhere(sc, fn)
-	if err != nil {
-		return []*Crash{}, err
-	}
-
-	// Because we get back a []Recorder, we need to get the original data
-	// back out. We have to manually convert it back to its real type.
-	crashes := make([]*Crash, len(items))
-	for i, item := range items {
-		crashes[i] = item.Interface().(*Crash)
-	}
-
-	return crashes, err
-}
-
-func viewCrashes(c *gin.Context) {
-	title := "Crashes"
-
-	page, pages, err := listPage(TB_NAME_CRASHES, crashPageSize, c.Query("p"))
-	var crashes []*Crash
-	if err == nil {
-		crashes, err = loadCrashes(uint64(page - 1))
-	}
-	if err != nil {
-		otherError(c, map[string]string{
-			"title":    title,
-			"alert":    err.Error(),
-			"template": "crashes_view",
-		})
-		return
-	}
-
-	jobs := make(map[int]*Job)
-	for _, crash := range crashes {
-		if _, loaded := jobs[crash.JobID]; !loaded {
-			jobs[crash.JobID] = crash.displayJob()
-		}
-	}
-	renderPage(c, http.StatusOK, "crashes_view", gin.H{
-		"title":    title,
-		"crashes":  crashes,
-		"jobsByID": jobs,
-		"page":     page,
-		"pages":    pages,
-		"pageSize": crashPageSize,
-		"path":     c.Request.URL.Path,
-	})
-}
-
 func deleteCrashes(c *gin.Context) {
 	b := sq.Delete("").From(TB_NAME_CRASHES).RunWith(db)
 
 	_, err := b.Exec()
-	if err != nil {
-		otherError(c, map[string]string{"alert": err.Error()})
-		return
-	}
-
-	b = sq.Delete("sqlite_sequence").Where(sq.Eq{"name": TB_NAME_CRASHES}).RunWith(db)
-
-	_, err = b.Exec()
 	if err != nil {
 		otherError(c, map[string]string{"alert": err.Error()})
 		return
@@ -199,10 +135,13 @@ func deleteCrashes(c *gin.Context) {
 const (
 	collectionTimeout     = time.Minute
 	sampleDownloadTimeout = 5 * time.Minute
-	verificationTimeout   = 30 * time.Minute
+	verificationTimeout   = 31 * time.Minute
 )
 
 func (j *Job) requestCrashData(ctx context.Context, path string, body io.Reader, timeout time.Duration) ([]byte, error) {
+	return j.requestCrashDataLimit(ctx, path, body, timeout, maxGroupBytes)
+}
+func (j *Job) requestCrashDataLimit(ctx context.Context, path string, body io.Reader, timeout time.Duration, limit int64) ([]byte, error) {
 	a, err := j.GetAgent()
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, errors.New("The job’s agent is no longer available.")
@@ -232,7 +171,17 @@ func (j *Job) requestCrashData(ctx context.Context, path string, body io.Reader,
 		}
 		return nil, &agentHTTPError{Code: resp.StatusCode, Message: failure.Err}
 	}
-	return io.ReadAll(resp.Body)
+	if resp.ContentLength > limit {
+		return nil, errors.New("Agent response exceeds allowed byte limit")
+	}
+	data, err := io.ReadAll(io.LimitReader(resp.Body, limit+1))
+	if err != nil {
+		return nil, err
+	}
+	if int64(len(data)) > limit {
+		return nil, errors.New("Agent response exceeds 256 MiB limit")
+	}
+	return data, nil
 }
 
 func (j *Job) collectCrashes(ctx context.Context) ([]Crash, error) {
@@ -252,61 +201,13 @@ func (j *Job) collectCrashes(ctx context.Context) ([]Crash, error) {
 	return j.recordCrashes(crashes)
 }
 
-func (j *Job) recordCrashes(samples []Crash) ([]Crash, error) {
-	// Manual and scheduled collections can finish together. Serialize the lookup and insert per job.
-	unlock := lockJob(j.GUID.String())
-	defer unlock()
-	if err := j.LoadByGUID(); err != nil {
-		return nil, err
-	}
-
-	var added []Crash
-	for _, sample := range samples {
-		c := newCrash()
-		c.JobID = j.ID
-		c.FuzzerID = sample.FuzzerID
-		if j.Input == "-" {
-			// A resumed job may have moved an existing crash into a backup directory.
-			re := regexp.MustCompile(regexp.QuoteMeta(c.FuzzerID) + `\\crashes_\d{14}\\`)
-			if re.MatchString(sample.Args) && !hasRecentCrash(samples, c.FuzzerID) {
-				c.Args = re.ReplaceAllLiteralString(sample.Args, c.FuzzerID+`\crashes\`)
-				err := c.LoadByJobIDArgs()
-				if err == nil {
-					c.Args = sample.Args
-					if err := c.Update(); err != nil {
-						return added, err
-					}
-					continue
-				}
-				if !errors.Is(err, sql.ErrNoRows) {
-					return added, err
-				}
-			}
-		}
-		c.Args = sample.Args
-		if err := c.LoadByJobIDArgs(); err == nil {
-			continue
-		} else if !errors.Is(err, sql.ErrNoRows) {
-			return added, err
-		}
-		if err := c.Insert(); err != nil {
-			return added, err
-		}
-		added = append(added, *c)
-	}
-	return added, nil
-}
-
-func hasRecentCrash(samples []Crash, fuzzerID string) bool {
-	for _, sample := range samples {
-		if sample.FuzzerID == fuzzerID && strings.Contains(sample.Args, `\crashes\`) {
-			return true
-		}
-	}
-	return false
-}
-
 func (crash *Crash) requestAgent(ctx context.Context, action string, timeout time.Duration) ([]byte, error) {
+	return crash.requestAgentLimit(ctx, action, timeout, maxGroupBytes)
+}
+func (crash *Crash) requestAgentLimit(ctx context.Context, action string, timeout time.Duration, limit int64) ([]byte, error) {
+	if !validDigest(crash.SHA256) {
+		return nil, errors.New("invalid sample SHA-256")
+	}
 	j, err := crash.GetJob()
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, errors.New("The job for this crash no longer exists.")
@@ -320,7 +221,7 @@ func (crash *Crash) requestAgent(ctx context.Context, action string, timeout tim
 		return nil, err
 	}
 	path := fmt.Sprintf("/crash/%s/%s", crash.GUID, action)
-	return j.requestCrashData(ctx, path, bytes.NewReader(body), timeout)
+	return j.requestCrashDataLimit(ctx, path, bytes.NewReader(body), timeout, limit)
 }
 
 func verifyCrash(c *gin.Context) {
@@ -331,44 +232,11 @@ func verifyCrash(c *gin.Context) {
 		return
 	}
 
-	body, err := crash.requestAgent(c.Request.Context(), "verify", verificationTimeout)
-	if err != nil {
+	if err := enqueueTask("verify", crash.JobID, crash.ID, true); err != nil {
 		otherError(c, map[string]string{"alert": err.Error()})
 		return
 	}
-
-	var result struct {
-		Crash
-		Error string `json:"error"`
-	}
-	if err := json.Unmarshal(body, &result); err != nil {
-		otherError(c, map[string]string{"alert": "The agent returned an invalid verification result."})
-		return
-	}
-	if result.Error != "" {
-		otherError(c, map[string]string{"alert": result.Error})
-		return
-	}
-	if strings.TrimSpace(result.BugID) == "" {
-		otherError(c, map[string]string{"alert": "The agent did not confirm a crash."})
-		return
-	}
-
-	crash.BugID = result.BugID
-	crash.Module = result.Module
-	crash.Function = result.Function
-	crash.Description = result.Description
-	crash.Impact = result.Impact
-	crash.Verified = true
-	if err := crash.Update(); err != nil {
-		otherError(c, map[string]string{"alert": err.Error()})
-		return
-	}
-
-	c.JSON(http.StatusOK, gin.H{
-		"alert":   fmt.Sprintf("A(n) %s bug was detected in %s at %s!", crash.BugID, crash.Module, crash.Function),
-		"context": "success",
-	})
+	c.JSON(http.StatusAccepted, gin.H{"alert": "Verification queued", "context": "info"})
 }
 
 func deleteCrash(c *gin.Context) {
@@ -405,24 +273,39 @@ func editCrash(c *gin.Context) {
 			})
 			return
 		}
+		verification, err := loadVerificationStatus(crash)
+		if err != nil {
+			otherError(c, map[string]string{"alert": err.Error(), "template": "crash_edit"})
+			return
+		}
 		job := crash.displayJob()
 		var agent *Agent
 		if job != nil {
 			agent = job.displayAgent()
 		}
 		renderPage(c, http.StatusOK, "crash_edit", gin.H{
-			"title": title,
-			"crash": crash,
-			"job":   job,
-			"agent": agent,
-			"path":  c.Request.URL.Path,
+			"title":     title,
+			"crash":     crash,
+			"job":       job,
+			"agent":     agent,
+			"path":      c.Request.URL.Path,
+			"returnURL": safeReturn(c.Query("return")), "history": crashHistory(crash), "verification": verification,
 		})
 	case http.MethodPost:
 		if err := crash.LoadByGUID(); err != nil {
 			otherError(c, map[string]string{"alert": err.Error()})
 			return
 		}
-		if err := c.ShouldBind(&crash); err != nil {
+		var edit struct {
+			Label       string `form:"label"`
+			FuzzerID    string `form:"fuzzerid"`
+			BugID       string `form:"bugid"`
+			Module      string `form:"mod"`
+			Function    string `form:"func"`
+			Description string `form:"desc"`
+			Args        string `form:"args"`
+		}
+		if err := c.ShouldBind(&edit); err != nil {
 			otherError(c, map[string]string{
 				"title":    title,
 				"alert":    err.Error(),
@@ -430,6 +313,7 @@ func editCrash(c *gin.Context) {
 			})
 			return
 		}
+		crash.Label, crash.FuzzerID, crash.BugID, crash.Module, crash.Function, crash.Description = edit.Label, edit.FuzzerID, edit.BugID, edit.Module, edit.Function, edit.Description
 		if err := crash.Update(); err != nil {
 			otherError(c, map[string]string{
 				"title":    title,
@@ -438,7 +322,7 @@ func editCrash(c *gin.Context) {
 			})
 			return
 		}
-		c.Redirect(http.StatusFound, "/crashes/view")
+		c.Redirect(http.StatusFound, safeReturn(c.PostForm("return")))
 	default:
 		c.JSON(http.StatusInternalServerError, gin.H{})
 	}
@@ -458,8 +342,12 @@ func downloadCrash(c *gin.Context) {
 		return
 	}
 
+	if digest(bodyBytes) != crash.SHA256 {
+		otherError(c, map[string]string{"alert": "Sample digest mismatch"})
+		return
+	}
 	c.Header("Content-Transfer-Encoding", "binary")
-	c.Header("Content-Disposition", "attachment; filename="+filepath.Base(strings.Replace(crash.Args, "\\", "/", -1)))
+	c.Header("Content-Disposition", "attachment; filename="+crash.SHA256)
 
 	c.Data(http.StatusOK, "application/octet-stream", bodyBytes)
 }
@@ -500,7 +388,7 @@ func reportCrash(c *gin.Context) {
 	}
 	req.Header.Set("X-Auth-Key", a.Key)
 	req.Header.Set("Content-Type", "application/json")
-	client := &http.Client{Timeout: 30 * time.Minute, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
+	client := &http.Client{Timeout: 31 * time.Minute, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
 	resp, err := client.Do(req)
 	if err != nil {
 		c.JSON(http.StatusBadGateway, gin.H{"error": err.Error()})
@@ -515,7 +403,32 @@ func reportCrash(c *gin.Context) {
 		c.JSON(http.StatusBadGateway, gin.H{"error": fmt.Sprintf("Report generation failed (HTTP %d): %s", resp.StatusCode, failure.Error)})
 		return
 	}
-	filename := filepath.Base(strings.ReplaceAll(crash.Args, "\\", "/")) + ".html"
+	filename := crash.SHA256 + ".html"
 	c.Header("Content-Disposition", fmt.Sprintf("attachment; filename=%q", filename))
 	c.DataFromReader(http.StatusOK, resp.ContentLength, "text/html; charset=utf-8", resp.Body, nil)
+}
+
+func verificationStatus(c *gin.Context) {
+	guid, err := xid.FromString(c.Param("guid"))
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid crash ID"})
+		return
+	}
+	crash := newCrash()
+	crash.GUID = guid
+	if err = crash.LoadByGUID(); err != nil {
+		status := http.StatusInternalServerError
+		if errors.Is(err, sql.ErrNoRows) {
+			status = http.StatusNotFound
+		}
+		c.JSON(status, gin.H{"error": err.Error()})
+		return
+	}
+	status, err := loadVerificationStatus(crash)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+	c.Header("Cache-Control", "no-store")
+	c.JSON(http.StatusOK, gin.H{"state": status.State, "error": status.Error})
 }

@@ -341,3 +341,17 @@ func listPage(table string, pageSize int, requested string) (page, pages int, er
 func isActive(currentPath, targetPath string) bool {
 	return currentPath == targetPath
 }
+
+func formatBytes(size int64) string {
+	if size < 1024 {
+		return strconv.FormatInt(size, 10) + " B"
+	}
+	value := float64(size)
+	units := []string{"B", "KB", "MB", "GB"}
+	unit := 0
+	for value >= 1024 && unit < len(units)-1 {
+		value /= 1024
+		unit++
+	}
+	return strings.TrimSuffix(strconv.FormatFloat(value, 'f', 1, 64), ".0") + " " + units[unit]
+}

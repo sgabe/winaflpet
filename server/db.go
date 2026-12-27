@@ -13,6 +13,8 @@ import (
 	"github.com/spf13/viper"
 )
 
+var databaseConnection *sql.DB
+
 const (
 	DB_FLAVOR = "sqlite3"
 	DB_SOURCE = "database.db"
@@ -51,9 +53,17 @@ func initDB(dataType string, dataSrc string) {
 		if err != nil {
 			log.Fatal(err.Error())
 		}
-		statement.Exec()
+		_, err = statement.Exec()
+		statement.Close()
+		if err != nil {
+			log.Fatal(err)
+		}
 		log.Printf("Table '%s' created\n", n)
 	}
+	if _, err := con.Exec(catalogSchema + `PRAGMA user_version=1;`); err != nil {
+		log.Fatal(err)
+	}
+
 }
 
 func getDB() squirrel.DBProxyBeginner {
@@ -71,7 +81,11 @@ func getDB() squirrel.DBProxyBeginner {
 		initUser()
 	}
 
-	con, _ := sql.Open(dataType, dataSrc)
+	con, _ := sql.Open(dataType, dataSrc+"?_busy_timeout=10000")
+	databaseConnection = con
+	if err := checkCatalogVersion(con); err != nil {
+		log.Fatal(err)
+	}
 	if _, err := con.Exec(`CREATE TABLE IF NOT EXISTS job_runtime (guid TEXT PRIMARY KEY, snapshot TEXT NOT NULL)`); err != nil {
 		log.Fatal(err)
 	}

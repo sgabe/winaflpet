@@ -8,6 +8,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - Identify distinct crash samples by SHA-256 and track independently saved originals across supported renames and restarts.
 - Persist completed analysis results to avoid repeating successful execution after interrupted delivery.
+- Collect and verify crashes automatically without an open browser, sharing a durable queue with manual actions.
+- Group verified samples within each job by complete, trimmed, case-sensitive BugID.
+- Select the smallest representative and provide group downloads containing one entry per distinct SHA-256.
 
 ### Changed
 - Serialize agent analysis with cancellation and execution deadlines.

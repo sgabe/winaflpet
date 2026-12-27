@@ -739,16 +739,11 @@ func collectJob(c *gin.Context) {
 		return
 	}
 
-	crashes, err := j.collectCrashes(c.Request.Context())
-	if err != nil {
+	if err := enqueueTask("collect", j.ID, 0, true); err != nil {
 		otherError(c, map[string]string{"alert": err.Error()})
 		return
 	}
-
-	c.JSON(http.StatusOK, gin.H{
-		"alert":   fmt.Sprintf("Found %d new crashes for job %s", len(crashes), j.Name),
-		"context": "info",
-	})
+	c.JSON(http.StatusAccepted, gin.H{"alert": "Collection queued", "context": "info"})
 }
 
 func createJobs(c *gin.Context) {
