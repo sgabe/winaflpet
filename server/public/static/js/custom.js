@@ -111,10 +111,10 @@ $(function () {
         return status === 0 ? fallback + " Check your connection and try again." : fallback;
     }
 
-    $("a.job-download,a.crash-report,a.action[data-type='binary']").click(async function(e) {
+    $("a.job-download,a.crash-report,a.crash-group-download,a.action[data-type='binary']").click(async function(e) {
         e.preventDefault();
         var button = $(this);
-        if (button.hasClass("disabled")) return;
+        if (button.hasClass("disabled") || button.attr("aria-disabled") === "true") return;
         button.addClass("disabled");
         var report = button.hasClass("crash-report");
         var sample = button.is("[data-type='binary']");
@@ -152,7 +152,9 @@ $(function () {
             setTimeout(() => URL.revokeObjectURL(url), 1000);
         } catch (error) {
             showAlert("danger", error instanceof SyntaxError ? fallback : actionMessage(0, null, fallback));
-        } finally { button.removeClass("disabled"); }
+        } finally {
+            if (button.attr("aria-disabled") !== "true") button.removeClass("disabled");
+        }
     });
 
     var confirmDialog = document.getElementById("confirm");
@@ -278,7 +280,17 @@ $(function () {
                     return;
                 }
                 if (data.context === "success") {
-                    toggleActions(this);
+                    if (link.matches(".catalog-card a.delete")) {
+                        var actions = link.closest(".card-actions");
+                        actions.inert = true;
+                        actions.querySelectorAll("a,button").forEach(function(control) {
+                            control.classList.add("disabled");
+                            control.setAttribute("aria-disabled", "true");
+                            if (control.tagName === "BUTTON") control.disabled = true;
+                        });
+                    } else {
+                        toggleActions(this);
+                    }
                     if ($(this).is("a.verify") || $(this).is("a.play") || $(this).is("a.delete")) {
                         setTimeout(function() {
                             location.reload()

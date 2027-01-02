@@ -26,8 +26,27 @@ type CatalogCard struct {
 	Error                 string
 	Group                 bool
 }
-type CatalogQuery struct{ Q, Job, Status, Risk, Function string }
-type CatalogOptions struct{ Jobs, Functions []string }
+type CatalogQuery struct {
+	Q, Job, Status, Risk, Function string
+	MissingFunction                bool
+}
+
+func (q CatalogQuery) FunctionSelector() string {
+	if q.MissingFunction {
+		return "missing"
+	}
+	if q.Function != "" {
+		return "fn:" + q.Function
+	}
+	return ""
+}
+
+type CatalogJobOption struct{ ID, Label string }
+type CatalogOptions struct {
+	Jobs            []CatalogJobOption
+	Functions       []string
+	MissingFunction bool
+}
 
 type catalogReader interface {
 	Query(string, ...any) (*sql.Rows, error)
@@ -120,7 +139,11 @@ func catalog(q CatalogQuery) ([]CatalogCard, CatalogOptions, string, error) {
 	}
 	for _, c := range all {
 		jobs[strconv.Itoa(c.JobID)] = true
-		functions[c.Function] = c.Function != ""
+		if c.Function == "" {
+			opts.MissingFunction = true
+		} else {
+			functions[c.Function] = true
+		}
 		sample := fmt.Sprintf("%d:%s", c.JobID, c.SHA256)
 		k := "sample:" + sample
 		if bug, known := bugs[sample]; known && bug != "" && !conflicts[sample] {
@@ -237,7 +260,7 @@ func catalog(q CatalogQuery) ([]CatalogCard, CatalogOptions, string, error) {
 		card := CatalogCard{Key: k, State: "unverified", Group: strings.HasPrefix(k, "group:"), OccurrencesUnknown: false}
 		seen := map[string]bool{}
 		var search strings.Builder
-		matchFn := q.Function == ""
+		matchFn := q.Function == "" && !q.MissingFunction
 		var best *Crash
 		for _, c := range ms {
 			info := samples[fmt.Sprintf("%d:%s", c.JobID, c.SHA256)]
@@ -262,7 +285,7 @@ func catalog(q CatalogQuery) ([]CatalogCard, CatalogOptions, string, error) {
 			if q.Q != "" {
 				search.WriteString(" " + c.Label + " " + c.Description + " " + c.BugID + " " + c.Function + " " + c.Module + " " + c.Args + " " + c.FuzzerID + " " + c.SHA256)
 			}
-			matchFn = matchFn || q.Function == c.Function
+			matchFn = matchFn || (q.MissingFunction && c.Function == "") || (!q.MissingFunction && q.Function == c.Function)
 		}
 		card.Representative = best
 		card.Hash = best.SHA256
@@ -293,28 +316,43 @@ func catalog(q CatalogQuery) ([]CatalogCard, CatalogOptions, string, error) {
 			cards = append(cards, card)
 		}
 	}
-	for j := range jobs {
-		opts.Jobs = append(opts.Jobs, j)
+	if q.Job != "" {
+		jobs[q.Job] = true
 	}
-	for f, ok := range functions {
-		if ok {
-			opts.Functions = append(opts.Functions, f)
+	for id := range jobs {
+		label := "Job #" + id + " unavailable"
+		jobID, _ := strconv.Atoi(id)
+		if job := jobRecords[jobID]; job != nil {
+			label = "Job #" + id
+			if name := strings.TrimSpace(job.Name); name != "" {
+				label = fmt.Sprintf("%s (#%s)", name, id)
+			}
 		}
+		opts.Jobs = append(opts.Jobs, CatalogJobOption{ID: id, Label: label})
 	}
-	if q.Job != "" && !jobs[q.Job] {
-		opts.Jobs = append(opts.Jobs, q.Job)
+	for f := range functions {
+		opts.Functions = append(opts.Functions, f)
 	}
-	if q.Function != "" && !functions[q.Function] {
+	if q.Function != "" && !q.MissingFunction && !functions[q.Function] {
 		opts.Functions = append(opts.Functions, q.Function)
 	}
-	sort.Strings(opts.Jobs)
+	sort.Slice(opts.Jobs, func(i, j int) bool { return opts.Jobs[i].Label < opts.Jobs[j].Label })
 	sort.Strings(opts.Functions)
 	sort.Slice(cards, func(i, j int) bool { return cards[i].Representative.ID > cards[j].Representative.ID })
 
 	return cards, opts, digest(append(encoded, []byte(metadata.String())...)), nil
 }
 func viewCrashes(c *gin.Context) {
-	q := CatalogQuery{c.Query("q"), c.Query("job"), c.Query("status"), c.Query("risk"), c.Query("fn")}
+	// fn is a literal function name; dropdown selectors use a separate parameter.
+	q := CatalogQuery{Q: c.Query("q"), Job: c.Query("job"), Status: c.Query("status"), Risk: c.Query("risk"), Function: c.Query("fn")}
+	if params := c.Request.URL.Query(); params.Has("function") {
+		selector := params.Get("function")
+		q.MissingFunction = selector == "missing"
+		q.Function = ""
+		if !q.MissingFunction {
+			q.Function = strings.TrimPrefix(selector, "fn:")
+		}
+	}
 	cards, opts, rev, err := catalog(q)
 	if err != nil {
 		otherError(c, map[string]string{"alert": err.Error()})

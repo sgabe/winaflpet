@@ -1069,7 +1069,7 @@ div:has(> .card.stat) {
   padding: .75rem;
 }
 
-#cards .card:has(.card-toggle[aria-expanded="true"]) {
+:is(#cards, #catalog-cards) .card:has(.card-toggle[aria-expanded="true"]) {
   border-color: var(--pet-brand, #c2410c);
 }
 
@@ -5037,16 +5037,16 @@ footer .version:before {
   background: repeating-linear-gradient(90deg, var(--pet-warning-line, #c38422) 0 8px, transparent 8px 13px);
 }
 
-.card.crash .card-summary-count.crash-risk,
+.card.crash .crash-risk,
 .crash-risk-preview { font-weight: 600; }
-.card.crash .card-summary-count.crash-risk.is-high,
+.card.crash .crash-risk.is-high,
 .crash-risk-preview.is-high { color: var(--pet-error, #b91c1c); }
-.card.crash .card-summary-count.crash-risk.is-medium,
+.card.crash .crash-risk.is-medium,
 .crash-risk-preview.is-medium { color: var(--pet-warning, #92400e); }
-.card.crash .card-summary-count.crash-risk.is-low,
+.card.crash .crash-risk.is-low,
 .crash-risk-preview.is-low { color: var(--pet-info, #1d4ed8); }
-.card.crash .card-summary-count.crash-risk.is-none,
-.card.crash .card-summary-count.crash-risk.is-na,
+.card.crash .crash-risk.is-none,
+.card.crash .crash-risk.is-na,
 .crash-risk-preview.is-none,
 .crash-risk-preview.is-na {
   color: var(--pet-subtle, #475569);
@@ -5318,7 +5318,7 @@ footer .version:before {
 .catalog-size { display: inline-flex; align-items: baseline; gap: 5px; font-size: 15px; font-variant-numeric: tabular-nums; }
 .catalog-size small { color: var(--pet-subtle, #475569); font-size: 12px; }
 .catalog-card .catalog-primary-actions { flex-wrap: nowrap; gap: 0; margin: 0 0 0 auto; }
-.catalog-primary-actions form { display: inline-flex; margin: 0; }
+.catalog-primary-actions[inert] .action-icon { color: var(--pet-muted, #64748b); }
 .catalog-zip { border: 0; background: transparent; display: inline-flex; align-items: center; font: inherit; }
 .catalog-details { padding: 14px; }
 .catalog-details dl, .catalog-details dd { margin: 0; }

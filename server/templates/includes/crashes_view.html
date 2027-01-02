@@ -22,12 +22,12 @@
 </a>
 {{end}}
 
-{{define "catalogPageURL"}}/crashes/view?q={{.query.Q | urlquery}}&job={{.query.Job | urlquery}}&status={{.query.Status | urlquery}}&risk={{.query.Risk | urlquery}}&fn={{.query.Function | urlquery}}&rev={{.revision | urlquery}}&p={{.number}}{{end}}
+{{define "catalogPageURL"}}/crashes/view?q={{.query.Q | urlquery}}&job={{.query.Job | urlquery}}&status={{.query.Status | urlquery}}&risk={{.query.Risk | urlquery}}&function={{.query.FunctionSelector | urlquery}}&rev={{.revision | urlquery}}&p={{.number}}{{end}}
 {{define "content"}}
 <section id="crash-catalog" data-revision="{{.revision}}">
 {{if .notice}}<p class="form-notice" role="status">{{.notice}}</p>{{end}}
 <div id="catalog-updated" class="form-notice" role="status" hidden>Crash records have changed. <a href="{{.returnURL}}">Reload results</a></div>
-{{$filtered := or .query.Q .query.Job .query.Status .query.Risk .query.Function}}
+{{$filtered := or .query.Q .query.Job .query.Status .query.Risk .query.Function .query.MissingFunction}}
 {{if or .cards $filtered}}
 <form class="card-list-toolbar crash-list-toolbar catalog-filters" method="GET" action="/crashes/view" role="search" aria-label="Filter all crashes" aria-describedby="catalog-filter-scope" autocomplete="off">
 <span id="catalog-filter-scope" class="sr-only">Search and filters apply to all recorded crashes. Use the search button or press Enter in Search to apply them.</span>
@@ -40,9 +40,9 @@
 </div>
 <div class="card-list-selects">
   <div class="card-list-select card-list-status"><label class="form-label" for="catalog-status">Status</label><select class="form-select" id="catalog-status" name="status"><option value="">All statuses</option>{{range $value := list "unverified" "verified" "no-bugid" "conflict"}}<option value="{{$value}}"{{if eq $value $.query.Status}} selected{{end}}>{{template "catalogState" $value}}</option>{{end}}</select></div>
-  <div class="card-list-select card-list-job"><label class="form-label" for="catalog-job">Job</label><select class="form-select" id="catalog-job" name="job"><option value="">All jobs</option>{{range .options.Jobs}}<option value="{{.}}"{{if eq . $.query.Job}} selected{{end}}>Job #{{.}}</option>{{end}}</select></div>
+  <div class="card-list-select card-list-job"><label class="form-label" for="catalog-job">Job</label><select class="form-select" id="catalog-job" name="job"><option value="">All jobs</option>{{range .options.Jobs}}<option value="{{.ID}}"{{if eq .ID $.query.Job}} selected{{end}}>{{.Label}}</option>{{end}}</select></div>
   <div class="card-list-select card-list-risk"><label class="form-label" for="catalog-risk">Risk</label><select class="form-select" id="catalog-risk" name="risk"><option value="">All risks</option>{{range $value := list "high" "medium" "low" "none" "na"}}<option value="{{$value}}"{{if eq $value $.query.Risk}} selected{{end}}>{{if eq $value "high"}}High (execute){{else if eq $value "medium"}}Medium (write){{else if eq $value "low"}}Low (read){{else if eq $value "na"}}Not assessed{{else}}None{{end}}</option>{{end}}</select></div>
-  <div class="card-list-select card-list-function"><label class="form-label" for="catalog-fn">Function</label><select class="form-select" id="catalog-fn" name="fn"><option value="">All functions</option>{{range .options.Functions}}<option value="{{.}}"{{if eq . $.query.Function}} selected{{end}}>{{.}}</option>{{end}}</select></div>
+  <div class="card-list-select card-list-function"><label class="form-label" for="catalog-fn">Function</label><select class="form-select" id="catalog-fn" name="function"><option value="">All functions</option>{{range .options.Functions}}{{$value := printf "fn:%s" .}}<option value="{{$value}}"{{if eq $value $.query.FunctionSelector}} selected{{end}}>{{.}}</option>{{end}}{{if or .options.MissingFunction .query.MissingFunction}}<option value="missing"{{if .query.MissingFunction}} selected{{end}}>No recorded function</option>{{end}}</select></div>
 </div>
 </form>
 <div class="catalog-page-summary card-list-results"><span role="status">Page {{.page}} of {{.pages}} &middot; {{len .cards}} results on this page</span>{{if $filtered}}<a class="btn btn-outline theme-secondary" href="/crashes/view">Clear filters</a>{{end}}</div>
@@ -58,7 +58,7 @@
 </span>
 <span class="catalog-source-row"><span class="catalog-job">{{if .Job}}{{if .Job.Name}}{{.Job.Name}}{{else}}Job #{{$c.JobID}}{{end}}{{else}}Job #{{$c.JobID}} unavailable{{end}}</span>
 {{if eq .State "conflict"}}<span class="crash-risk is-na">Not assessed</span>{{else if ne .State "unverified"}}<span class="crash-risk is-{{$c.GetRisk}}" title="Bug ID access-type heuristic; does not confirm exploitability.">{{template "crashRiskMeter"}}{{if eq $c.GetRisk "high"}}High{{else if eq $c.GetRisk "medium"}}Medium{{else if eq $c.GetRisk "low"}}Low{{else if eq $c.GetRisk "none"}}None{{else}}Not assessed{{end}}</span>{{end}}</span>
-<span class="catalog-secondary{{if ne .State "unverified"}} font-monospace{{end}}">{{if eq .State "unverified"}}{{if $c.FuzzerID}}{{$c.FuzzerID}}{{else}}Unknown instance{{end}} &middot; {{.Hash | trunc 12}}&hellip;{{else if $c.Label}}{{$c.Label}}{{else if or $c.Function $c.Module}}{{$c.Module}}{{if and $c.Module $c.Function}}!{{end}}{{$c.Function}}{{else}}No recorded function{{end}}</span>
+<span class="catalog-secondary{{if ne .State "unverified"}} font-monospace{{end}}">{{if eq .State "unverified"}}{{if $c.FuzzerID}}{{$c.FuzzerID}}{{else}}Unknown instance{{end}} &middot; {{.Hash | trunc 12}}&hellip;{{else if trim $c.Label}}{{$c.Label}}{{else if or $c.Function $c.Module}}{{$c.Module}}{{if and $c.Module $c.Function}}!{{end}}{{$c.Function}}{{else}}No recorded function{{end}}</span>
 </button></h2>
 <p class="catalog-verification-state form-text text-muted" role="status"{{if not (or (eq .VerificationState "queued") (eq .VerificationState "running"))}} hidden{{end}}>{{if eq .VerificationState "queued"}}Verification queued.{{else if eq .VerificationState "running"}}Verification in progress.{{end}}</p>
 <details class="catalog-error-summary"{{if not .Error}} hidden{{end}}><summary>Last verification error</summary><p class="catalog-error" role="status">{{.Error}}</p><p class="catalog-retry-guidance form-text text-muted"{{if or (eq .VerificationState "queued") (eq .VerificationState "running")}} hidden{{end}}>Fix the cause on the agent, then use Verify again.</p></details>
@@ -70,8 +70,8 @@
 {{else}}{{template "verifyCrash" (dict "crash" $c "retry" .Error)}}{{end}}
 {{end}}
 {{if .Job}}{{template "downloadCrash" $c}}{{end}}
-{{if and .Job .Group}}<form method="POST" action="/crash/{{$c.GUID}}/group-download"><button type="submit" class="action-icon catalog-zip" title="Download each distinct sample once" aria-label="Download group ZIP"><i class="fas fa-file-archive" aria-hidden="true"></i></button></form>{{end}}
-<a href="/crash/{{$c.GUID}}/edit?return={{$.returnURL | urlquery}}" class="action-icon edit" title="Edit sample and annotation history" aria-label="Edit sample #{{$c.ID}} and annotation history"><i class="fas fa-pen" aria-hidden="true"></i></a>
+{{if and .Job .Group}}<a href="/crash/{{$c.GUID}}/group-download" class="action-icon catalog-zip crash-group-download" data-method="POST" title="Download each distinct sample once" aria-label="Download group ZIP"><i class="fas fa-file-archive" aria-hidden="true"></i></a>{{end}}
+<a href="/crash/{{$c.GUID}}/edit?return={{$.returnURL | urlquery}}" class="action-icon action edit" title="Edit sample and annotation history" aria-label="Edit sample #{{$c.ID}} and annotation history"><i class="fas fa-pen" aria-hidden="true"></i></a>
 {{if and .Job $c.Verified $c.Function}}{{template "reportCrash" $c}}{{end}}
 {{template "deleteCrash" $c}}
 </div></div>
@@ -81,6 +81,7 @@
 {{$description := trim $c.Description}}{{$impact := trim $c.Impact}}
 {{if or $description $impact}}<div><dt>Description</dt><dd>{{$description}}{{if and $description $impact}} {{end}}{{$impact}}</dd></div>{{end}}
 {{if and (eq .State "unverified") (trim $c.Label)}}<div><dt>Label</dt><dd>{{$c.Label}}</dd></div>{{end}}
+{{if and (ne .State "unverified") (trim $c.Label) (or $c.Module $c.Function)}}<div><dt>Location</dt><dd class="font-monospace">{{$c.Module}}{{if and $c.Module $c.Function}}!{{end}}{{$c.Function}}</dd></div>{{end}}
 {{if and (ne .State "unverified") (trim $c.FuzzerID)}}<div><dt>Originating instance</dt><dd class="font-monospace">{{$c.FuzzerID}}</dd></div>{{end}}
 <div><dt>SHA-256</dt><dd class="catalog-hash"><code>{{.Hash}}</code><span class="card-actions"><button type="button" class="action-icon catalog-copy" data-copy-sha256="{{.Hash}}" title="Copy SHA-256" aria-label="Copy SHA-256" aria-describedby="copy-sha-status-{{$c.ID}}"><i class="fas fa-copy" aria-hidden="true"></i></button></span><span id="copy-sha-status-{{$c.ID}}" class="catalog-copy-feedback sr-only" role="status" aria-live="polite"></span></dd></div>
 </dl>

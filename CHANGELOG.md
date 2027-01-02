@@ -19,6 +19,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Keep failed verification on Unverified cards with the latest error and a manual retry action.
 
 ### Fixed
+- Keep group download errors on the Crashes page using the existing download alerts.
+- Preserve module and function details on labeled crash cards without duplicating header information.
+- Restore filtering for crashes with no recorded function while preserving literal function names in existing URLs.
+- Show job names and IDs in crash filters, including unavailable-job context.
+- Disable all crash-card actions after successful deletion until the page reloads.
+- Restore expanded-card borders and risk text colors on grouped crash cards.
 - Restore the Crashes search and Expand all toolbar, inline filter labels and responsive filter controls while retaining catalog-wide filtering.
 - Display crash empty states across the content width and distinguish an empty catalog from filters with no matches.
 - Apply crash searches and filters explicitly so delayed searches cannot discard newer input or override page navigation.
